@@ -7,7 +7,7 @@ import { Header } from "@/components/sections/header";
 import { Footer } from "@/components/sections/footer";
 import { BookingDock } from "@/components/booking/booking-dock";
 import { BookButton } from "@/components/booking/book-button";
-import { IconArrow, IconCheck } from "@/components/ui/icons";
+import { IconCheck, IconChevron } from "@/components/ui/icons";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -43,35 +43,36 @@ export default async function RoomPage({ params }: { params: Params }) {
       <Header locale={locale} altHref={`/${other}/rooms/${slug}/`} overlay={false} />
       <main id="main" className="pt-20 md:pt-24">
         <div className="container-x">
-          <nav aria-label="Breadcrumb" className="py-4 text-sm text-ink-70">
-            <a href={`/${locale}/#rooms`} className="inline-flex items-center gap-1 hover:text-ink">
-              <IconArrow size={14} className="rotate-180" />
-              {dict.allRooms}
+          <nav aria-label="Breadcrumb" className="py-5 text-sm text-ink-soft">
+            <a href={`/${locale}/#rooms`} className="group inline-flex items-center gap-1.5 hover:text-ink">
+              <IconChevron dir="left" size={16} className="transition-transform duration-300 group-hover:-translate-x-1" />
+              <span className="link-draw">{dict.allRooms}</span>
             </a>
           </nav>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={room.images[0]} alt={room.name[locale]} fetchPriority="high" className="aspect-[16/9] w-full rounded-3xl object-cover md:aspect-[21/9]" />
-          <div className="grid gap-10 py-10 md:grid-cols-[1.6fr_1fr] md:py-14">
-            <div>
-              <p className="eyebrow">{dict.eyebrow}</p>
-              <h1 className="mt-2 text-[clamp(2.25rem,5vw,3.75rem)] [&:lang(th)]:text-[clamp(2.1rem,4.6vw,3.45rem)]">{room.name[locale]}</h1>
-              <p className="mt-2 text-lg text-ink-70">{room.tagline[locale]}</p>
+          <div className="overflow-hidden rounded-frame">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={room.images[0]} alt={room.name[locale]} fetchPriority="high" className="hero-settle aspect-[16/9] w-full object-cover md:aspect-[21/9]" />
+          </div>
+          <div className="grid gap-12 py-12 md:grid-cols-12 md:py-16">
+            <div className="md:col-span-7">
+              <h1 className="text-[clamp(2.6rem,6vw,4.6rem)] [&:lang(th)]:text-[clamp(2.4rem,5.4vw,4.1rem)]">{room.name[locale]}</h1>
+              <p className="mt-3 text-xl text-ink-soft">{room.tagline[locale]}</p>
               <p className="mt-6 max-w-2xl">{room.description[locale]}</p>
-              <h2 className="mt-10 font-sans text-base font-semibold">{dict.amenities}</h2>
-              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              <h2 className="mt-12 font-sans text-sm font-semibold text-ink-soft">{dict.amenities}</h2>
+              <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
                 {room.amenities[locale].map((a) => (
                   <li key={a} className="flex items-center gap-2">
-                    <IconCheck size={18} className="shrink-0 text-sea" />
+                    <IconCheck size={18} className="shrink-0 text-tide" />
                     {a}
                   </li>
                 ))}
               </ul>
               {room.images[1] && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={room.images[1]} alt="" loading="lazy" className="mt-10 aspect-[16/9] w-full rounded-3xl object-cover" />
+                <img src={room.images[1]} alt="" loading="lazy" className="mt-12 aspect-[16/9] w-full rounded-frame object-cover" />
               )}
             </div>
-            <aside className="h-fit rounded-3xl bg-white p-6 ring-1 ring-line md:sticky md:top-28">
+            <aside className="h-fit rounded-panel bg-paper p-7 ring-1 ring-rule md:sticky md:top-28 md:col-span-5">
               <dl className="grid gap-3 text-sm">
                 {[
                   [dict.size, `${room.sizeSqm} m²`],
@@ -79,19 +80,19 @@ export default async function RoomPage({ params }: { params: Params }) {
                   [dict.bed, room.bed[locale]],
                   [dict.view, room.view[locale]],
                 ].map(([k, v]) => (
-                  <div key={k} className="flex justify-between gap-4 border-b border-line pb-2">
-                    <dt className="text-ink-70">{k}</dt>
+                  <div key={k} className="flex justify-between gap-4 border-b border-rule pb-2.5">
+                    <dt className="text-ink-soft">{k}</dt>
                     <dd className="text-right font-semibold">{v}</dd>
                   </div>
                 ))}
               </dl>
-              <p className="mt-5">
-                <span className="text-sm text-ink-70">{dict.from} </span>
-                <strong className="font-display text-3xl tabular-nums">{formatPrice(room.priceFrom, locale)}</strong>
-                <span className="text-sm text-ink-70">{dict.perNight}</span>
+              <p className="mt-6">
+                <span className="text-sm text-ink-soft">{dict.from} </span>
+                <strong className="font-display text-4xl font-light tabular-nums">{formatPrice(room.priceFrom, locale)}</strong>
+                <span className="text-sm text-ink-soft">{dict.perNight}</span>
               </p>
-              <p className="mt-1 text-xs text-ink-70">{dict.seasonNote}</p>
-              <BookButton source={`room-page:${room.slug}`} className="btn-cta mt-5 w-full">
+              <p className="mt-2 text-xs text-ink-soft">{dict.seasonNote}</p>
+              <BookButton source={`room-page:${room.slug}`} className="btn-primary mt-6 w-full">
                 {dict.bookRoom}
               </BookButton>
             </aside>

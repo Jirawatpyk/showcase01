@@ -12,7 +12,6 @@ import { useDialog } from "@/hooks/use-dialog";
 import { BookingForm } from "./booking-form";
 import { IconChat, IconClose } from "@/components/ui/icons";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
 const lowestPrice = Math.min(...rooms.map((r) => r.priceFrom));
 
 /**
@@ -74,20 +73,27 @@ export function BookingDock({ locale }: { locale: Locale }) {
             initial={{ y: "110%" }}
             animate={{ y: 0 }}
             exit={{ y: "110%" }}
-            transition={{ duration: 0.35, ease: EASE }}
-            className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-sand/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+            transition={{ type: "spring", stiffness: 260, damping: 30 }}
+            className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-full border border-paper/60 bg-paper/85 shadow-[0_20px_50px_-20px_rgb(8_42_43/0.6)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
           >
-            <div className="flex h-16 items-center gap-3 px-4">
+            <div className="flex h-16 items-center gap-2 pl-5 pr-2">
               <p className="min-w-0 flex-1 leading-tight">
-                <span className="block text-xs text-ink-70">{dict.booking.mobileFrom}</span>
-                <strong className="tabular-nums">{formatPrice(lowestPrice, locale)}</strong>
-                <span className="text-xs text-ink-70">{dict.rooms.perNight}</span>
+                <span className="block text-xs text-ink-soft">{dict.booking.mobileFrom}</span>
+                <strong className="font-semibold tabular-nums">{formatPrice(lowestPrice, locale)}</strong>
+                <span className="text-xs text-ink-soft">{dict.rooms.perNight}</span>
               </p>
-              <a href={chatHref} target="_blank" rel="noopener noreferrer" aria-label={dict.chat.label} data-track={`${chatChannel}|mobile-bar`} className="grid size-12 place-items-center rounded-full ring-1 ring-ink-55">
+              <a
+                href={chatHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={dict.chat.label}
+                data-track={`${chatChannel}|mobile-bar`}
+                className="grid size-12 place-items-center rounded-full text-tide ring-1 ring-rule-strong/50 transition-transform active:scale-90"
+              >
                 <IconChat />
               </a>
               {/* data-focus-key: the bar re-mounts after the sheet closes, so focus returns to the new button */}
-              <button type="button" className="btn-cta" data-focus-key="mobile-bar-book" onClick={() => setSheet({ source: "mobile-bar" })}>
+              <button type="button" className="btn-primary !min-h-12 !px-5" data-focus-key="mobile-bar-book" onClick={() => setSheet({ source: "mobile-bar" })}>
                 {dict.booking.mobileCta}
               </button>
             </div>
@@ -106,13 +112,13 @@ export function BookingDock({ locale }: { locale: Locale }) {
             initial={{ y: "110%" }}
             animate={{ y: 0 }}
             exit={{ y: "110%" }}
-            className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-sand p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl md:inset-x-auto md:bottom-4 md:right-4 md:max-w-md md:rounded-2xl md:border"
+            className="fixed inset-x-0 bottom-0 z-30 border-t border-rule bg-paper p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl md:inset-x-auto md:bottom-4 md:right-4 md:max-w-md md:rounded-panel md:border"
           >
             <p className="text-sm">{dict.consent.text}</p>
             <div className="mt-3 flex gap-2">
               <button
                 type="button"
-                className="btn-cta !min-h-11 flex-1"
+                className="btn-primary !min-h-11 flex-1"
                 onClick={() => {
                   writeConsent("granted");
                   setConsent("granted");
@@ -122,7 +128,7 @@ export function BookingDock({ locale }: { locale: Locale }) {
               </button>
               <button
                 type="button"
-                className="btn-ghost flex-1"
+                className="btn-quiet flex-1"
                 onClick={() => {
                   writeConsent("denied");
                   setConsent("denied");
@@ -143,24 +149,39 @@ function BookingSheet({ locale, detail, onClose }: { locale: Locale; detail: Ope
   const ref = useDialog(true, onClose, { returnFocus: detail.returnFocus });
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6">
-      <motion.div aria-hidden="true" className="absolute inset-0 bg-ink/55" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+      <motion.div
+        aria-hidden="true"
+        className="absolute inset-0 bg-deep/60 backdrop-blur-[6px]"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.4 }}
+        onClick={onClose}
+      />
       <motion.div
         ref={ref}
         role="dialog"
         aria-modal="true"
         aria-labelledby="booking-sheet-title"
-        initial={{ y: "100%", opacity: 0.6 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: "100%", opacity: 0 }}
-        transition={{ duration: 0.4, ease: EASE }}
-        className="relative max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl bg-sand p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:max-w-lg md:rounded-3xl md:p-7"
+        initial={{ y: "100%", scale: 0.98 }}
+        animate={{ y: 0, scale: 1 }}
+        exit={{ y: "100%", scale: 0.98 }}
+        transition={{ type: "spring", stiffness: 240, damping: 30, mass: 0.9 }}
+        className="relative max-h-[92dvh] w-full overflow-y-auto rounded-t-frame bg-canvas p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-30px_80px_-30px_rgb(8_42_43/0.6)] md:max-w-lg md:rounded-frame md:p-8"
         data-lenis-prevent
       >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 id="booking-sheet-title" className="text-2xl">
+        {/* grab handle (visual cue on phones) */}
+        <span aria-hidden="true" className="mx-auto mb-4 block h-1 w-10 rounded-full bg-rule-strong/40 md:hidden" />
+        <div className="mb-5 flex items-center justify-between">
+          <h2 id="booking-sheet-title" className="text-3xl">
             {dict.booking.title}
           </h2>
-          <button type="button" onClick={onClose} aria-label={dict.nav.close} className="grid size-11 place-items-center rounded-full ring-1 ring-ink-55/60">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={dict.nav.close}
+            className="grid size-11 place-items-center rounded-full ring-1 ring-rule-strong/50 transition-transform duration-300 hover:rotate-90 active:scale-90"
+          >
             <IconClose />
           </button>
         </div>

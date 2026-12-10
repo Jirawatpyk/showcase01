@@ -9,138 +9,234 @@ import type { Room } from "@/content/types";
 import { track } from "@/lib/analytics";
 import { openBooking } from "@/lib/booking-events";
 import { useDialog } from "@/hooks/use-dialog";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { InView } from "@/components/motion-primitives/in-view";
-import { IconArrow, IconCheck, IconClose } from "@/components/ui/icons";
+import { IconCheck, IconClose } from "@/components/ui/icons";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+const WIDE = "(min-width: 1024px)";
 
 /**
- * Room cards are real links to /[locale]/rooms/[slug] (shareable, SEO, works without JS).
- * With JS, a click morphs the card into a detail dialog (shared-layout animation) instead.
+ * A brochure-style room index rather than a grid of identical cards:
+ * desktop — one large photo on the left, the list of rooms on the right; pointing at (or focusing)
+ * a room reveals its photo. Every row is a real link to /[locale]/rooms/[slug]; with JS a click opens
+ * the detail dialog instead, its photo growing out of the preview (shared layout).
  */
 export function Rooms({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale).rooms;
-  const [active, setActive] = useState<Room | null>(null);
+  const wide = useMediaQuery(WIDE);
+  const [active, setActive] = useState(0);
+  const [open, setOpen] = useState<Room | null>(null);
   const [opener, setOpener] = useState<HTMLElement | null>(null);
+
+  function openRoom(room: Room, el: HTMLElement) {
+    setOpener(el);
+    setOpen(room);
+    track({ name: "room_view", room: room.slug });
+  }
 
   return (
     <section id="rooms" aria-labelledby="rooms-title" className="section-y">
       <div className="container-x">
-        <SectionHeading id="rooms-title" eyebrow={dict.eyebrow} title={dict.title}>
-          <p className="mt-3 text-sm text-ink-70">{dict.seasonNote}</p>
-        </SectionHeading>
+        <SectionHeading id="rooms-title" title={dict.title} lede={dict.lede} />
 
-        <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-          {rooms.map((room, i) => (
-            <InView as="li" key={room.slug} delay={i * 0.06}>
-              <motion.a
-                layoutId={`room-${room.slug}`}
-                href={`/${locale}/rooms/${room.slug}/`}
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // let "open in new tab" work
-                  e.preventDefault();
-                  setOpener(e.currentTarget);
-                  setActive(room);
-                  track({ name: "room_view", room: room.slug });
-                }}
-                className="group block overflow-hidden rounded-3xl bg-white ring-1 ring-line"
-                style={{ borderRadius: 24 }}
-              >
-                <motion.div layoutId={`room-img-${room.slug}`} className="relative aspect-[4/3] overflow-hidden">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
+          {/* Preview frame (desktop) */}
+          <div className="relative hidden lg:col-span-7 lg:block">
+            <button
+              type="button"
+              data-cursor={dict.viewRoom}
+              onClick={(e) => openRoom(rooms[active], e.currentTarget)}
+              aria-label={`${dict.details}: ${rooms[active].name[locale]}`}
+              className="group sticky top-28 block h-[min(calc(100svh-9rem),760px)] min-h-[480px] w-full overflow-hidden rounded-frame bg-canvas-2"
+            >
+              {rooms.map((room, i) => (
+                <motion.div
+                  key={room.slug}
+                  layoutId={wide ? `room-img-${room.slug}` : undefined}
+                  className="absolute inset-0"
+                  initial={false}
+                  animate={{ clipPath: i === active ? "inset(0% 0% 0% 0%)" : "inset(100% 0% 0% 0%)", zIndex: i === active ? 2 : 1 }}
+                  transition={{ duration: 0.9, ease: EASE }}
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={room.images[0]} alt="" loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                  <img
+                    src={room.images[0]}
+                    alt=""
+                    loading={i === 0 ? "eager" : "lazy"}
+                    decoding="async"
+                    className="size-full object-cover transition-transform duration-[1.6s] ease-out-soft group-hover:scale-[1.04]"
+                  />
                 </motion.div>
-                <div className="p-5">
-                  <motion.h3 layoutId={`room-title-${room.slug}`} className="text-2xl">
-                    {room.name[locale]}
-                  </motion.h3>
-                  <p className="mt-1 text-[0.95rem] text-ink-70">{room.tagline[locale]}</p>
-                  <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-line pt-4 text-sm">
-                    <div>
-                      <dt className="text-ink-70">{dict.size}</dt>
-                      <dd className="font-semibold">{room.sizeSqm} m²</dd>
-                    </div>
-                    <div>
-                      <dt className="text-ink-70">{dict.guests}</dt>
-                      <dd className="font-semibold">{room.maxGuests}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-ink-70">{dict.view}</dt>
-                      <dd className="font-semibold">{room.view[locale]}</dd>
-                    </div>
-                  </dl>
-                  <p className="mt-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                    <span>
-                      <span className="text-sm text-ink-70">{dict.from} </span>
-                      <strong className="text-xl tabular-nums">{formatPrice(room.priceFrom, locale)}</strong>
-                      <span className="text-sm text-ink-70">{dict.perNight}</span>
+              ))}
+              <div aria-hidden="true" className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-6 bg-gradient-to-t from-deep/75 to-transparent p-8 pt-24 text-left text-paper">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.p
+                    key={rooms[active].slug}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.45, ease: EASE }}
+                    className="max-w-sm font-display text-2xl font-light"
+                  >
+                    {rooms[active].tagline[locale]}
+                  </motion.p>
+                </AnimatePresence>
+                {/* always-visible cue that the photo opens the room (the cursor label only helps mouse users) */}
+                <span className="shrink-0 rounded-full bg-paper/90 px-4 py-2 text-sm font-medium text-ink shadow-lg backdrop-blur transition-transform duration-500 ease-out-soft group-hover:-translate-y-1">
+                  {dict.details}
+                </span>
+              </div>
+            </button>
+          </div>
+
+          {/* Room list */}
+          <ul className="lg:col-span-5 lg:pt-4">
+            {rooms.map((room, i) => {
+              const isActive = i === active;
+              return (
+                <li key={room.slug} className="border-t border-rule last:border-b">
+                  <a
+                    href={`/${locale}/rooms/${room.slug}/`}
+                    onPointerEnter={() => setActive(i)}
+                    onFocus={() => setActive(i)}
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // let "open in new tab" work
+                      e.preventDefault();
+                      setActive(i);
+                      openRoom(room, e.currentTarget);
+                    }}
+                    className="group relative block py-7 outline-offset-[-2px] lg:py-8"
+                  >
+                    {/* active marker: a pearl line that grows down the left edge */}
+                    <span
+                      aria-hidden="true"
+                      className={`pearl-line absolute -left-5 top-7 hidden w-[3px] origin-top rounded-full transition-transform duration-700 ease-out-soft lg:block ${isActive ? "scale-y-100" : "scale-y-0"}`}
+                      style={{ height: "calc(100% - 3.5rem)" }}
+                    />
+                    {/* photo per row on phones/tablets */}
+                    <span className="mb-5 block overflow-hidden rounded-panel lg:hidden">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={room.images[0]} alt="" loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-active:scale-[1.03]" />
                     </span>
-                    <span className="nowrap inline-flex items-center gap-1 text-sm font-semibold text-sea">
-                      {dict.details}
-                      <IconArrow size={16} className="transition-transform group-hover:translate-x-1" />
+                    <span className="flex items-baseline justify-between gap-6">
+                      <span
+                        className={`font-display text-[clamp(1.7rem,2.6vw,2.3rem)] font-light leading-tight transition-[color,transform] duration-500 ease-out-soft ${
+                          isActive ? "text-ink lg:translate-x-3" : "text-ink lg:text-ink-soft"
+                        }`}
+                      >
+                        {room.name[locale]}
+                      </span>
+                      <span className="nowrap text-right">
+                        <span className="block text-xs text-ink-soft">{dict.from}</span>
+                        <span className={`font-semibold tabular-nums transition-colors duration-500 ${isActive ? "lg:text-tide" : ""}`}>{formatPrice(room.priceFrom, locale)}</span>
+                        <span className="text-xs text-ink-soft">{dict.perNight}</span>
+                      </span>
                     </span>
-                  </p>
-                </div>
-              </motion.a>
-            </InView>
-          ))}
-        </ul>
+                    <span className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-ink-soft">
+                      <span>
+                        {dict.size} <strong className="font-semibold text-ink">{room.sizeSqm} m²</strong>
+                      </span>
+                      <span>
+                        {dict.guests} <strong className="font-semibold text-ink">{room.maxGuests}</strong>
+                      </span>
+                      <span>
+                        {dict.view} <strong className="font-semibold text-ink">{room.view[locale]}</strong>
+                      </span>
+                    </span>
+                    <span className="mt-4 inline-block text-sm font-medium text-tide">
+                      <span className="link-draw group-hover:bg-[length:100%_1px] group-hover:bg-left-bottom">{dict.details}</span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        <p className="mt-8 max-w-3xl text-sm text-ink-soft">{dict.seasonNote}</p>
       </div>
 
-      <AnimatePresence>{active && <RoomDialog key={active.slug} room={active} locale={locale} opener={opener} onClose={() => setActive(null)} />}</AnimatePresence>
+      <AnimatePresence>
+        {open && <RoomDialog key={open.slug} room={open} locale={locale} wide={wide} opener={opener} onClose={() => setOpen(null)} />}
+      </AnimatePresence>
     </section>
   );
 }
 
-function RoomDialog({ room, locale, opener, onClose }: { room: Room; locale: Locale; opener: HTMLElement | null; onClose: () => void }) {
+function RoomDialog({ room, locale, wide, opener, onClose }: { room: Room; locale: Locale; wide: boolean; opener: HTMLElement | null; onClose: () => void }) {
   const dict = getDictionary(locale).rooms;
   const ref = useDialog(true, onClose, { historyUrl: `/${locale}/rooms/${room.slug}/`, returnFocus: opener });
   const titleId = `room-dialog-${room.slug}`;
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-end sm:place-items-center sm:p-6">
-      <motion.div aria-hidden="true" className="absolute inset-0 bg-ink/60 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+      <motion.div
+        aria-hidden="true"
+        className="absolute inset-0 bg-deep/65 backdrop-blur-[6px]"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.45 }}
+        onClick={onClose}
+      />
       <motion.div
         ref={ref}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        layoutId={`room-${room.slug}`}
-        transition={{ duration: 0.55, ease: EASE }}
-        className="relative flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden bg-white shadow-2xl sm:max-h-[88dvh]"
-        style={{ borderRadius: 24 }}
+        initial={wide ? { opacity: 0, scale: 0.97 } : { y: "100%" }}
+        animate={wide ? { opacity: 1, scale: 1 } : { y: 0 }}
+        exit={wide ? { opacity: 0, scale: 0.97 } : { y: "100%" }}
+        transition={wide ? { duration: 0.5, ease: EASE } : { type: "spring", stiffness: 240, damping: 30 }}
+        className="relative flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-frame bg-canvas shadow-[0_40px_120px_-40px_rgb(8_42_43/0.8)] sm:max-h-[90dvh] sm:rounded-frame"
         data-lenis-prevent
       >
-        <button type="button" onClick={onClose} aria-label={dict.close} className="absolute right-3 top-3 z-10 grid size-11 place-items-center rounded-full bg-white/90 text-ink shadow" data-autofocus>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={dict.close}
+          className="absolute right-4 top-4 z-10 grid size-11 place-items-center rounded-full bg-paper/90 text-ink shadow-lg backdrop-blur transition-transform duration-300 hover:rotate-90 active:scale-90"
+          data-autofocus
+        >
           <IconClose />
         </button>
         <div className="overflow-y-auto overscroll-contain">
-          <motion.div layoutId={`room-img-${room.slug}`} className="relative aspect-[16/9] overflow-hidden">
+          <motion.div layoutId={wide ? `room-img-${room.slug}` : undefined} transition={{ duration: 0.7, ease: EASE }} className="relative aspect-[16/9] overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={room.images[0]} alt={room.name[locale]} className="size-full object-cover" />
           </motion.div>
-          <motion.div className="grid gap-8 p-6 md:grid-cols-[1.5fr_1fr] md:p-9" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.25, duration: 0.4 } }} exit={{ opacity: 0, transition: { duration: 0.15 } }}>
+          <motion.div
+            className="grid gap-10 p-6 md:grid-cols-[1.5fr_1fr] md:p-10"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0, transition: { delay: 0.25, duration: 0.5, ease: EASE } }}
+            exit={{ opacity: 0, transition: { duration: 0.15 } }}
+          >
             <div>
-              <motion.h3 id={titleId} layoutId={`room-title-${room.slug}`} className="text-3xl md:text-4xl">
+              <h3 id={titleId} className="text-[clamp(2rem,4vw,3rem)]">
                 {room.name[locale]}
-              </motion.h3>
-              <p className="mt-3 text-ink-70">{room.description[locale]}</p>
-              <h4 className="mt-6 font-sans text-sm font-semibold">{dict.amenities}</h4>
-              <ul className="mt-3 grid grid-cols-2 gap-2 text-[0.95rem]">
-                {room.amenities[locale].map((a) => (
-                  <li key={a} className="flex items-center gap-2">
-                    <IconCheck size={16} className="shrink-0 text-sea" />
+              </h3>
+              <p className="mt-2 text-lg text-ink-soft">{room.tagline[locale]}</p>
+              <p className="mt-5">{room.description[locale]}</p>
+              <h4 className="mt-8 text-sm font-semibold text-ink-soft">{dict.amenities}</h4>
+              <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2.5">
+                {room.amenities[locale].map((a, i) => (
+                  <motion.li
+                    key={a}
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0, transition: { delay: 0.35 + i * 0.04, duration: 0.4 } }}
+                    className="flex items-center gap-2"
+                  >
+                    <IconCheck size={16} className="shrink-0 text-tide" />
                     {a}
-                  </li>
+                  </motion.li>
                 ))}
               </ul>
               {room.images[1] && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={room.images[1]} alt="" loading="lazy" className="mt-6 aspect-[16/9] w-full rounded-2xl object-cover" />
+                <img src={room.images[1]} alt="" loading="lazy" className="mt-8 aspect-[16/9] w-full rounded-panel object-cover" />
               )}
             </div>
-            <aside className="h-fit rounded-2xl bg-sand p-5 md:sticky md:top-4">
+            <aside className="h-fit rounded-panel bg-paper p-6 ring-1 ring-rule md:sticky md:top-4">
               <dl className="grid gap-3 text-sm">
                 {[
                   [dict.size, `${room.sizeSqm} m²`],
@@ -148,24 +244,24 @@ function RoomDialog({ room, locale, opener, onClose }: { room: Room; locale: Loc
                   [dict.bed, room.bed[locale]],
                   [dict.view, room.view[locale]],
                 ].map(([k, v]) => (
-                  <div key={k} className="flex justify-between gap-4 border-b border-line pb-2">
-                    <dt className="text-ink-70">{k}</dt>
+                  <div key={k} className="flex justify-between gap-4 border-b border-rule pb-2.5">
+                    <dt className="text-ink-soft">{k}</dt>
                     <dd className="text-right font-semibold">{v}</dd>
                   </div>
                 ))}
               </dl>
-              <p className="mt-4">
-                <span className="text-sm text-ink-70">{dict.from} </span>
-                <strong className="text-2xl tabular-nums">{formatPrice(room.priceFrom, locale)}</strong>
-                <span className="text-sm text-ink-70">{dict.perNight}</span>
+              <p className="mt-5">
+                <span className="text-sm text-ink-soft">{dict.from} </span>
+                <strong className="font-display text-4xl font-light tabular-nums">{formatPrice(room.priceFrom, locale)}</strong>
+                <span className="text-sm text-ink-soft">{dict.perNight}</span>
               </p>
-              <p className="mt-1 text-xs text-ink-70">{dict.seasonNote}</p>
+              <p className="mt-2 text-xs text-ink-soft">{dict.seasonNote}</p>
               <button
                 type="button"
-                className="btn-cta mt-4 w-full"
+                className="btn-primary mt-5 w-full"
                 onClick={() => {
                   onClose();
-                  // This button disappears with the dialog, so the sheet hands focus back to the room card.
+                  // This button disappears with the dialog, so the sheet hands focus back to the room row.
                   window.setTimeout(() => openBooking({ source: `room:${room.slug}`, returnFocus: opener }), 350);
                 }}
               >

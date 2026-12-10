@@ -1,12 +1,14 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { site, type Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
 import { openBooking } from "@/lib/booking-events";
+import { setScrollLocked } from "@/hooks/use-lenis";
+import { useScrollDirection } from "@/hooks/use-scroll-direction";
 import { Magnetic } from "@/components/motion-primitives/magnetic";
-import { IconClose, IconMenu } from "@/components/ui/icons";
 
 interface HeaderProps {
   locale: Locale;
@@ -16,10 +18,18 @@ interface HeaderProps {
   overlay?: boolean;
 }
 
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+/**
+ * Transparent over the hero, frosted limestone once scrolled, tucks away while reading down and
+ * returns on any upward scroll. A pearl hairline at the bottom shows reading progress.
+ */
 export function Header({ locale, altHref, overlay = true }: HeaderProps) {
   const dict = getDictionary(locale).nav;
-  const [scrolled, setScrolled] = useState(!overlay);
+  const { scrolled, hidden } = useScrollDirection();
   const [open, setOpen] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
   const home = `/${locale}/`;
   const links = [
     { href: `${home}#rooms`, label: dict.rooms },
@@ -28,86 +38,172 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
     { href: `${home}#experiences`, label: dict.experiences },
     { href: `${home}#location`, label: dict.location },
   ];
+  const otherLabel = locale === "th" ? "EN" : "ไทย";
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const [focusInside, setFocusInside] = useState(false);
+  // The menu only exists below lg: if the viewport grows past it (tablet rotation, window resize),
+  // treat the menu as closed so its scroll lock and inert background are released.
+  const isLg = useMediaQuery("(min-width: 1024px)");
+  const menuOpen = open && !isLg;
 
+  /**
+   * Full-screen phone menu behaves as a modal: page scroll locked, everything behind it inert
+   * (Tab can only reach the header and the menu), focus moves in, Esc closes and returns focus.
+   */
   useEffect(() => {
-    if (!overlay) return;
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [overlay]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    if (!menuOpen) return;
+    setScrollLocked(true);
+    const behind = [...document.body.children].filter(
+      (el): el is HTMLElement => el instanceof HTMLElement && el.tagName !== "HEADER" && el.id !== "mobile-nav" && !el.inert,
+    );
+    behind.forEach((el) => (el.inert = true));
+    const focusFirst = window.setTimeout(() => document.querySelector<HTMLElement>("#mobile-nav a")?.focus(), 80);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      menuButtonRef.current?.focus();
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+    return () => {
+      window.clearTimeout(focusFirst);
+      window.removeEventListener("keydown", onKey);
+      behind.forEach((el) => (el.inert = false));
+      setScrollLocked(false);
+    };
+  }, [menuOpen]);
 
-  const solid = scrolled || open;
+  const solid = !overlay || scrolled || menuOpen;
+  // Never tuck the header away while it holds keyboard focus (WCAG 2.4.11 focus not obscured).
+  const tuckedAway = hidden && !menuOpen && !focusInside;
 
   return (
+    <>
     <header
-      className={`fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] transition-colors duration-300 ${solid ? "bg-sand/95 text-ink shadow-[0_1px_0_var(--color-line)] backdrop-blur" : "bg-gradient-to-b from-ink/55 to-transparent text-white"}`}
+      className={`fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] transition-[transform,background-color,color,box-shadow] duration-500 ease-out-soft ${
+        tuckedAway ? "-translate-y-full" : "translate-y-0"
+      } ${solid ? "bg-canvas/85 text-ink shadow-[0_1px_0_var(--color-rule)] backdrop-blur-xl backdrop-saturate-150" : "on-dark bg-transparent text-paper"}`}
+      onFocusCapture={() => setFocusInside(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusInside(false);
+      }}
     >
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:rounded-full focus:bg-sand focus:px-4 focus:py-2 focus:text-ink">
-        {locale === "th" ? "ข้ามไปยังเนื้อหา" : "Skip to content"}
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-paper focus:px-4 focus:py-2 focus:text-ink">
+        {dict.skipToContent}
       </a>
-      <div className="container-x flex h-16 items-center justify-between gap-4 md:h-20">
-        <a href={home} className="font-display text-xl leading-none md:text-2xl">
+      <div className="container-x flex h-[4.5rem] items-center justify-between gap-6 md:h-20">
+        <a href={home} className="group relative font-display text-[1.45rem] leading-none md:text-[1.7rem]" aria-label={site.name[locale]}>
           <span className="nowrap">{site.name[locale]}</span>
+          <span aria-hidden="true" className="pearl-line absolute -bottom-1.5 left-0 h-px w-full origin-left scale-x-0 transition-transform duration-700 ease-out-soft group-hover:scale-x-100" />
         </a>
 
-        <nav aria-label={dict.menu} className="hidden items-center gap-7 text-[0.95rem] lg:flex">
+        <nav aria-label={dict.menu} className="hidden items-center gap-8 text-[0.95rem] lg:flex">
           {links.map((l) => (
-            <a key={l.href} href={l.href} className="underline-offset-8 hover:underline">
+            <a key={l.href} href={l.href} className="link-draw">
               {l.label}
             </a>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <a href={altHref} hrefLang={locale === "th" ? "en" : "th"} lang={locale === "th" ? "en" : "th"} className="grid min-h-11 min-w-11 place-items-center rounded-full px-2 text-sm font-semibold"
-            // accessible name starts with the visible text (WCAG 2.5.3 Label in Name)
-            aria-label={`${locale === "th" ? "EN" : "ไทย"} · ${dict.language}`}>
-            {locale === "th" ? "EN" : "ไทย"}
+        <div className="flex items-center gap-1.5">
+          <a
+            href={altHref}
+            hrefLang={locale === "th" ? "en" : "th"}
+            lang={locale === "th" ? "en" : "th"}
+            aria-label={`${otherLabel}, ${dict.language}`}
+            className="group relative grid min-h-11 min-w-11 place-items-center overflow-hidden rounded-full px-2 text-sm font-semibold"
+          >
+            <span className="transition-transform duration-500 ease-out-soft group-hover:-translate-y-[220%]">{otherLabel}</span>
+            <span aria-hidden="true" className="absolute translate-y-[220%] transition-transform duration-500 ease-out-soft group-hover:translate-y-0">
+              {otherLabel}
+            </span>
           </a>
           <span className="hidden md:inline-flex">
             <Magnetic>
-              <button type="button" className="btn-cta" onClick={() => openBooking({ source: "header" })}>
+              <button type="button" className={solid ? "btn-primary" : "btn-pearl"} onClick={() => openBooking({ source: "header" })}>
                 {dict.book}
               </button>
             </Magnetic>
           </span>
-          <button type="button" className="grid size-11 place-items-center rounded-full lg:hidden" aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? dict.close : dict.menu} onClick={() => setOpen((v) => !v)}>
-            {open ? <IconClose /> : <IconMenu />}
+          <button
+            ref={menuButtonRef}
+            type="button"
+            className="relative grid size-11 place-items-center rounded-full lg:hidden"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav"
+            aria-label={menuOpen ? dict.close : dict.menu}
+            onClick={() => setOpen(!menuOpen)}
+          >
+            {/* two lines that cross into an X */}
+            <motion.span aria-hidden="true" className="absolute h-[1.5px] w-5 rounded bg-current" animate={menuOpen ? { rotate: 45, y: 0 } : { rotate: 0, y: -4 }} transition={{ duration: 0.35, ease: EASE }} />
+            <motion.span aria-hidden="true" className="absolute h-[1.5px] w-5 rounded bg-current" animate={menuOpen ? { rotate: -45, y: 0 } : { rotate: 0, y: 4 }} transition={{ duration: 0.35, ease: EASE }} />
           </button>
         </div>
       </div>
 
+      {/* reading progress */}
+      <motion.div aria-hidden="true" className="pearl-line absolute inset-x-0 bottom-0 h-[2px] origin-left" style={{ scaleX: progress, opacity: solid ? 1 : 0 }} />
+    </header>
+
+      {/* Desktop/tablet: while the header is tucked away, its booking button stays where it was as a floating
+          pill, so "book direct" is never more than one click away (phones have the bottom booking bar). */}
       <AnimatePresence>
-        {open && (
+        {tuckedAway && (
+          <motion.div
+            key="cta-pill"
+            initial={{ opacity: 0, y: -16, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -16, scale: 0.92 }}
+            transition={{ type: "spring", stiffness: 320, damping: 26 }}
+            className="fixed right-[max(1.25rem,calc((100vw-1280px)/2))] top-[calc(1rem+env(safe-area-inset-top))] z-40 hidden md:block"
+          >
+            {/* floats over light and dark sections alike, so its focus ring is two-tone (paper inside, ink outside) */}
+            <button
+              type="button"
+              className="btn-primary shadow-[0_16px_40px_-16px_rgb(8_42_43/0.7)] focus-visible:shadow-[0_0_0_3px_var(--color-paper),0_0_0_5px_var(--color-ink)] focus-visible:outline-none"
+              onClick={() => openBooking({ source: "floating-cta" })}
+            >
+              {dict.book}
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Rendered outside <header>: the header's transform/backdrop-filter would trap a fixed child. */}
+      <AnimatePresence>
+        {menuOpen && (
           <motion.nav
             id="mobile-nav"
             aria-label={dict.menu}
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25 }}
-            className="border-t border-line bg-sand lg:hidden"
+            initial={{ clipPath: "inset(0 0 100% 0)" }}
+            animate={{ clipPath: "inset(0 0 0% 0)" }}
+            exit={{ clipPath: "inset(0 0 100% 0)" }}
+            transition={{ duration: 0.6, ease: EASE }}
+            className="on-dark fixed inset-x-0 bottom-0 top-[calc(4.5rem+env(safe-area-inset-top))] z-[35] overflow-y-auto bg-deep text-canvas lg:hidden"
           >
-            <ul className="container-x grid py-3">
-              {[...links, { href: `${home}#faq`, label: dict.faq }].map((l) => (
-                <li key={l.href}>
-                  <a href={l.href} onClick={() => setOpen(false)} className="flex min-h-12 items-center border-b border-line text-lg">
+            <ul className="container-x grid gap-1 pt-8">
+              {[...links, { href: `${home}#faq`, label: dict.faq }].map((l, i) => (
+                <motion.li key={l.href} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.15 + i * 0.05, duration: 0.5, ease: EASE } }}>
+                  <a href={l.href} onClick={() => setOpen(false)} className="flex min-h-14 items-center border-b border-canvas/10 font-display text-3xl font-light">
                     {l.label}
                   </a>
-                </li>
+                </motion.li>
               ))}
             </ul>
+            <motion.div className="container-x mt-10" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.5 } }}>
+              <button
+                type="button"
+                className="btn-pearl w-full"
+                onClick={() => {
+                  setOpen(false);
+                  openBooking({ source: "mobile-menu" });
+                }}
+              >
+                {dict.book}
+              </button>
+            </motion.div>
           </motion.nav>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 }

@@ -1,9 +1,12 @@
 import { site, type Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { IconPlus } from "@/components/ui/icons";
 
-/** Native <details> accordion: accessible and works without JavaScript. Also emitted as FAQPage schema. */
+/**
+ * Native <details> accordion: accessible and works without JavaScript. Several answers can stay open
+ * so guests can compare them; each answer glides open (::details-content + interpolate-size) and the + turns into −.
+ * Also emitted as FAQPage schema.
+ */
 export function Faq({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale).faq;
   const schema = {
@@ -11,22 +14,22 @@ export function Faq({ locale }: { locale: Locale }) {
     "@type": "FAQPage",
     mainEntity: dict.items.map((it) => ({ "@type": "Question", name: it.q, acceptedAnswer: { "@type": "Answer", text: it.a } })),
   };
+  const times = locale === "th" ? `เช็คอิน ${site.checkIn} น. และเช็คเอาท์ ${site.checkOut} น.` : `Check-in from ${site.checkIn}, check-out by ${site.checkOut}.`;
   return (
     <section id="faq" aria-labelledby="faq-title" className="section-y">
-      <div className="container-x grid gap-10 lg:grid-cols-[1fr_1.5fr]">
-        <SectionHeading id="faq-title" eyebrow={dict.eyebrow} title={dict.title}>
-          <p className="mt-3 text-ink-70">
-            {locale === "th" ? "เช็คอิน" : "Check-in"} {site.checkIn} · {locale === "th" ? "เช็คเอาท์" : "Check-out"} {site.checkOut}
-          </p>
-        </SectionHeading>
-        <div className="divide-y divide-line border-y border-line">
+      <div className="container-x grid gap-10 lg:grid-cols-12 lg:gap-16">
+        <SectionHeading id="faq-title" title={dict.title} lede={times} className="lg:col-span-5" />
+        <div className="border-t border-rule lg:col-span-7">
           {dict.items.map((it) => (
-            <details key={it.q} className="group">
-              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
-                {it.q}
-                <IconPlus className="shrink-0 transition-transform duration-300 group-open:rotate-45" />
+            <details key={it.q} className="accordion group border-b border-rule">
+              <summary className="flex min-h-20 cursor-pointer list-none items-center justify-between gap-6 py-5 text-[1.15rem] font-medium [&::-webkit-details-marker]:hidden">
+                <span className="transition-transform duration-500 ease-out-soft group-hover:translate-x-1">{it.q}</span>
+                <span aria-hidden="true" className="relative grid size-10 shrink-0 place-items-center rounded-full ring-1 ring-rule-strong/40 transition-colors duration-300 group-hover:bg-ink group-hover:text-paper group-open:bg-ink group-open:text-paper">
+                  <span className="absolute h-[1.5px] w-3.5 rounded bg-current" />
+                  <span className="absolute h-3.5 w-[1.5px] rounded bg-current transition-transform duration-500 ease-out-soft group-open:rotate-90 group-open:scale-y-0" />
+                </span>
               </summary>
-              <p className="pb-5 pr-10 text-ink-70">{it.a}</p>
+              <p className="max-w-2xl pb-7 pr-14 text-ink-soft">{it.a}</p>
             </details>
           ))}
         </div>
