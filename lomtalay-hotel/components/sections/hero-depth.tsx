@@ -4,7 +4,6 @@ import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTran
 import { useEffect, useRef } from "react";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { Photo } from "@/components/ui/photo";
-
 import { SPRING } from "@/lib/motion";
 /**
  * Hero depth: the photo is the far plane, a band of sea haze sits in the middle, and a dark karst

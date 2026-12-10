@@ -9,7 +9,6 @@ import { IconPin } from "@/components/ui/icons";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { EASE_OUT_SOFT as EASE, DURATION, SPRING } from "@/lib/motion";
-
 import { Button } from "@/components/ui/button";
 /**
  * Map illustration palette. Token colours go through `style` (SVG presentation attributes can't

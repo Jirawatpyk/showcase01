@@ -2,7 +2,6 @@
 
 import { motion, useSpring } from "motion/react";
 import { useRef } from "react";
-
 import { SPRING } from "@/lib/motion";
 /** Gently pulls its child toward a mouse cursor. Ignores touch and pen, so it never fights a tap. */
 export function Magnetic({ children, intensity = 0.25 }: { children: React.ReactNode; intensity?: number }) {

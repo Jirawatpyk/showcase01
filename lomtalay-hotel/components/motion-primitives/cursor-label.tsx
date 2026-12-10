@@ -3,7 +3,6 @@
 import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
 import { useEffect, useState } from "react";
 import { badgeClass } from "@/components/ui/badge";
-
 import { SPRING } from "@/lib/motion";
 /**
  * A small pearl label that follows the mouse over anything marked `data-cursor="…"`

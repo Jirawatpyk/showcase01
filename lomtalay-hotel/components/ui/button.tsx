@@ -18,7 +18,7 @@ interface Base extends Omit<ButtonStyle, "shape"> {
   disabled?: boolean;
 }
 /** A circle has no visible text, so its accessible name is required. */
-type Common = Base & ({ shape?: "pill"; label?: string } | { shape: "circle"; label: string });
+type Common = Base & ({ shape?: "pill"; label?: never } | { shape: "circle"; label: string });
 type AsButton = Common & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "disabled" | "children" | "className"> & { href?: undefined; ref?: Ref<HTMLButtonElement> };
 type AsLink = Common & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "children" | "className"> & { href: string; ref?: Ref<HTMLAnchorElement> };
 export type ButtonProps = AsButton | AsLink;
@@ -44,12 +44,17 @@ export function Button(props: ButtonProps) {
   );
 
   if (rest.href !== undefined) {
-    const { onClick, ref, ...anchor } = rest as AsLink;
+    const { onClick, ref, href, ...anchor } = rest as AsLink;
     return (
+      // inert: no href at all, so middle-click / Ctrl+click / "open in new tab" can't follow it either;
+      // role + tabIndex keep it a focusable, announced (disabled) link
       <a
         {...anchor}
         {...a11y}
         ref={ref}
+        href={inert ? undefined : href}
+        role={inert ? "link" : anchor.role}
+        tabIndex={inert ? 0 : anchor.tabIndex}
         className={cls}
         onClick={(e: MouseEvent<HTMLAnchorElement>) => {
           if (inert) return e.preventDefault();

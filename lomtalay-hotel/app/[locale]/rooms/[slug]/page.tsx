@@ -13,7 +13,6 @@ import { SkipSettleOnViewTransition } from "@/components/motion-primitives/skip-
 import { JsonLd } from "@/components/seo/json-ld";
 import { RoomGallery } from "@/components/rooms/room-gallery";
 import { roomJsonLd } from "@/lib/seo";
-
 import { Surface } from "@/components/ui/surface";
 type Params = Promise<{ locale: string; slug: string }>;
 

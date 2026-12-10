@@ -12,7 +12,6 @@ import { useScrollDirection } from "@/hooks/use-scroll-direction";
 import { Magnetic } from "@/components/motion-primitives/magnetic";
 import { EASE_OUT_SOFT as EASE, DURATION, SPRING } from "@/lib/motion";
 import { IconButton } from "@/components/ui/icon-button";
-
 import { Button } from "@/components/ui/button";
 interface HeaderProps {
   locale: Locale;

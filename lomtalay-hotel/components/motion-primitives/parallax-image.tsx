@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "motion/react";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useMotionValueEvent, useScroll, useTransform } from "motion/react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { Photo } from "@/components/ui/photo";
 
@@ -54,6 +54,12 @@ export function ParallaxImage({
   sizes,
 }: ParallaxImageProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
+  // the fallback's only output: a transform written onto the existing layer ("" restores the CSS)
+  const setDrift = useCallback((y: string) => {
+    const el = layerRef.current;
+    if (el) el.style.transform = y ? `translateY(${y})` : "";
+  }, []);
   const [fallback, setFallback] = useState(false);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- feature test needs the browser
@@ -72,28 +78,29 @@ export function ParallaxImage({
     <div ref={ref} className={`parallax-frame overflow-clip ${className}`} style={style}>
       {/* oversized so the drift never reveals an edge. overflow-clip, not hidden: hidden makes a scroll
           container, and the CSS view() timeline would track this frame instead of the page */}
-      {fallback ? (
-        <ParallaxFallback target={ref} amount={amount} top={top} style={layer}>
-          {photo}
-        </ParallaxFallback>
-      ) : (
-        <div className="parallax-layer absolute" data-anchor={anchor} style={layer}>
-          {photo}
-        </div>
-      )}
+      {/* one element in both modes: switching to the fallback must not remount the photo (an eager
+          hero would be decoded again right after hydration) — only the transform's source changes */}
+      <div ref={layerRef} className="parallax-layer absolute" data-anchor={anchor} style={layer}>
+        {photo}
+      </div>
+      {fallback && <ParallaxFallback frame={ref} onDrift={setDrift} amount={amount} top={top} />}
     </div>
   );
 }
 
-/** Motion-driven drift for browsers without CSS scroll timelines (same offsets, same linear range). */
-function ParallaxFallback({ target, amount, top, style, children }: { target: RefObject<HTMLDivElement | null>; amount: number; top: boolean; style: React.CSSProperties; children: React.ReactNode }) {
+/**
+ * Motion-driven drift for browsers without CSS scroll timelines (same offsets, same linear range).
+ * Renders nothing: it writes the transform onto the existing layer, so the photo is never remounted.
+ */
+function ParallaxFallback({ frame, onDrift, amount, top }: { frame: RefObject<HTMLDivElement | null>; onDrift: (y: string) => void; amount: number; top: boolean }) {
   const reduce = usePrefersReducedMotion();
-  const { scrollYProgress } = useScroll({ target, offset: top ? ["start start", "end start"] : ["start end", "end start"] });
+  const { scrollYProgress } = useScroll({ target: frame, offset: top ? ["start start", "end start"] : ["start end", "end start"] });
   const range = reduce ? ["0%", "0%"] : top ? ["0%", `${amount}%`] : [`${-amount}%`, `${amount}%`];
   const y = useTransform(scrollYProgress, [0, 1], range);
-  return (
-    <motion.div className="absolute" style={{ ...style, y }}>
-      {children}
-    </motion.div>
-  );
+  useMotionValueEvent(y, "change", onDrift);
+  useEffect(() => {
+    onDrift(y.get()); // the starting position, before the first scroll
+    return () => onDrift("");
+  }, [y, onDrift]);
+  return null;
 }

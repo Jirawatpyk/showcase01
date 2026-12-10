@@ -12,11 +12,10 @@ import { badgeClass } from "@/components/ui/badge";
 import { StatusMessage } from "@/components/ui/status-message";
 import { useToast } from "@/components/ui/toast";
 import { DateInput, Field, Stepper, TextInput } from "@/components/ui/form";
-import { EASE_OUT_SOFT_CSS, SPRING } from "@/lib/motion";
-
-
 import { Button } from "@/components/ui/button";
 import { surfaceClass } from "@/components/ui/surface";
+import { EASE_OUT_SOFT_CSS, SPRING } from "@/lib/motion";
+
 interface BookingFormProps {
   locale: Locale;
   /** "hero": frosted panel over the hero photo. "sheet": inside the booking sheet (shows the promo field). */

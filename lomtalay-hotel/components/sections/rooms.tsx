@@ -15,7 +15,6 @@ import { Dialog, DialogBody, DialogClose } from "@/components/ui/dialog";
 import { Photo } from "@/components/ui/photo";
 import { Badge } from "@/components/ui/badge";
 import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
-
 import { Button } from "@/components/ui/button";
 import { Surface } from "@/components/ui/surface";
 const WIDE = "(min-width: 1024px)";

@@ -3,7 +3,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import type { ReactNode } from "react";
 import { DURATION, EASE_OUT_SOFT } from "@/lib/motion";
-
 import { surfaceClass } from "@/components/ui/surface";
 /**
  * StatusMessage — the inline result of something on the page (a form's error, "sent", a demo result).

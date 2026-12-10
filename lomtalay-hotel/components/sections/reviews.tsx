@@ -9,8 +9,6 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { AnimatedNumber } from "@/components/motion-primitives/animated-number";
 import { IconChevron, IconStar } from "@/components/ui/icons";
 import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
-
-
 import { Button } from "@/components/ui/button";
 /**
  * One guest's words at a time, set large — calmer and more legible than a ticker.

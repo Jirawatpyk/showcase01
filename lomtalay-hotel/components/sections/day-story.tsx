@@ -6,7 +6,6 @@ import type { Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
 import { Photo } from "@/components/ui/photo";
 import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
-
 import { Button } from "@/components/ui/button";
 import { surfaceClass } from "@/components/ui/surface";
 const IMAGES = ["/images/yoga.webp", "/images/longtail.webp", "/images/sunset-bar.webp", "/images/dinner.webp"];

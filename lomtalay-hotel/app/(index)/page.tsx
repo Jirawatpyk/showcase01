@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { site } from "@/config/site";
 import { LanguageRedirect } from "./language-redirect";
-
 import { buttonClass } from "@/components/ui/button-class";
 export const metadata: Metadata = {
   title: `${site.name.en} | ${site.name.th}`,

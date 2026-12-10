@@ -6,7 +6,6 @@ import type { Locale } from "@/config/site";
 import { Dialog, DialogBody, DialogHeader } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
 import { FEEDBACK_SHOWCASE_COPY as COPY } from "./copy";
-
 import { Button } from "@/components/ui/button";
 /** Styleguide demo: one button per toast tone, and a dialog that raises a toast over itself. */
 export function FeedbackShowcase({ locale }: { locale: Locale }) {

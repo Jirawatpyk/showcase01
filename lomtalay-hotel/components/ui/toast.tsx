@@ -7,7 +7,6 @@ import { DURATION, EASE_OUT_SOFT, TOAST_TIMEOUT } from "@/lib/motion";
 import { IconButton } from "@/components/ui/icon-button";
 import { IconClose } from "@/components/ui/icons";
 import type { StatusTone } from "@/components/ui/status-message";
-
 import { surfaceClass } from "@/components/ui/surface";
 /**
  * Toasts — results that have no place on screen: after a dialog closed, after a new tab was opened,
@@ -138,6 +137,16 @@ function ToastCard({ item, closeLabel, onDismiss }: { item: ToastItem; closeLabe
     timer.current = undefined;
     remaining.current -= performance.now() - startedAt.current;
   }, []);
+  // hover and focus each hold the card; it counts down only when neither does
+  const held = useRef({ hover: false, focus: false });
+  const hold = useCallback(
+    (why: "hover" | "focus", on: boolean) => {
+      held.current[why] = on;
+      if (held.current.hover || held.current.focus) pause();
+      else run();
+    },
+    [pause, run],
+  );
 
   useEffect(() => {
     run();
@@ -153,15 +162,15 @@ function ToastCard({ item, closeLabel, onDismiss }: { item: ToastItem; closeLabe
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 12 }}
       transition={{ duration: DURATION.fast, ease: EASE_OUT_SOFT }}
-      onMouseEnter={pause}
-      onMouseLeave={run}
+      onMouseEnter={() => hold("hover", true)}
+      onMouseLeave={() => hold("hover", false)}
       onFocus={(e) => {
         const from = e.relatedTarget as HTMLElement | null;
         if (from && !e.currentTarget.contains(from)) cameFrom.current = from;
-        pause();
+        hold("focus", true);
       }}
       onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) run();
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hold("focus", false);
       }}
       onKeyDown={(e) => {
         if (e.key === "Escape") {

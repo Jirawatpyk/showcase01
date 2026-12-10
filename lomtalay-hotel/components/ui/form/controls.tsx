@@ -62,7 +62,8 @@ export function TextArea({
         className={`${CONTROL} resize-y py-1`}
       />
       {counted && (
-        <span id={countId} className="self-end text-xs tabular-nums text-ink-soft">
+        // inside the Field's <label>: aria-hidden keeps it out of the name; aria-describedby still reads it once
+        <span id={countId} aria-hidden="true" className="self-end text-xs tabular-nums text-ink-soft">
           {value.length}/{maxLength}
         </span>
       )}

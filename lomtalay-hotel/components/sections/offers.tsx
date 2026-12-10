@@ -6,7 +6,6 @@ import { BorderBeam } from "@/components/motion-primitives/border-beam";
 import { BookButton } from "@/components/booking/book-button";
 import { IconCheck } from "@/components/ui/icons";
 import { Badge } from "@/components/ui/badge";
-
 import { surfaceClass } from "@/components/ui/surface";
 /**
  * Packages as a resort "menu" on a deep band — long rows you can compare at a glance

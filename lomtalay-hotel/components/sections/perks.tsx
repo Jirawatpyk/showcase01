@@ -3,7 +3,6 @@ import { getDictionary } from "@/lib/i18n";
 import { lineUrl } from "@/lib/booking";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { IconChat, IconClock, IconGift, IconShield } from "@/components/ui/icons";
-
 import { buttonClass } from "@/components/ui/button-class";
 const icons = [IconClock, IconGift, IconShield, IconChat];
 

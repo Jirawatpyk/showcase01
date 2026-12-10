@@ -2,7 +2,6 @@
 
 import { motion, useInView, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { useEffect, useRef } from "react";
-
 import { SPRING } from "@/lib/motion";
 interface AnimatedNumberProps {
   value: number;

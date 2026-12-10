@@ -2,7 +2,6 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-
 import { SPRING } from "@/lib/motion";
 /**
  * A number that rolls up or down when it changes (like a counter wheel) — used by the guest steppers.
