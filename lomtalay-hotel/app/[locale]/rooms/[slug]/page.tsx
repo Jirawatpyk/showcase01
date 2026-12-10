@@ -71,7 +71,7 @@ export default async function RoomPage({ params }: { params: Params }) {
           />
           <div className="grid gap-12 py-12 md:grid-cols-12 md:py-16">
             <div className="md:col-span-7">
-              <h1 className="text-[clamp(2.6rem,6vw,4.6rem)] [&:lang(th)]:text-[clamp(2.4rem,5.4vw,4.1rem)]">{room.name[locale]}</h1>
+              <h1 className="text-h1">{room.name[locale]}</h1>
               <p className="mt-3 text-xl text-ink-soft">{room.tagline[locale]}</p>
               <p className="mt-6 max-w-2xl">{room.description[locale]}</p>
               <h2 className="mt-12 font-sans text-sm font-semibold text-ink-soft">{dict.amenities}</h2>

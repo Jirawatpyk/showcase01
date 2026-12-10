@@ -1,5 +1,6 @@
 /**
- * Section title + optional one-line lede — the single source for heading sizes across the page.
+ * Section title + optional one-line lede. Sizes come from the type scale in globals.css (--fs-*),
+ * which also carries the smaller Thai steps.
  * No label above the title and no entrance animation: headings stay still so the motion budget
  * goes to things people actually do.
  *  - size "md" (default): a section's main title
@@ -7,8 +8,8 @@
  *  - tone "dark": on deep bands (paper title, softened lede)
  */
 const SIZES = {
-  md: "text-[clamp(2.1rem,4.6vw,3.6rem)] [&:lang(th)]:text-[clamp(1.95rem,4.2vw,3.25rem)]",
-  sm: "text-[clamp(1.9rem,3.6vw,2.8rem)] [&:lang(th)]:text-[clamp(1.8rem,3.3vw,2.55rem)]",
+  md: "text-h2",
+  sm: "text-h3",
 } as const;
 
 export function SectionHeading({

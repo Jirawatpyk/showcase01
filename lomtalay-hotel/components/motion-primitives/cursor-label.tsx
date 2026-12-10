@@ -52,7 +52,7 @@ export function CursorLabel() {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.4, opacity: 0 }}
             transition={{ type: "spring", stiffness: 380, damping: 26 }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-ink shadow-[0_12px_32px_-12px_rgb(8_42_43/0.5)]"
+            className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-ink shadow-float"
             style={{ background: "var(--pearl)", left: 28, top: 28 }}
           >
             {label}

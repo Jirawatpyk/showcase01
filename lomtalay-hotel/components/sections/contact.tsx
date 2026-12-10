@@ -24,10 +24,10 @@ export function Contact({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale).contact;
   const text = bookingMessage({}, locale);
   const line: Channel | null = site.contact.lineOa
-    ? { key: "line", href: lineUrl(site.contact.lineOa, text), label: dict.line, value: site.contact.lineOa, external: true, icon: IconChat, dot: "#06c755" }
+    ? { key: "line", href: lineUrl(site.contact.lineOa, text), label: dict.line, value: site.contact.lineOa, external: true, icon: IconChat, dot: "var(--color-line)" }
     : null;
   const wa: Channel | null = site.contact.whatsapp
-    ? { key: "whatsapp", href: whatsappUrl(site.contact.whatsapp, text), label: dict.whatsapp, value: `+${site.contact.whatsapp}`, external: true, icon: IconChat, dot: "#25d366" }
+    ? { key: "whatsapp", href: whatsappUrl(site.contact.whatsapp, text), label: dict.whatsapp, value: `+${site.contact.whatsapp}`, external: true, icon: IconChat, dot: "var(--color-whatsapp)" }
     : null;
   const channels: Channel[] = [
     ...((locale === "th" ? [line, wa] : [wa, line]).filter(Boolean) as Channel[]),

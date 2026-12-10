@@ -12,9 +12,10 @@ import { useDialog } from "@/hooks/use-dialog";
 import { useMediaQuery, usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { IconCheck, IconClose } from "@/components/ui/icons";
+import { IconButton } from "@/components/ui/icon-button";
 import { Photo } from "@/components/ui/photo";
+import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
 const WIDE = "(min-width: 1024px)";
 
 /**
@@ -66,7 +67,7 @@ export function Rooms({ locale }: { locale: Locale }) {
                   className="absolute inset-0"
                   initial={false}
                   animate={{ clipPath: i === active ? "inset(0% 0% 0% 0%)" : "inset(100% 0% 0% 0%)", zIndex: i === active ? 2 : 1 }}
-                  transition={{ duration: 0.9, ease: EASE }}
+                  transition={{ duration: DURATION.slow, ease: EASE }}
                 >
                   {/* image-in-frame parallax: the photo drifts inside the sticky frame as the section scrolls */}
                   <motion.div className="absolute -inset-y-[5%] inset-x-0" style={{ y: previewY }}>
@@ -76,7 +77,7 @@ export function Rooms({ locale }: { locale: Locale }) {
                       sizes="(min-width: 1024px) 58vw, 1px"
                       loading={i === 0 ? "eager" : "lazy"}
                       decoding="async"
-                      className="size-full object-cover transition-transform duration-[1.6s] ease-out-soft group-hover:scale-[1.04]"
+                      className="size-full object-cover transition-transform duration-(--duration-photo) ease-out-soft group-hover:scale-[1.04]"
                     />
                   </motion.div>
                 </motion.div>
@@ -88,7 +89,7 @@ export function Rooms({ locale }: { locale: Locale }) {
                     initial={{ opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.45, ease: EASE }}
+                    transition={{ duration: DURATION.base, ease: EASE }}
                     className="max-w-sm font-display text-2xl font-light"
                   >
                     {rooms[active].tagline[locale]}
@@ -132,7 +133,7 @@ export function Rooms({ locale }: { locale: Locale }) {
                     </span>
                     <span className="flex items-baseline justify-between gap-6">
                       <span
-                        className={`font-display text-[clamp(1.7rem,2.6vw,2.3rem)] font-light leading-tight transition-[color,transform] duration-500 ease-out-soft ${
+                        className={`font-display text-h4 font-light leading-tight transition-[color,transform] duration-500 ease-out-soft ${
                           isActive ? "text-ink lg:translate-x-3" : "text-ink lg:text-ink-soft"
                         }`}
                       >
@@ -202,7 +203,7 @@ function RoomDialog({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.45 }}
+        transition={{ duration: DURATION.base }}
         onClick={onClose}
       />
       <motion.div
@@ -213,41 +214,37 @@ function RoomDialog({
         initial={wide ? { opacity: 0, scale: 0.97 } : { y: "100%" }}
         animate={wide ? { opacity: 1, scale: 1 } : { y: 0 }}
         exit={wide ? { opacity: 0, scale: 0.97 } : { y: "100%" }}
-        transition={wide ? { duration: 0.5, ease: EASE } : { type: "spring", stiffness: 240, damping: 30 }}
-        className="relative flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-frame bg-canvas shadow-[0_40px_120px_-40px_rgb(8_42_43/0.8)] sm:max-h-[90dvh] sm:rounded-frame"
+        transition={wide ? { duration: DURATION.base, ease: EASE } : { type: "spring", stiffness: 240, damping: 30 }}
+        className="relative flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-frame bg-canvas shadow-modal sm:max-h-[90dvh] sm:rounded-frame"
         data-lenis-prevent
       >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={dict.close}
-          className="absolute right-4 top-4 z-10 grid size-11 place-items-center rounded-full bg-paper/90 text-ink shadow-lg backdrop-blur transition-transform duration-300 hover:rotate-90 active:scale-90"
-          data-autofocus
-        >
-          <IconClose />
-        </button>
+        <div className="absolute right-4 top-4 z-10">
+          <IconButton label={dict.close} tone="glass-light" spin onClick={onClose} data-autofocus>
+            <IconClose />
+          </IconButton>
+        </div>
         <div className="overflow-y-auto overscroll-contain">
           {/* view-transition-name: same name as the room page's hero photo, so "open the full room page"
               carries this photo across the page change (Chromium/Safari; others just navigate) */}
           <motion.div
             layoutId={wide ? `room-img-${room.slug}` : undefined}
-            transition={{ duration: 0.7, ease: EASE }}
+            transition={{ duration: DURATION.morph, ease: EASE }}
             className="relative aspect-[16/9] overflow-hidden"
             style={{ viewTransitionName: "room-photo" }}
           >
             {/* same oversized wrapper as the preview: starts at the preview's offset, settles to centre with the morph */}
-            <motion.div className="absolute -inset-y-[5%] inset-x-0" initial={{ y: photoFrom }} animate={{ y: "0%" }} transition={{ duration: 0.7, ease: EASE }}>
+            <motion.div className="absolute -inset-y-[5%] inset-x-0" initial={{ y: photoFrom }} animate={{ y: "0%" }} transition={{ duration: DURATION.morph, ease: EASE }}>
               <Photo src={room.images[0]} alt={room.name[locale]} sizes="(min-width: 1024px) 64rem, 100vw" loading="eager" className="size-full object-cover" />
             </motion.div>
           </motion.div>
           <motion.div
             className="grid gap-10 p-6 md:grid-cols-[1.5fr_1fr] md:p-10"
             initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0, transition: { delay: 0.25, duration: 0.5, ease: EASE } }}
-            exit={{ opacity: 0, transition: { duration: 0.15 } }}
+            animate={{ opacity: 1, y: 0, transition: { delay: 0.25, duration: DURATION.base, ease: EASE } }}
+            exit={{ opacity: 0, transition: { duration: DURATION.instant } }}
           >
             <div>
-              <h3 id={titleId} className="text-[clamp(2rem,4vw,3rem)]">
+              <h3 id={titleId} className="text-h3">
                 {room.name[locale]}
               </h3>
               <p className="mt-2 text-lg text-ink-soft">{room.tagline[locale]}</p>
@@ -258,7 +255,7 @@ function RoomDialog({
                   <motion.li
                     key={a}
                     initial={{ opacity: 0, x: -8 }}
-                    animate={{ opacity: 1, x: 0, transition: { delay: 0.35 + i * 0.04, duration: 0.4 } }}
+                    animate={{ opacity: 1, x: 0, transition: { delay: 0.35 + i * 0.04, duration: DURATION.fast } }}
                     className="flex items-center gap-2"
                   >
                     <IconCheck size={16} className="shrink-0 text-tide" />

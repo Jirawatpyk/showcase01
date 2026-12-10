@@ -36,7 +36,7 @@ export function Footer({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <p aria-hidden="true" className="container-x mt-16 select-none pb-[0.14em] font-display text-[clamp(4.5rem,19vw,17rem)] font-light leading-[0.9] tracking-[-0.03em] text-transparent [-webkit-text-stroke:1px_rgb(143_216_204/0.35)] transition-colors duration-[1.2s] hover:text-canvas/[0.06]">
+      <p aria-hidden="true" className="container-x mt-16 select-none pb-[0.14em] font-display text-wordmark font-light leading-[0.9] tracking-[-0.03em] text-transparent [-webkit-text-stroke:1px_color-mix(in_srgb,var(--color-foam)_35%,transparent)] transition-colors duration-[1.2s] hover:text-canvas/[0.06]">
         {site.shortName}
       </p>
 
