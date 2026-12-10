@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScro
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
+import { Photo } from "@/components/ui/photo";
 
 const IMAGES = ["/images/yoga.webp", "/images/longtail.webp", "/images/sunset-bar.webp", "/images/dinner.webp"];
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -78,8 +79,7 @@ function Panel({
       <div className="overflow-hidden">
         {/* oversized horizontally when drifting, so the slide never shows an edge */}
         <motion.div style={drift ? { x: drift, scale: 1.1 } : undefined}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={img} alt="" loading="lazy" decoding="async" className="aspect-[4/3] max-h-[32svh] w-full object-cover transition-transform duration-[1.4s] ease-out-soft group-hover:scale-105" />
+          <Photo src={img} sizes="min(80vw, 420px)" className="aspect-[4/3] max-h-[32svh] w-full object-cover transition-transform duration-[1.4s] ease-out-soft group-hover:scale-105" />
         </motion.div>
       </div>
       <div className="p-6">

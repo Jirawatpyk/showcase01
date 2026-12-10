@@ -4,3 +4,12 @@ out/
 next-env.d.ts
 *.tsbuildinfo
 .env*
+
+# generated responsive images + manifest (scripts/build-images.mjs)
+public/images/_r/
+lib/generated/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/

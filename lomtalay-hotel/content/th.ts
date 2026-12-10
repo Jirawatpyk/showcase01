@@ -81,6 +81,15 @@ const th: Dictionary = {
     close: "ปิด",
     amenities: "สิ่งอำนวยความสะดวก",
     allRooms: "ห้องพักทั้งหมด",
+    gallery: {
+      title: "ภาพห้องพัก",
+      openAll: (n) => `ดูภาพทั้งหมด ${n} ภาพ`,
+      open: (i, n) => `เปิดภาพที่ ${i} จาก ${n}`,
+      position: (i, n) => `ภาพที่ ${i} จาก ${n}`,
+      prev: "ภาพก่อนหน้า",
+      next: "ภาพถัดไป",
+      close: "ปิดภาพ",
+    },
   },
   offers: {
     title: "แพ็กเกจที่แขกเลือกบ่อย",

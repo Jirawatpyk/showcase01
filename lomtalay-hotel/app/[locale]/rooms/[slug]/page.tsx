@@ -10,6 +10,9 @@ import { BookButton } from "@/components/booking/book-button";
 import { IconCheck, IconChevron } from "@/components/ui/icons";
 import { ParallaxImage } from "@/components/motion-primitives/parallax-image";
 import { SkipSettleOnViewTransition } from "@/components/motion-primitives/skip-settle-on-view-transition";
+import { JsonLd } from "@/components/seo/json-ld";
+import { RoomGallery } from "@/components/rooms/room-gallery";
+import { roomJsonLd } from "@/lib/seo";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -59,6 +62,7 @@ export default async function RoomPage({ params }: { params: Params }) {
             alt={room.name[locale]}
             amount={6}
             anchor="top"
+            sizes="(min-width: 1344px) 1280px, 95vw"
             loading="eager"
             fetchPriority="high"
             className="relative aspect-[16/9] rounded-frame md:aspect-[21/9]"
@@ -79,10 +83,7 @@ export default async function RoomPage({ params }: { params: Params }) {
                   </li>
                 ))}
               </ul>
-              {room.images[1] && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={room.images[1]} alt="" loading="lazy" className="mt-12 aspect-[16/9] w-full rounded-frame object-cover" />
-              )}
+              <RoomGallery images={room.images} name={room.name[locale]} locale={locale} />
             </div>
             <aside className="h-fit rounded-panel bg-paper p-7 ring-1 ring-rule md:sticky md:top-28 md:col-span-5">
               <dl className="grid gap-3 text-sm">
@@ -113,6 +114,7 @@ export default async function RoomPage({ params }: { params: Params }) {
       </main>
       <Footer locale={locale} />
       <BookingDock locale={locale} />
+      <JsonLd data={roomJsonLd(room, locale)} />
     </>
   );
 }

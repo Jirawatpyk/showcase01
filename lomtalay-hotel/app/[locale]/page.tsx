@@ -13,7 +13,8 @@ import { Faq } from "@/components/sections/faq";
 import { Contact } from "@/components/sections/contact";
 import { Footer } from "@/components/sections/footer";
 import { BookingDock } from "@/components/booking/booking-dock";
-import { HotelSchema } from "@/components/seo/hotel-schema";
+import { JsonLd } from "@/components/seo/json-ld";
+import { hotelJsonLd } from "@/lib/seo";
 
 /**
  * Section order follows the guest's decision path (and the conversion review):
@@ -41,7 +42,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </main>
       <Footer locale={locale} />
       <BookingDock locale={locale} />
-      <HotelSchema locale={locale} />
+      <JsonLd data={hotelJsonLd(locale)} />
     </>
   );
 }

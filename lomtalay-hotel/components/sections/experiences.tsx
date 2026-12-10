@@ -22,6 +22,7 @@ export function Experiences({ locale }: { locale: Locale }) {
                 <ParallaxImage
                   src={IMAGES[i % IMAGES.length]}
                   amount={5}
+                  sizes={i === 0 ? "(min-width: 768px) 50vw, 100vw" : "(min-width: 768px) 25vw, 100vw"}
                   className="absolute inset-0"
                   imgClassName="transition-transform duration-[1.6s] ease-out-soft group-hover:scale-[1.06]"
                 />

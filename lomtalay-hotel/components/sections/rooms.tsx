@@ -12,6 +12,7 @@ import { useDialog } from "@/hooks/use-dialog";
 import { useMediaQuery, usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { IconCheck, IconClose } from "@/components/ui/icons";
+import { Photo } from "@/components/ui/photo";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const WIDE = "(min-width: 1024px)";
@@ -69,10 +70,10 @@ export function Rooms({ locale }: { locale: Locale }) {
                 >
                   {/* image-in-frame parallax: the photo drifts inside the sticky frame as the section scrolls */}
                   <motion.div className="absolute -inset-y-[5%] inset-x-0" style={{ y: previewY }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    {/* below lg the preview is hidden: "1px" makes the browser pick the smallest file for the eager first photo */}
+                    <Photo
                       src={room.images[0]}
-                      alt=""
+                      sizes="(min-width: 1024px) 58vw, 1px"
                       loading={i === 0 ? "eager" : "lazy"}
                       decoding="async"
                       className="size-full object-cover transition-transform duration-[1.6s] ease-out-soft group-hover:scale-[1.04]"
@@ -127,8 +128,7 @@ export function Rooms({ locale }: { locale: Locale }) {
                     />
                     {/* photo per row on phones/tablets */}
                     <span className="mb-5 block overflow-hidden rounded-panel lg:hidden">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={room.images[0]} alt="" loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-active:scale-[1.03]" />
+                      <Photo src={room.images[0]} sizes="(min-width: 768px) 90vw, 100vw" className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-active:scale-[1.03]" />
                     </span>
                     <span className="flex items-baseline justify-between gap-6">
                       <span
@@ -237,8 +237,7 @@ function RoomDialog({
           >
             {/* same oversized wrapper as the preview: starts at the preview's offset, settles to centre with the morph */}
             <motion.div className="absolute -inset-y-[5%] inset-x-0" initial={{ y: photoFrom }} animate={{ y: "0%" }} transition={{ duration: 0.7, ease: EASE }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={room.images[0]} alt={room.name[locale]} className="size-full object-cover" />
+              <Photo src={room.images[0]} alt={room.name[locale]} sizes="(min-width: 1024px) 64rem, 100vw" loading="eager" className="size-full object-cover" />
             </motion.div>
           </motion.div>
           <motion.div
@@ -268,8 +267,7 @@ function RoomDialog({
                 ))}
               </ul>
               {room.images[1] && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={room.images[1]} alt="" loading="lazy" className="mt-8 aspect-[16/9] w-full rounded-panel object-cover" />
+                <Photo src={room.images[1]} sizes="(min-width: 1024px) 40rem, 100vw" className="mt-8 aspect-[16/9] w-full rounded-panel object-cover" />
               )}
             </div>
             <aside className="h-fit rounded-panel bg-paper p-6 ring-1 ring-rule md:sticky md:top-4">

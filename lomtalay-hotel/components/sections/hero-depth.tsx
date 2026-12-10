@@ -3,6 +3,7 @@
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef } from "react";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { Photo } from "@/components/ui/photo";
 
 /**
  * Hero depth: the photo is the far plane, a band of sea haze sits in the middle, and a dark karst
@@ -87,10 +88,8 @@ export function HeroBackdrop() {
         <motion.div className="size-full" style={{ y: photoSy }}>
           {/* the one-off settle animation lives on its own element so it never fights the parallax transform */}
           <div className="hero-settle size-full">
-            <picture>
-              <source media="(max-width: 767px)" srcSet="/images/hero-sm.webp" />
-              <img src="/images/hero.webp" alt="" fetchPriority="high" decoding="async" className="size-full object-cover" />
-            </picture>
+            {/* the layer is 112% wide (−6% inset each side); portrait crop on phones */}
+            <Photo src="/images/hero.webp" mobileSrc="/images/hero-sm.webp" sizes="112vw" loading="eager" fetchPriority="high" className="size-full object-cover" />
           </div>
         </motion.div>
       </motion.div>
