@@ -141,7 +141,7 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
       </div>
 
       {/* reading progress */}
-      <motion.div aria-hidden="true" className="pearl-line absolute inset-x-0 bottom-0 h-[2px] origin-left" style={{ scaleX: progress, opacity: solid ? 1 : 0 }} />
+      <motion.div aria-hidden="true" className="pearl-line pearl-live absolute inset-x-0 bottom-0 h-[2px] origin-left" style={{ scaleX: progress, opacity: solid ? 1 : 0 }} />
     </header>
 
       {/* Desktop/tablet: while the header is tucked away, its booking button stays where it was as a floating

@@ -77,6 +77,7 @@ const th: Dictionary = {
     details: "ดูรายละเอียดห้อง",
     viewRoom: "ดูห้อง",
     bookRoom: "จองห้องนี้",
+    fullPage: "ดูหน้าห้องแบบเต็ม",
     close: "ปิด",
     amenities: "สิ่งอำนวยความสะดวก",
     allRooms: "ห้องพักทั้งหมด",

@@ -8,6 +8,7 @@ import { Footer } from "@/components/sections/footer";
 import { BookingDock } from "@/components/booking/booking-dock";
 import { BookButton } from "@/components/booking/book-button";
 import { IconCheck, IconChevron } from "@/components/ui/icons";
+import { ParallaxImage } from "@/components/motion-primitives/parallax-image";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -49,10 +50,17 @@ export default async function RoomPage({ params }: { params: Params }) {
               <span className="link-draw">{dict.allRooms}</span>
             </a>
           </nav>
-          <div className="overflow-hidden rounded-frame">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={room.images[0]} alt={room.name[locale]} fetchPriority="high" className="hero-settle aspect-[16/9] w-full object-cover md:aspect-[21/9]" />
-          </div>
+          {/* view-transition-name matches the photo in the home page's room dialog, so opening the full page
+              carries the photo across (and the TH/EN switch keeps it still). Parallax adds the window depth. */}
+          <ParallaxImage
+            src={room.images[0]}
+            alt={room.name[locale]}
+            amount={6}
+            loading="eager"
+            fetchPriority="high"
+            className="relative aspect-[16/9] rounded-frame md:aspect-[21/9]"
+            style={{ viewTransitionName: "room-photo" }}
+          />
           <div className="grid gap-12 py-12 md:grid-cols-12 md:py-16">
             <div className="md:col-span-7">
               <h1 className="text-[clamp(2.6rem,6vw,4.6rem)] [&:lang(th)]:text-[clamp(2.4rem,5.4vw,4.1rem)]">{room.name[locale]}</h1>

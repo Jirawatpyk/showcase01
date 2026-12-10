@@ -3,26 +3,25 @@ import { getDictionary } from "@/lib/i18n";
 import { reviewSummary } from "@/content/catalog";
 import { BookingForm } from "@/components/booking/booking-form";
 import { IconPin, IconStar } from "@/components/ui/icons";
+import { HeroBackdrop, HeroCopyDepth } from "./hero-depth";
 
 /**
  * The page's one orchestrated entrance (pure CSS, so it starts before JS):
  * the photo settles from a slight zoom and desaturation, the headline rises line by line out of a mask,
  * then the subtitle and the booking panel float up. Reduced-motion users get the final state at once.
+ * On top of that, the backdrop has depth (see hero-depth.tsx): photo, haze and near karsts move at
+ * different speeds on scroll and against the mouse.
  */
 export function Hero({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
   const lines = dict.hero.titleLines;
   return (
     <section id="top" className="on-dark relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden text-paper">
-      <picture>
-        <source media="(max-width: 767px)" srcSet="/images/hero-sm.webp" />
-        <img src="/images/hero.webp" alt="" fetchPriority="high" decoding="async" className="hero-settle absolute inset-0 -z-20 size-full object-cover" />
-      </picture>
-      {/* scrim: deep lagoon from the bottom so type and the booking panel always read */}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(8_42_43/0.92)_0%,rgb(8_42_43/0.55)_38%,rgb(8_42_43/0.1)_70%,rgb(8_42_43/0.35)_100%)]" />
+      {/* photo, haze, scrim and near karsts — the layered depth (client) */}
+      <HeroBackdrop />
 
       <div className="container-x grid gap-10 pb-8 pt-36 md:pb-14 lg:grid-cols-12 lg:items-end lg:gap-8">
-        <div className="lg:col-span-7">
+        <HeroCopyDepth className="lg:col-span-7">
           <p className="float-up flex items-center gap-2 text-[0.95rem] text-paper/85" style={{ "--d": "0.2s" } as React.CSSProperties}>
             <IconPin size={16} />
             {dict.hero.place}
@@ -54,7 +53,7 @@ export function Hero({ locale }: { locale: Locale }) {
               {dict.hero.ratingLabel} ({reviewSummary.count.toLocaleString(locale === "th" ? "th-TH" : "en-US")})
             </span>
           </a>
-        </div>
+        </HeroCopyDepth>
 
         <div id="booking" className="float-up text-ink lg:col-span-5" style={{ "--d": "0.7s" } as React.CSSProperties}>
           <BookingForm locale={locale} source="hero" />

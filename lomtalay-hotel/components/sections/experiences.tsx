@@ -2,6 +2,7 @@ import type { Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { GlowCard } from "@/components/motion-primitives/glow-card";
+import { ParallaxImage } from "@/components/motion-primitives/parallax-image";
 
 const IMAGES = ["/images/palms-sunset.webp", "/images/dinner.webp", "/images/spa.webp", "/images/longtail.webp", "/images/aerial.webp"];
 // Bento: the pool is the feature tile on desktop.
@@ -18,13 +19,11 @@ export function Experiences({ locale }: { locale: Locale }) {
           {dict.items.map((item, i) => (
             <li key={item.title} className={SPANS[i] ?? ""}>
               <GlowCard className="h-full rounded-panel" glow="rgba(255,255,255,.18)">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <ParallaxImage
                   src={IMAGES[i % IMAGES.length]}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 size-full object-cover transition-transform duration-[1.6s] ease-out-soft group-hover:scale-[1.06]"
+                  amount={5}
+                  className="absolute inset-0"
+                  imgClassName="transition-transform duration-[1.6s] ease-out-soft group-hover:scale-[1.06]"
                 />
                 <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-deep/85 via-deep/15 to-transparent transition-opacity duration-700 group-hover:opacity-90" />
                 <div className="absolute inset-x-0 bottom-0 p-6 text-paper transition-transform duration-700 ease-out-soft group-hover:-translate-y-1.5">

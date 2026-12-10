@@ -54,11 +54,18 @@
 1. **มีจุดเด่นที่เดียว** คือส่วน "หนึ่งวันที่ลมทะเล": ท้องฟ้าเปลี่ยนสี ดวงอาทิตย์เคลื่อนเป็นโค้ดแล้วตก ดวงจันทร์ขึ้น และดาวค่อย ๆ ปรากฏ
 2. **มีแอนิเมชันอัตโนมัติแค่ 2 จังหวะ** คือตอนโหลด hero (CSS ล้วน) และ day story ส่วนอื่นทั้งหมดเป็น micro-interaction ที่ตอบสนองการกระทำของผู้ใช้
 3. **Easing มาตรฐาน** คือ `cubic-bezier(.22,1,.36,1)` ส่วน spring ใช้กับสิ่งที่ "ถูกจับ" เช่น ตัวเลข ชีต และชิป
-4. **Reduced motion** ตัด animation และ transition ทั้งหมด (ดูท้าย `globals.css`):
+4. **ความลึก = มองผ่านหน้าต่าง** ไม่ใช่ 3D หมุน
+   - hero แบ่ง 3 ชั้น: ภาพ (ไกล), หมอกทะเล (กลาง), ผาหินด้านหน้า (ใกล้) แต่ละชั้นขยับตาม scroll และเมาส์ด้วยความเร็วต่างกัน ชั้นที่ไกลขยับช้ากว่า
+   - ภาพในกรอบเลื่อนช้ากว่ากรอบ (`ParallaxImage`, ±4–8%)
+   - ใช้ transform อย่างเดียว ไม่เพิ่ม library ไม่ใช้ WebGL
+5. **มุกรับแสง** พื้นผิวมุก (`.btn-pearl`, `.pearl-live`) รับทิศแสงจากเมาส์ทีละชิ้น ผ่าน `--pa` / `--px` / `--py` / `--pi` (`hooks/use-pearl-light.ts`) บนอุปกรณ์สัมผัสจะหมุนช้า ๆ ตามการเลื่อนแทน
+6. **Reduced motion** ตัด animation และ transition ทั้งหมด (ดูท้าย `globals.css`):
    - day story เปลี่ยนเป็นแถวปัด
    - ปิด Lenis
    - ปิด cursor label
    - ปิด view transitions
+   - parallax ทุกชั้นเป็น 0
+   - ไม่ผูก listener ของมุก
 
 ## รายการ micro-interaction
 | จุด | พฤติกรรม | ไฟล์ |
@@ -74,5 +81,8 @@
 | แผนที่ | ชี้หรือโฟกัสสถานที่แล้วหมุดขยาย และเส้นทางวาดตัวเอง | `sections/location.tsx` |
 | FAQ | เปิดทีละข้อ ยืด/หดนุ่ม, + หมุนเป็น − | `sections/faq.tsx` |
 | ติดต่อ | ไอคอนหมุนเอียง, ปุ่มคัดลอกเปลี่ยนเป็นติ๊ก + "คัดลอกแล้ว" | `sections/contact.tsx`, `ui/copy-button.tsx` |
-| เปลี่ยนหน้า | crossfade ด้วย View Transitions | `globals.css` |
+| เปลี่ยนหน้า | crossfade ด้วย View Transitions ส่วนภาพห้องจาก dialog ลอยไปเป็นภาพ hero ของหน้าห้อง (`view-transition-name: room-photo`) | `globals.css`, `sections/rooms.tsx`, `rooms/[slug]/page.tsx` |
+| Hero depth | 3 ชั้นขยับตาม scroll และเมาส์ด้วยความเร็วต่างกัน ส่วนข้อความเลื่อนขึ้นและจางลงเมื่อเลื่อนผ่าน | `sections/hero-depth.tsx` |
+| ภาพในกรอบ | ภาพในการ์ด day story เลื่อนสวนทางกับ track, ภาพห้องใหญ่ ภาพหน้าห้อง และกระเบื้องประสบการณ์เลื่อนช้ากว่ากรอบ | `motion-primitives/parallax-image.tsx`, `sections/day-story.tsx`, `sections/rooms.tsx` |
+| มุกรับแสง | ปุ่มมุก แพ็กเด่น และเส้นความคืบหน้า เปลี่ยนมุมประกายและจุดสว่างตามเมาส์ | `hooks/use-pearl-light.ts`, `globals.css` |
 | Footer | wordmark แบบเส้นขอบ ค่อย ๆ เติมสีเมื่อชี้ | `sections/footer.tsx` |

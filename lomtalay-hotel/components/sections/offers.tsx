@@ -22,11 +22,15 @@ export function Offers({ locale }: { locale: Locale }) {
             <li
               key={offer.id}
               className={`group relative grid grid-cols-1 gap-6 rounded-panel p-6 transition-colors [&>*]:min-w-0 duration-500 md:grid-cols-12 md:items-center md:gap-8 md:p-8 ${
-                offer.featured ? "bg-canvas/[0.07]" : "hover:bg-canvas/[0.04]"
+                offer.featured ? "pearl-live bg-canvas/[0.07]" : "hover:bg-canvas/[0.04]"
               }`}
             >
               {offer.featured ? (
-                <BorderBeam duration={9} />
+                <>
+                  <BorderBeam duration={9} />
+                  {/* mother-of-pearl glint that follows the mouse across the card */}
+                  <span aria-hidden="true" className="pearl-glint" />
+                </>
               ) : (
                 <span
                   aria-hidden="true"

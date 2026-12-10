@@ -75,6 +75,18 @@
     line-height: 1.08;
     letter-spacing: -0.01em;
   }
+  /* Tailwind v4's preflight resets buttons to cursor: default — bring the hand back for everything clickable */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select,
+  label:has(> input[type="date"]),
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
   ::selection {
     background: var(--color-tide);
     color: var(--color-paper);
@@ -165,8 +177,12 @@
   .btn-primary:hover {
     box-shadow: 0 10px 30px -12px rgb(8 42 43 / 0.55);
   }
+  /* Pearl surfaces read their own light (--pa angle, --px/--py glint, --pi strength) from
+     hooks/use-pearl-light.ts. The gradient is declared here, on the element, so per-element values apply. */
   .btn-pearl {
-    background: var(--pearl);
+    background:
+      radial-gradient(circle at var(--px, 30%) var(--py, 20%), rgb(255 255 255 / calc(var(--pi, 0.25) * 0.75)), transparent 60%),
+      linear-gradient(var(--pa, 115deg), #f4f1ec 0%, #dcebec 28%, #e8e0ef 52%, #f2e7d8 76%, #e3f0ea 100%);
     color: var(--color-ink);
   }
   .btn-pearl:hover {
@@ -204,7 +220,21 @@
 
   /* ── Hairline with a pearl glint (used for the featured package and the reading-progress line) ── */
   .pearl-line {
-    background: var(--pearl);
+    background: linear-gradient(var(--pa, 115deg), #f4f1ec 0%, #dcebec 28%, #e8e0ef 52%, #f2e7d8 76%, #e3f0ea 100%);
+  }
+  /* A soft mother-of-pearl glint that follows the light across a larger dark surface (featured package). */
+  .pearl-glint {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      circle at var(--px, 80%) var(--py, 0%),
+      rgb(220 235 236 / calc(var(--pi, 0.3) * 0.16)),
+      rgb(232 224 239 / calc(var(--pi, 0.3) * 0.08)) 35%,
+      transparent 65%
+    );
+    transition: opacity 0.4s;
   }
 
   /* ── Fields: border warms to tide and a soft pearl halo on focus ── */
@@ -342,6 +372,16 @@
 ::view-transition-new(root) {
   animation-duration: 0.5s;
   animation-timing-function: var(--ease-out-soft);
+}
+/* the room photo glides from the home page's room dialog into the room page's hero */
+::view-transition-group(room-photo) {
+  animation-duration: 0.65s;
+  animation-timing-function: var(--ease-out-soft);
+}
+::view-transition-old(room-photo),
+::view-transition-new(room-photo) {
+  height: 100%;
+  object-fit: cover;
 }
 
 /* Lenis */
