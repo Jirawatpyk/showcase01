@@ -351,6 +351,25 @@
     );
   }
 
+  /* ── Badge (components/ui/badge.tsx): outline ring + text follow the surface, like the focus ring ── */
+  :root,
+  .on-light {
+    --badge-ring: color-mix(in srgb, var(--color-rule-strong) 45%, transparent);
+    --badge-ink: var(--color-ink-soft);
+  }
+  .on-dark {
+    --badge-ring: color-mix(in srgb, var(--color-canvas) 15%, transparent);
+    --badge-ink: color-mix(in srgb, var(--color-canvas) 85%, transparent);
+  }
+  .badge-outline {
+    border: 1px solid var(--badge-ring);
+    color: var(--badge-ink);
+    transition: border-color 0.5s var(--ease-out-soft);
+  }
+  .badge-pearl {
+    background: var(--pearl);
+  }
+
   /* ── Dialog backdrop: dims and softens the page behind a modal ── */
   .backdrop-veil {
     background: color-mix(in srgb, var(--color-deep) 62%, transparent);

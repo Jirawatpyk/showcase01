@@ -9,6 +9,7 @@ import { setSearch, useSearch, type SearchState } from "@/lib/search-store";
 import { track } from "@/lib/analytics";
 import { SlidingNumber } from "@/components/motion-primitives/sliding-number";
 import { IconCheck, IconMinus, IconPlus, IconShield } from "@/components/ui/icons";
+import { badgeClass } from "@/components/ui/badge";
 import { IconButton } from "@/components/ui/icon-button";
 import { EASE_OUT_SOFT as EASE, EASE_OUT_SOFT_CSS, DURATION } from "@/lib/motion";
 
@@ -174,7 +175,7 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.6 }}
                   transition={{ type: "spring", stiffness: 500, damping: 28 }}
-                  className="rounded-full bg-tide px-2 py-px text-[0.72rem] font-semibold text-paper"
+                  className={badgeClass({ tone: "solid", size: "xs" })}
                 >
                   {dict.nights(nights)}
                 </motion.span>

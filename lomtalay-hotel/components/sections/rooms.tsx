@@ -13,6 +13,7 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { IconCheck } from "@/components/ui/icons";
 import { Dialog, DialogBody, DialogClose } from "@/components/ui/dialog";
 import { Photo } from "@/components/ui/photo";
+import { Badge } from "@/components/ui/badge";
 import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
 
 const WIDE = "(min-width: 1024px)";
@@ -95,9 +96,9 @@ export function Rooms({ locale }: { locale: Locale }) {
                   </motion.p>
                 </AnimatePresence>
                 {/* always-visible cue that the photo opens the room (the cursor label only helps mouse users) */}
-                <span className="shrink-0 rounded-full bg-paper/90 px-4 py-2 text-sm font-medium text-ink shadow-lg backdrop-blur transition-transform duration-500 ease-out-soft group-hover:-translate-y-1">
+                <Badge tone="glass" size="lg" className="shrink-0 transition-transform duration-500 ease-out-soft group-hover:-translate-y-1">
                   {dict.details}
-                </span>
+                </Badge>
               </div>
             </button>
           </div>

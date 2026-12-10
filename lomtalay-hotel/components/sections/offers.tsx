@@ -5,6 +5,7 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { BorderBeam } from "@/components/motion-primitives/border-beam";
 import { BookButton } from "@/components/booking/book-button";
 import { IconCheck } from "@/components/ui/icons";
+import { Badge } from "@/components/ui/badge";
 
 /**
  * Packages as a resort "menu" on a deep band — long rows you can compare at a glance
@@ -35,7 +36,11 @@ export function Offers({ locale }: { locale: Locale }) {
               )}
 
               <div className="md:col-span-4">
-                {offer.featured && <p className="mb-2 inline-block rounded-full bg-foam px-3 py-0.5 text-xs font-semibold text-deep">{dict.badge}</p>}
+                {offer.featured && (
+                  <Badge as="p" tone="highlight" size="sm" className="mb-2">
+                    {dict.badge}
+                  </Badge>
+                )}
                 <h3 className="text-h4 text-paper">{offer.title[locale]}</h3>
                 <p className="mt-1 text-canvas/70">{offer.body[locale]}</p>
               </div>
@@ -44,10 +49,16 @@ export function Offers({ locale }: { locale: Locale }) {
                 <p className="sr-only">{dict.includes}</p>
                 <ul className="flex flex-wrap gap-2">
                   {offer.includes[locale].map((inc) => (
-                    <li key={inc} className="flex items-center gap-1.5 rounded-full border border-canvas/15 px-3 py-1 text-sm text-canvas/85 transition-colors duration-500 group-hover:border-canvas/30">
-                      <IconCheck size={14} className="text-foam" />
+                    <Badge
+                      key={inc}
+                      as="li"
+                      tone="outline"
+                      size="md"
+                      icon={<IconCheck size={14} className="text-foam" />}
+                      className="group-hover:[--badge-ring:color-mix(in_srgb,var(--color-canvas)_30%,transparent)]"
+                    >
                       {inc}
-                    </li>
+                    </Badge>
                   ))}
                 </ul>
               </div>

@@ -116,6 +116,20 @@
   - **พฤติกรรมจาก `useDialog`:** focus trap, Esc, คืน focus, ล็อกการเลื่อน และ bfcache
   - **ห้ามซ้อน Dialog ใน Dialog:** ให้ปิดตัวเดิมแล้วเปิดตัวใหม่แทน
   - **เมนูมือถือไม่ใช่ dialog:** เป็น disclosure ที่ปุ่ม toggle ใน header ต้องกดได้ตลอด แต่ใช้ `useInertOutside` ตัวเดียวกัน
+- **`Badge`** (`components/ui/badge.tsx`) ป้ายแคปซูลที่ **กดไม่ได้** เท่านั้น ถ้าต้องกดได้ให้ใช้ปุ่ม หรือ `FilterChip` ที่มี `aria-pressed` ในอนาคต
+
+  | tone | ใช้เมื่อ |
+  |---|---|
+  | `solid` | ค่าที่ต้องเด่น เช่น จำนวนคืน |
+  | `highlight` | ป้ายโปรโมต เช่น "ยอดนิยม" **บนพื้นเข้มเท่านั้น** (foam บนพื้นอ่อน contrast ไม่ผ่าน) |
+  | `outline` | ข้อมูลประกอบ เช่น สิ่งที่รวมในแพ็กเกจ ขอบและสีตัวอักษรเปลี่ยนตามพื้นเองผ่าน `--badge-ring` / `--badge-ink` (`.on-dark`) |
+  | `glass` | ป้ายที่วางบนรูป |
+  | `pearl` | ป้ายที่บอกว่าบริเวณนั้นกดได้ (ป้ายตามเมาส์) |
+
+  - **ขนาด:** `xs` / `sm` / `md` / `lg`
+  - **ไอคอน:** `icon` ซ่อนจากโปรแกรมอ่านหน้าจอ ข้อความต้องสื่อความหมายเอง
+  - **ใช้กับ motion:** ใช้ `badgeClass({ tone, size })` แล้วใส่ animation ที่ฝั่งผู้เรียก (ชิปจำนวนคืน, ป้ายตามเมาส์)
+  - **ปรับเฉพาะจุด:** เปลี่ยนขอบตอนชี้ด้วย `group-hover:[--badge-ring:…]`
 - **ช่องกรอก `.field`** มีสถานะ ปกติ / ชี้ / โฟกัส (halo มุก) / ผิด (`aria-invalid="true"` ได้ขอบ `danger` + halo และ `aria-describedby` ชี้ไปที่ข้อความ error)
 - **`SectionHeading`** หัวข้อ section ทุกส่วนใช้ตัวนี้ (ขนาด md/sm, tone light/dark)
 - **`Photo` / `ParallaxImage`** รูปทุกรูป (AVIF/WebP หลายขนาด, ดู CUSTOMIZE.md)

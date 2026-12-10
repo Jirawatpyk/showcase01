@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
 import { useEffect, useState } from "react";
+import { badgeClass } from "@/components/ui/badge";
 
 /**
  * A small pearl label that follows the mouse over anything marked `data-cursor="…"`
@@ -52,8 +53,8 @@ export function CursorLabel() {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.4, opacity: 0 }}
             transition={{ type: "spring", stiffness: 380, damping: 26 }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-ink shadow-float"
-            style={{ background: "var(--pearl)", left: 28, top: 28 }}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 ${badgeClass({ tone: "pearl", size: "lg" })}`}
+            style={{ left: 28, top: 28 }}
           >
             {label}
           </motion.span>
