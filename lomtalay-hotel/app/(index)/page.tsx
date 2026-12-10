@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { site } from "@/config/site";
 import { LanguageRedirect } from "./language-redirect";
 
+import { buttonClass } from "@/components/ui/button-class";
 export const metadata: Metadata = {
   title: `${site.name.en} | ${site.name.th}`,
   alternates: { languages: { th: "/th/", en: "/en/", "x-default": "/th/" } },
@@ -17,10 +18,11 @@ export default function IndexPage() {
         <p className="font-display text-5xl font-light">{site.name.th}</p>
         <p className="mt-2 text-canvas/70">{site.name.en}</p>
         <nav className="mt-10 flex justify-center gap-3" aria-label="Language / ภาษา">
-          <a className="btn-pearl" href="th/" lang="th">
+          {/* server page: plain links with the button look, no client JS */}
+          <a className={buttonClass({ variant: "pearl" })} href="th/" lang="th">
             ภาษาไทย
           </a>
-          <a className="btn-quiet !border-canvas/30" href="en/" lang="en">
+          <a className={buttonClass({ variant: "quiet" })} href="en/" lang="en">
             English
           </a>
         </nav>

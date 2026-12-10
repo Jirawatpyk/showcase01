@@ -105,7 +105,7 @@ export default async function RoomPage({ params }: { params: Params }) {
                 <span className="text-sm text-ink-soft">{dict.perNight}</span>
               </p>
               <p className="mt-2 text-xs text-ink-soft">{dict.seasonNote}</p>
-              <BookButton source={`room-page:${room.slug}`} className="btn-primary mt-6 w-full">
+              <BookButton source={`room-page:${room.slug}`} block className="mt-6">
                 {dict.bookRoom}
               </BookButton>
             </aside>

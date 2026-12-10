@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/config/site";
 import { rooms } from "@/content/catalog";
 import { Checkbox, DateInput, Field, Select, Stepper, TextArea, TextInput, useTouched } from "@/components/ui/form";
 import { FORM_SHOWCASE_COPY as COPY } from "./copy";
 import { StatusMessage } from "@/components/ui/status-message";
+import { Button } from "@/components/ui/button";
 
 /**
  * A sample enquiry form that exercises every form component (and the e2e tests). It does not send
@@ -21,6 +22,9 @@ export function FormShowcase({ locale }: { locale: Locale }) {
   const t = COPY[locale];
   const [v, setV] = useState({ name: "", email: "", phone: "", date: "", room: "", guests: 2, message: "", consent: false });
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   const { touched, touch, touchAll } = useTouched<Key>();
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -43,7 +47,13 @@ export function FormShowcase({ locale }: { locale: Locale }) {
       requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
       return;
     }
-    setSent(true);
+    // a demo "request": the button shows its loading state, then the result is announced
+    setSent(false);
+    setSending(true);
+    timer.current = window.setTimeout(() => {
+      setSending(false);
+      setSent(true);
+    }, 600);
   }
 
   return (
@@ -74,9 +84,9 @@ export function FormShowcase({ locale }: { locale: Locale }) {
         {t.consent}
       </Checkbox>
       <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
-        <button type="submit" className="btn-primary">
+        <Button type="submit" loading={sending}>
           {t.submit}
-        </button>
+        </Button>
         <StatusMessage tone="success" className="text-sm">
           {sent && t.sent}
         </StatusMessage>

@@ -10,6 +10,7 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
 
+import { Button } from "@/components/ui/button";
 /**
  * Map illustration palette. Token colours go through `style` (SVG presentation attributes can't
  * read CSS variables); the sea and land shades below exist only in this illustration.
@@ -72,10 +73,10 @@ export function Location({ locale }: { locale: Locale }) {
             })}
           </ul>
 
-          <a href={site.mapsUrl} target="_blank" rel="noopener noreferrer" className="btn-pearl mt-10">
+          <Button href={site.mapsUrl} target="_blank" rel="noopener noreferrer" variant="pearl" className="mt-10">
             <IconPin />
             {dict.openMap}
-          </a>
+          </Button>
         </div>
 
         <figure className="lg:col-span-7">

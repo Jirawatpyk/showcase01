@@ -7,6 +7,7 @@ import { Dialog, DialogBody, DialogHeader } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
 import { FEEDBACK_SHOWCASE_COPY as COPY } from "./copy";
 
+import { Button } from "@/components/ui/button";
 /** Styleguide demo: one button per toast tone, and a dialog that raises a toast over itself. */
 export function FeedbackShowcase({ locale }: { locale: Locale }) {
   const t = COPY[locale];
@@ -21,27 +22,25 @@ export function FeedbackShowcase({ locale }: { locale: Locale }) {
 
   return (
     <div className="flex flex-wrap gap-3">
-      <button type="button" className="btn-quiet" onClick={show.success}>
+      <Button variant="quiet" onClick={show.success}>
         {t.success}
-      </button>
-      <button type="button" className="btn-quiet" onClick={show.info}>
+      </Button>
+      <Button variant="quiet" onClick={show.info}>
         {t.info}
-      </button>
-      <button type="button" className="btn-quiet" onClick={show.error}>
+      </Button>
+      <Button variant="quiet" onClick={show.error}>
         {t.error}
-      </button>
-      <button type="button" className="btn-primary" onClick={() => setOpen(true)}>
-        {t.dialog}
-      </button>
+      </Button>
+      <Button onClick={() => setOpen(true)}>{t.dialog}</Button>
 
       <AnimatePresence>
         {open && (
           <Dialog key="demo" onClose={() => setOpen(false)} presentation="center" size="sm" labelledBy="feedback-dialog-title">
             <DialogBody className="p-6">
               <DialogHeader id="feedback-dialog-title" title={t.dialogTitle} closeLabel={t.close} />
-              <button type="button" className="btn-primary w-full" onClick={show.error}>
+              <Button block onClick={show.error}>
                 {t.inDialog}
-              </button>
+              </Button>
             </DialogBody>
           </Dialog>
         )}

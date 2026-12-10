@@ -16,6 +16,7 @@ import { Photo } from "@/components/ui/photo";
 import { Badge } from "@/components/ui/badge";
 import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
 
+import { Button } from "@/components/ui/button";
 const WIDE = "(min-width: 1024px)";
 
 /**
@@ -261,9 +262,9 @@ function RoomDialog({
               <span className="text-sm text-ink-soft">{dict.perNight}</span>
             </p>
             <p className="mt-2 text-xs text-ink-soft">{dict.seasonNote}</p>
-            <button
-              type="button"
-              className="btn-primary mt-5 w-full"
+            <Button
+              block
+              className="mt-5"
               onClick={() => {
                 onClose();
                 // This button disappears with the dialog, so the sheet hands focus back to the room row.
@@ -271,7 +272,7 @@ function RoomDialog({
               }}
             >
               {dict.bookRoom}
-            </button>
+            </Button>
             <a href={`/${locale}/rooms/${room.slug}/`} className="mt-3 flex min-h-11 items-center justify-center text-sm font-medium text-tide">
               <span className="link-draw">{dict.fullPage}</span>
             </a>

@@ -15,6 +15,7 @@ import { DateInput, Field, Stepper, TextInput } from "@/components/ui/form";
 import { EASE_OUT_SOFT_CSS } from "@/lib/motion";
 
 
+import { Button } from "@/components/ui/button";
 interface BookingFormProps {
   locale: Locale;
   /** "hero": frosted panel over the hero photo. "sheet": inside the booking sheet (shows the promo field). */
@@ -206,9 +207,9 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
           </Field>
         )}
 
-        <button type="submit" className="btn-primary col-span-2 min-h-14 text-[1.05rem]">
+        <Button type="submit" size="xl" className="col-span-2">
           {dict.submit}
-        </button>
+        </Button>
       </div>
 
       <StatusMessage id={`${id}-msg`} tone={message?.kind ?? "info"} className="mt-3 px-2 text-sm">

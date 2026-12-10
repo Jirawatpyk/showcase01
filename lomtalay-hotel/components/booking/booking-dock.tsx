@@ -13,6 +13,7 @@ import { IconChat } from "@/components/ui/icons";
 import { Dialog, DialogBody, DialogHeader } from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
 
+import { Button } from "@/components/ui/button";
 const lowestPrice = Math.min(...rooms.map((r) => r.priceFrom));
 
 /**
@@ -87,9 +88,9 @@ export function BookingDock({ locale }: { locale: Locale }) {
                 <IconChat />
               </IconButton>
               {/* data-focus-key: the bar re-mounts after the sheet closes, so focus returns to the new button */}
-              <button type="button" className="btn-primary !min-h-12 !px-5" data-focus-key="mobile-bar-book" onClick={() => setSheet({ source: "mobile-bar" })}>
+              <Button size="md" compact data-focus-key="mobile-bar-book" onClick={() => setSheet({ source: "mobile-bar" })}>
                 {dict.booking.mobileCta}
-              </button>
+              </Button>
             </div>
           </motion.div>
         )}
@@ -110,26 +111,26 @@ export function BookingDock({ locale }: { locale: Locale }) {
           >
             <p className="text-sm">{dict.consent.text}</p>
             <div className="mt-3 flex gap-2">
-              <button
-                type="button"
-                className="btn-primary !min-h-11 flex-1"
+              <Button
+                size="sm"
+                className="flex-1"
                 onClick={() => {
                   writeConsent("granted");
                   setConsent("granted");
                 }}
               >
                 {dict.consent.accept}
-              </button>
-              <button
-                type="button"
-                className="btn-quiet flex-1"
+              </Button>
+              <Button
+                variant="quiet"
+                className="flex-1"
                 onClick={() => {
                   writeConsent("denied");
                   setConsent("denied");
                 }}
               >
                 {dict.consent.decline}
-              </button>
+              </Button>
             </div>
           </motion.div>
         )}

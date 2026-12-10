@@ -81,3 +81,29 @@ export const FEEDBACK_SHOWCASE_COPY = {
     },
   },
 } as const;
+
+/** Copy for the styleguide button demo. */
+export const BUTTON_SHOWCASE_COPY = {
+  th: {
+    title: "ปุ่ม",
+    lede: "ใช้ Button หรือ buttonClass() เสมอ ห้ามเขียนคลาส .btn-* เอง ขนาด sm 44 / md 48 / lg 52 / xl 56px",
+    variants: { primary: "จองตรง", pearl: "ดูห้องพัก", quiet: "ทักไลน์", glass: "ข้ามเรื่องราว" },
+    onDark: "บนพื้นเข้ม",
+    states: "สถานะ",
+    disabled: "ยังจองไม่ได้",
+    loading: "กดเพื่อดูการโหลด",
+    prev: "ก่อนหน้า",
+    next: "ถัดไป",
+  },
+  en: {
+    title: "Buttons",
+    lede: "Always use Button or buttonClass() — never the .btn-* classes by hand. Sizes: sm 44 / md 48 / lg 52 / xl 56px.",
+    variants: { primary: "Book direct", pearl: "See rooms", quiet: "Message on LINE", glass: "Skip the story" },
+    onDark: "On a dark surface",
+    states: "States",
+    disabled: "Not bookable yet",
+    loading: "Press to see loading",
+    prev: "Previous",
+    next: "Next",
+  },
+} as const;

@@ -7,6 +7,7 @@ import { getDictionary } from "@/lib/i18n";
 import { Photo } from "@/components/ui/photo";
 import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
 
+import { Button } from "@/components/ui/button";
 const IMAGES = ["/images/yoga.webp", "/images/longtail.webp", "/images/sunset-bar.webp", "/images/dinner.webp"];
 
 /** Pre-built sky gradients, cross-faded by opacity (cheap for the GPU, no background interpolation). */
@@ -250,9 +251,9 @@ function Pinned({ dict }: { dict: DayDict }) {
                 </motion.span>
               </AnimatePresence>
             </motion.p>
-            <a href="#experiences" className="btn-quiet bg-paper/70 text-ink backdrop-blur">
+            <Button href="#experiences" variant="glass">
               {dict.skip}
-            </a>
+            </Button>
           </div>
         </div>
 

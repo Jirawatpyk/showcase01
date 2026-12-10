@@ -11,6 +11,7 @@ import { IconChevron, IconStar } from "@/components/ui/icons";
 import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
 
 
+import { Button } from "@/components/ui/button";
 /**
  * One guest's words at a time, set large — calmer and more legible than a ticker.
  * Change with the arrow buttons, the ← / → keys, the position dots, or by swiping the quote.
@@ -108,12 +109,12 @@ export function Reviews({ locale }: { locale: Locale }) {
               ))}
             </div>
             <div className="flex gap-2">
-              <button type="button" onClick={() => go(-1)} aria-label={dict.prev} className="btn-quiet !min-h-12 !w-12 !px-0">
+              <Button variant="quiet" shape="circle" size="md" label={dict.prev} onClick={() => go(-1)}>
                 <IconChevron dir="left" />
-              </button>
-              <button type="button" onClick={() => go(1)} aria-label={dict.next} className="btn-primary !min-h-12 !w-12 !px-0">
+              </Button>
+              <Button shape="circle" size="md" label={dict.next} onClick={() => go(1)}>
                 <IconChevron />
-              </button>
+              </Button>
             </div>
           </div>
         </div>

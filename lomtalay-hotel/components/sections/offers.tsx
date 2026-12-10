@@ -68,7 +68,7 @@ export function Offers({ locale }: { locale: Locale }) {
                   <strong className="font-display text-price font-light tabular-nums text-paper">{formatPrice(offer.price, locale)}</strong>
                   <span className="text-sm text-canvas/70">{offer.unit[locale]}</span>
                 </p>
-                <BookButton promo={offer.promo} source={`offer:${offer.id}`} offerId={offer.id} className={offer.featured ? "btn-pearl" : "btn-quiet !border-canvas/30 text-canvas"}>
+                <BookButton promo={offer.promo} source={`offer:${offer.id}`} offerId={offer.id} variant={offer.featured ? "pearl" : "quiet"}>
                   {dict.cta}
                 </BookButton>
               </div>

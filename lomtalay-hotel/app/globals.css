@@ -74,6 +74,12 @@
   --fs-input: 1rem; /* form controls: never below 16px on phones (iOS zooms into smaller inputs) */
   --fs-label: 0.8rem; /* field labels, hints, errors */
 
+  /* control heights: buttons (components/ui/button-class.ts); 44px is the touch-target floor */
+  --btn-h-sm: 44px;
+  --btn-h-md: 48px;
+  --btn-h-lg: 52px;
+  --btn-h-xl: 56px;
+
   /* motion — pairs with lib/motion.ts (JS) */
   --duration-photo: 1.4s; /* slow photo push-in on hover */
 
@@ -207,10 +213,13 @@
     white-space: nowrap;
   }
 
-  /* ── Buttons: a pearl-round pill; mother-of-pearl light sweeps across on hover/focus ── */
+  /* ── Buttons: a pearl-round pill; mother-of-pearl light sweeps across on hover/focus ──
+     Use <Button> / buttonClass() (components/ui/button*.tsx), never these classes directly: size
+     (height + padding) comes from there, via the --btn-h-* tokens. */
   .btn-primary,
   .btn-pearl,
-  .btn-quiet {
+  .btn-quiet,
+  .btn-glass {
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -218,8 +227,6 @@
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
-    min-height: 52px;
-    padding: 0 1.75rem;
     border-radius: 999px;
     font-weight: 500;
     white-space: nowrap;
@@ -231,7 +238,8 @@
   }
   .btn-primary::after,
   .btn-pearl::after,
-  .btn-quiet::after {
+  .btn-quiet::after,
+  .btn-glass::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -246,12 +254,15 @@
   .btn-pearl:hover::after,
   .btn-pearl:focus-visible::after,
   .btn-quiet:hover::after,
-  .btn-quiet:focus-visible::after {
+  .btn-quiet:focus-visible::after,
+  .btn-glass:hover::after,
+  .btn-glass:focus-visible::after {
     transform: translateX(110%);
   }
   .btn-primary:active,
   .btn-pearl:active,
-  .btn-quiet:active {
+  .btn-quiet:active,
+  .btn-glass:active {
     transform: scale(0.97);
   }
   .btn-primary {
@@ -276,19 +287,70 @@
   .btn-pearl:hover {
     box-shadow: 0 10px 34px -14px rgb(143 216 204 / 0.6);
   }
+  /* hairline follows the surface (--btn-ring, set by :root/.on-light/.on-dark) */
   .btn-quiet {
-    min-height: 48px;
-    border: 1px solid var(--color-rule-strong);
+    border: 1px solid var(--btn-ring);
     color: inherit;
   }
   .btn-quiet:hover {
     background: color-mix(in oklab, currentColor 6%, transparent);
   }
+  /* over photos: frosted paper, a fixed light hairline whatever the section around it */
+  .btn-glass {
+    border: 1px solid var(--color-rule-strong);
+    background: color-mix(in oklab, var(--color-paper) 70%, transparent);
+    color: var(--color-ink);
+    backdrop-filter: blur(8px);
+  }
   .btn-primary:focus-visible,
   .btn-pearl:focus-visible,
-  .btn-quiet:focus-visible {
+  .btn-quiet:focus-visible,
+  .btn-glass:focus-visible {
     outline-offset: 4px;
     border-radius: 999px;
+  }
+  /* aria-disabled (not disabled) keeps the button focusable; <Button> swallows the click */
+  :is(.btn-primary, .btn-pearl, .btn-quiet, .btn-glass)[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  :is(.btn-primary, .btn-pearl, .btn-quiet, .btn-glass)[aria-disabled="true"]:active {
+    transform: none;
+  }
+  :is(.btn-primary, .btn-pearl, .btn-quiet, .btn-glass)[aria-disabled="true"]::after {
+    display: none;
+  }
+  :is(.btn-primary, .btn-pearl, .btn-quiet, .btn-glass)[aria-busy="true"] {
+    opacity: 1;
+    cursor: progress;
+  }
+  .btn-spinner {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 1.1em;
+    height: 1.1em;
+    border-radius: 999px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    animation: btn-spin 0.8s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn-spinner {
+      border-right-color: currentColor;
+      animation: btn-breathe 1.6s ease-in-out infinite;
+    }
+  }
+  @keyframes btn-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @keyframes btn-breathe {
+    50% {
+      opacity: 0.35;
+    }
   }
 
   /* ── Links: underline draws in from the left, leaves to the right ── */
@@ -421,6 +483,13 @@
 
   /* ── Badge (components/ui/badge.tsx): outline ring + text follow the surface, like the focus ring ── */
   :root,
+  :root,
+  .on-light {
+    --btn-ring: var(--color-rule-strong);
+  }
+  .on-dark {
+    --btn-ring: color-mix(in oklab, var(--color-canvas) 30%, transparent);
+  }
   .on-light {
     --badge-ring: color-mix(in srgb, var(--color-rule-strong) 45%, transparent);
     --badge-ink: var(--color-ink-soft);

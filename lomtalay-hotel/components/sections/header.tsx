@@ -13,6 +13,7 @@ import { Magnetic } from "@/components/motion-primitives/magnetic";
 import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
 import { IconButton } from "@/components/ui/icon-button";
 
+import { Button } from "@/components/ui/button";
 interface HeaderProps {
   locale: Locale;
   /** Path of the same page in the other language, e.g. "/en/rooms/x/". */
@@ -122,9 +123,9 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
           </a>
           <span className="hidden md:inline-flex">
             <Magnetic>
-              <button type="button" className={solid ? "btn-primary" : "btn-pearl"} onClick={() => openBooking({ source: "header" })}>
+              <Button variant={solid ? "primary" : "pearl"} onClick={() => openBooking({ source: "header" })}>
                 {dict.book}
-              </button>
+              </Button>
             </Magnetic>
           </span>
           <div className="lg:hidden">
@@ -161,14 +162,10 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
             transition={{ type: "spring", stiffness: 320, damping: 26 }}
             className="fixed right-[max(1.25rem,calc((100vw-1280px)/2))] top-[calc(1rem+env(safe-area-inset-top))] z-(--z-header) hidden md:block"
           >
-            {/* floats over light and dark sections alike, so its focus ring is two-tone (paper inside, ink outside) */}
-            <button
-              type="button"
-              className="btn-primary shadow-float focus-visible:shadow-[0_0_0_3px_var(--color-paper),0_0_0_5px_var(--color-ink)] focus-visible:outline-none"
-              onClick={() => openBooking({ source: "floating-cta" })}
-            >
+            {/* floats over light and dark sections alike: elevated gives the two-tone focus ring */}
+            <Button elevated onClick={() => openBooking({ source: "floating-cta" })}>
               {dict.book}
-            </button>
+            </Button>
           </motion.div>
         )}
       </AnimatePresence>
@@ -196,16 +193,16 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
               ))}
             </ul>
             <motion.div className="container-x mt-10" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.5 } }}>
-              <button
-                type="button"
-                className="btn-pearl w-full"
+              <Button
+                variant="pearl"
+                block
                 onClick={() => {
                   setOpen(false);
                   openBooking({ source: "mobile-menu" });
                 }}
               >
                 {dict.book}
-              </button>
+              </Button>
             </motion.div>
           </motion.nav>
         )}

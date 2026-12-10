@@ -4,6 +4,7 @@ import { lineUrl } from "@/lib/booking";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { IconChat, IconClock, IconGift, IconShield } from "@/components/ui/icons";
 
+import { buttonClass } from "@/components/ui/button-class";
 const icons = [IconClock, IconGift, IconShield, IconChat];
 
 /**
@@ -26,7 +27,7 @@ export function Perks({ locale }: { locale: Locale }) {
                 <strong className="block font-semibold text-ink">{dict.memberTitle}</strong>
                 {dict.memberBody}
               </p>
-              <a href={lineUrl(site.contact.lineOa, memberText)} target="_blank" rel="noopener noreferrer" className="btn-quiet shrink-0" data-track="line|perks-member">
+              <a href={lineUrl(site.contact.lineOa, memberText)} target="_blank" rel="noopener noreferrer" className={`${buttonClass({ variant: "quiet" })} shrink-0`} data-track="line|perks-member">
                 <span aria-hidden="true" className="size-2.5 rounded-full bg-line" />
                 {dict.memberCta}
               </a>
