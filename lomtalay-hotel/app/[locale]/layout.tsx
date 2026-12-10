@@ -6,6 +6,7 @@ import { fontVariables } from "@/lib/fonts";
 import { getDictionary, isLocale } from "@/lib/i18n";
 import { Providers } from "@/components/providers";
 import { CursorLabel } from "@/components/motion-primitives/cursor-label";
+import { ViewTransitionGuard } from "@/components/motion-primitives/view-transition-guard";
 
 // Only "th" and "en" exist; anything else (e.g. /favicon.ico) is a 404 instead of a render error.
 export const dynamicParams = false;
@@ -48,6 +49,9 @@ export default async function LocaleLayout({ children, params }: { children: Rea
 
   return (
     <html lang={locale} className={fontVariables}>
+      <head>
+        <ViewTransitionGuard />
+      </head>
       <body className="min-h-dvh bg-canvas text-ink antialiased">
         <Providers>{children}</Providers>
         <CursorLabel />
