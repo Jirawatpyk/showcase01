@@ -22,7 +22,7 @@ export const rooms: Room[] = [
       th: ["ระเบียงส่วนตัว", "ฝักบัวเรนชาวเวอร์", "Wi-Fi ความเร็วสูง", "เครื่องชงกาแฟ", "มินิบาร์", "แอร์และพัดลมเพดาน"],
       en: ["Private terrace", "Rain shower", "High-speed Wi-Fi", "Coffee machine", "Minibar", "A/C and ceiling fan"],
     },
-    images: ["/images/room-garden.webp", "/images/armchair.webp"],
+    images: ["/images/room-garden.webp", "/images/room-garden-2.webp", "/images/room-garden-3.webp", "/images/armchair.webp"],
   },
   {
     slug: "cliff-view-room",
@@ -41,7 +41,7 @@ export const rooms: Room[] = [
       th: ["ระเบียง", "อ่างอาบน้ำ", "โต๊ะทำงาน", "Wi-Fi ความเร็วสูง", "สมาร์ททีวี", "เครื่องชงกาแฟ"],
       en: ["Balcony", "Bathtub", "Work desk", "High-speed Wi-Fi", "Smart TV", "Coffee machine"],
     },
-    images: ["/images/room-cliff.webp", "/images/terrace.webp"],
+    images: ["/images/room-cliff.webp", "/images/room-cliff-3.webp", "/images/room-cliff-2.webp", "/images/terrace.webp"],
   },
   {
     slug: "sea-view-suite",
@@ -60,7 +60,7 @@ export const rooms: Room[] = [
       th: ["ระเบียงหน้าทะเล", "อ่างอาบน้ำวิวทะเล", "ค็อกเทลยามเย็น", "มินิบาร์ฟรี", "ลำโพงบลูทูธ", "ชุดคลุมอาบน้ำ"],
       en: ["Sea-front terrace", "Sea-view bathtub", "Sunset cocktail", "Free minibar", "Bluetooth speaker", "Bathrobes"],
     },
-    images: ["/images/room-seaview.webp", "/images/sunset-bar.webp"],
+    images: ["/images/room-seaview.webp", "/images/room-seaview-2.webp", "/images/room-seaview-3.webp", "/images/sunset-bar.webp"],
   },
   {
     slug: "canopy-pool-villa",
@@ -79,7 +79,7 @@ export const rooms: Room[] = [
       th: ["สระว่ายน้ำส่วนตัว", "ศาลาอาบแดด", "อาหารเช้าลอยน้ำ 1 ครั้ง", "บัตเลอร์ผ่าน LINE", "ห้องนั่งเล่นแยก", "เครื่องเสียง"],
       en: ["Private pool", "Sun sala", "One floating breakfast", "Butler via LINE", "Separate living room", "Sound system"],
     },
-    images: ["/images/room-pool.webp", "/images/palms-sunset.webp"],
+    images: ["/images/room-pool.webp", "/images/room-pool-2.webp", "/images/room-pool-3.webp", "/images/room-pool-4.webp", "/images/palms-sunset.webp"],
   },
 ];
 

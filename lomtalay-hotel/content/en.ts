@@ -81,6 +81,15 @@ const en: Dictionary = {
     close: "Close",
     amenities: "Amenities",
     allRooms: "All rooms",
+    gallery: {
+      title: "Room photos",
+      openAll: (n) => `View all ${n} photos`,
+      open: (i, n) => `Open photo ${i} of ${n}`,
+      position: (i, n) => `Photo ${i} of ${n}`,
+      prev: "Previous photo",
+      next: "Next photo",
+      close: "Close photos",
+    },
   },
   offers: {
     title: "Guest favourites",

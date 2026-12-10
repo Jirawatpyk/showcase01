@@ -57,6 +57,16 @@ export interface Dictionary {
     close: string;
     amenities: string;
     allRooms: string;
+    /** Room page photo gallery + full-screen viewer. `i` is 1-based. */
+    gallery: {
+      title: string;
+      openAll: (n: number) => string;
+      open: (i: number, n: number) => string;
+      position: (i: number, n: number) => string;
+      prev: string;
+      next: string;
+      close: string;
+    };
   };
   offers: { title: string; lede: string; includes: string; cta: string; badge: string };
   reviews: { title: string; basedOn: string; demoNote: string; prev: string; next: string; position: (i: number, n: number) => string };

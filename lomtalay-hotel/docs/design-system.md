@@ -85,5 +85,6 @@
 | เปลี่ยนหน้า | crossfade ด้วย View Transitions ส่วนภาพห้องจาก dialog ลอยไปเป็นภาพ hero ของหน้าห้อง (`view-transition-name: room-photo`) | `globals.css`, `sections/rooms.tsx`, `rooms/[slug]/page.tsx` |
 | Hero depth | 3 ชั้นขยับตาม scroll และเมาส์ด้วยความเร็วต่างกัน ส่วนข้อความเลื่อนขึ้นและจางลงเมื่อเลื่อนผ่าน | `sections/hero-depth.tsx` |
 | ภาพในกรอบ | ภาพในการ์ด day story เลื่อนสวนทางกับ track, ภาพห้องใหญ่ ภาพหน้าห้อง และกระเบื้องประสบการณ์เลื่อนช้ากว่ากรอบ | `motion-primitives/parallax-image.tsx`, `sections/day-story.tsx`, `sections/rooms.tsx` |
+| แกลเลอรีห้อง | ภาพย่อซูมช้าเมื่อชี้, viewer เต็มจอ เลื่อนด้วย ←/→ ปัด หรือปุ่ม, จุดบอกตำแหน่งยืดออก, ปิดด้วย Esc/Back แล้วคืน focus | `rooms/room-gallery.tsx` |
 | มุกรับแสง | ปุ่มมุกและเส้นความคืบหน้า เปลี่ยนมุมประกายและจุดสว่างตามเมาส์ | `hooks/use-pearl-light.ts`, `globals.css` |
 | Footer | wordmark แบบเส้นขอบ ค่อย ๆ เติมสีเมื่อชี้ | `sections/footer.tsx` |

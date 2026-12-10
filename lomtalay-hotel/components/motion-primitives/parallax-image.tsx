@@ -3,6 +3,7 @@
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
+import { Photo } from "@/components/ui/photo";
 
 interface ParallaxImageProps {
   src: string;
@@ -25,6 +26,8 @@ interface ParallaxImageProps {
   fetchPriority?: "high" | "low" | "auto";
   /** Defaults to "async" for lazy images and the browser default for eager ones (LCP should not wait). */
   decoding?: "async" | "sync" | "auto";
+  /** How wide the frame is drawn (see Photo). */
+  sizes: string;
 }
 
 /**
@@ -42,6 +45,7 @@ export function ParallaxImage({
   loading = "lazy",
   fetchPriority,
   decoding = loading === "lazy" ? "async" : "auto",
+  sizes,
 }: ParallaxImageProps) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = usePrefersReducedMotion();
@@ -54,8 +58,7 @@ export function ParallaxImage({
     <div ref={ref} className={`overflow-hidden ${className}`} style={style}>
       {/* oversized so the drift never reveals an edge */}
       <motion.div className="absolute" style={{ y, inset: `-${amount + 2}% 0` }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={alt} loading={loading} fetchPriority={fetchPriority} decoding={decoding} className={`size-full object-cover ${imgClassName}`} />
+        <Photo src={src} alt={alt} sizes={sizes} loading={loading} fetchPriority={fetchPriority} decoding={decoding} className={`size-full object-cover ${imgClassName}`} />
       </motion.div>
     </div>
   );
