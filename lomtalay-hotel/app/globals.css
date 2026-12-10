@@ -18,8 +18,11 @@
   --color-foam: #8fd8cc;        /* accent on deep only · 9.3:1 */
   --color-gold: #c9a35a;        /* review stars on deep only · 6.4:1 */
 
-  /* mother-of-pearl — decoration on interactive things only */
-  --pearl: linear-gradient(115deg, #f4f1ec 0%, #dcebec 28%, #e8e0ef 52%, #f2e7d8 76%, #e3f0ea 100%);
+  /* mother-of-pearl — decoration on interactive things only.
+     Re-theme the pearl by editing --pearl-stops: every pearl surface (buttons, progress line, cursor
+     label) builds its gradient from these stops; light-catching surfaces only change the angle. */
+  --pearl-stops: #f4f1ec 0%, #dcebec 28%, #e8e0ef 52%, #f2e7d8 76%, #e3f0ea 100%;
+  --pearl: linear-gradient(115deg, var(--pearl-stops));
   --pearl-sheen: linear-gradient(105deg, transparent 20%, rgb(255 255 255 / 0.55) 42%, rgb(220 235 236 / 0.6) 50%, rgb(232 224 239 / 0.55) 58%, transparent 80%);
 
   --font-display: var(--font-trirong), ui-serif, Georgia, serif;
@@ -74,6 +77,18 @@
   :lang(en) h3 {
     line-height: 1.08;
     letter-spacing: -0.01em;
+  }
+  /* Tailwind v4's preflight resets buttons to cursor: default — bring the hand back for everything clickable */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select,
+  label:has(> input[type="date"]),
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
   }
   ::selection {
     background: var(--color-tide);
@@ -165,8 +180,12 @@
   .btn-primary:hover {
     box-shadow: 0 10px 30px -12px rgb(8 42 43 / 0.55);
   }
+  /* Pearl surfaces read their own light (--pa angle, --px/--py glint, --pi strength) from
+     hooks/use-pearl-light.ts. The gradient is declared here, on the element, so per-element values apply. */
   .btn-pearl {
-    background: var(--pearl);
+    background:
+      radial-gradient(circle at var(--px, 30%) var(--py, 20%), rgb(255 255 255 / calc(var(--pi, 0.25) * 0.75)), transparent 60%),
+      linear-gradient(var(--pa, 115deg), var(--pearl-stops));
     color: var(--color-ink);
   }
   .btn-pearl:hover {
@@ -202,9 +221,9 @@
     background-position: 0% 100%;
   }
 
-  /* ── Hairline with a pearl glint (used for the featured package and the reading-progress line) ── */
+  /* ── Hairline with a pearl glint (reading-progress line, tile captions) ── */
   .pearl-line {
-    background: var(--pearl);
+    background: linear-gradient(var(--pa, 115deg), var(--pearl-stops));
   }
 
   /* ── Fields: border warms to tide and a soft pearl halo on focus ── */
@@ -342,6 +361,16 @@
 ::view-transition-new(root) {
   animation-duration: 0.5s;
   animation-timing-function: var(--ease-out-soft);
+}
+/* the room photo glides from the home page's room dialog into the room page's hero */
+::view-transition-group(room-photo) {
+  animation-duration: 0.65s;
+  animation-timing-function: var(--ease-out-soft);
+}
+::view-transition-old(room-photo),
+::view-transition-new(room-photo) {
+  height: 100%;
+  object-fit: cover;
 }
 
 /* Lenis */

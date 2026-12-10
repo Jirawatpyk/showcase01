@@ -77,6 +77,7 @@ const en: Dictionary = {
     details: "See room details",
     viewRoom: "View room",
     bookRoom: "Book this room",
+    fullPage: "Open the full room page",
     close: "Close",
     amenities: "Amenities",
     allRooms: "All rooms",

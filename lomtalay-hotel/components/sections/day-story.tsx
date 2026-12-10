@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
@@ -49,7 +49,22 @@ export function DayStory({ locale }: { locale: Locale }) {
 
 type DayDict = ReturnType<typeof getDictionary>["day"];
 
-function Panel({ m, img, index, total, onFocus }: { m: DayDict["moments"][number]; img: string; index: number; total: number; onFocus?: () => void }) {
+function Panel({
+  m,
+  img,
+  index,
+  total,
+  onFocus,
+  drift,
+}: {
+  m: DayDict["moments"][number];
+  img: string;
+  index: number;
+  total: number;
+  onFocus?: () => void;
+  /** Horizontal image-in-frame parallax (pinned mode): the photo slides against the moving track. */
+  drift?: MotionValue<string>;
+}) {
   return (
     <article
       tabIndex={0}
@@ -61,8 +76,11 @@ function Panel({ m, img, index, total, onFocus }: { m: DayDict["moments"][number
       className="group relative w-[min(80vw,420px)] shrink-0 snap-center overflow-hidden rounded-panel bg-paper text-ink shadow-[0_30px_60px_-30px_rgb(8_42_43/0.55)] outline-offset-4"
     >
       <div className="overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={img} alt="" loading="lazy" decoding="async" className="aspect-[4/3] max-h-[32svh] w-full object-cover transition-transform duration-[1.4s] ease-out-soft group-hover:scale-105" />
+        {/* oversized horizontally when drifting, so the slide never shows an edge */}
+        <motion.div style={drift ? { x: drift, scale: 1.1 } : undefined}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={img} alt="" loading="lazy" decoding="async" className="aspect-[4/3] max-h-[32svh] w-full object-cover transition-transform duration-[1.4s] ease-out-soft group-hover:scale-105" />
+        </motion.div>
       </div>
       <div className="p-6">
         <p className="font-display text-3xl font-light tabular-nums text-tide">{m.time}</p>
@@ -74,6 +92,17 @@ function Panel({ m, img, index, total, onFocus }: { m: DayDict["moments"][number
       </div>
     </article>
   );
+}
+
+/**
+ * A panel in the pinned track: its photo drifts from +4.5% to −4.5% (inside a 1.1× crop) across the stretch of scroll where
+ * the panel crosses the screen, against the direction the track moves — a window you walk past.
+ */
+function PinnedPanel({ progress, ...props }: React.ComponentProps<typeof Panel> & { progress: MotionValue<number> }) {
+  const reduce = useReducedMotion() ?? false;
+  const centre = 0.05 + (props.index / Math.max(1, props.total - 1)) * 0.9;
+  const drift = useTransform(progress, [centre - 0.5, centre + 0.5], reduce ? ["0%", "0%"] : ["4.5%", "-4.5%"]);
+  return <Panel {...props} drift={drift} />;
 }
 
 function Heading({ dict, color }: { dict: DayDict; color?: MotionValue<string> | string }) {
@@ -229,7 +258,7 @@ function Pinned({ dict }: { dict: DayDict }) {
 
         <motion.div ref={trackRef} style={{ x }} className="mt-8 flex w-max gap-8 pl-[max(5vw,calc((100vw-1280px)/2))] pr-[10vw]">
           {dict.moments.map((m, i) => (
-            <Panel key={m.time} m={m} img={IMAGES[i % IMAGES.length]} index={i} total={total} onFocus={() => focusPanel(i)} />
+            <PinnedPanel key={m.time} m={m} img={IMAGES[i % IMAGES.length]} index={i} total={total} progress={scrollYProgress} onFocus={() => focusPanel(i)} />
           ))}
         </motion.div>
 

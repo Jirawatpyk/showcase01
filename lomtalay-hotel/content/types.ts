@@ -52,6 +52,8 @@ export interface Dictionary {
     /** Label that follows the mouse over room photos. */
     viewRoom: string;
     bookRoom: string;
+    /** Link from the room dialog to the room's own page. */
+    fullPage: string;
     close: string;
     amenities: string;
     allRooms: string;

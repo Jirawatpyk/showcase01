@@ -14,3 +14,12 @@ export function useMediaQuery(query: string): boolean {
     () => false,
   );
 }
+
+/**
+ * Hydration-safe reduced-motion flag. Motion's `useReducedMotion` already reads `true` on the first
+ * client render, so any value derived from it (e.g. a parallax offset) mismatches the server HTML;
+ * this one starts `false` like the server and flips right after hydration.
+ */
+export function usePrefersReducedMotion(): boolean {
+  return useMediaQuery("(prefers-reduced-motion: reduce)");
+}

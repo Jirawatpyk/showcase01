@@ -59,6 +59,19 @@ export function useDialog(open: boolean, onClose: () => void, opts: { historyUrl
     const listensToBack = pushedRef.current;
     if (listensToBack) window.addEventListener("popstate", onPop);
 
+    // Back/forward cache: following a link from inside the dialog to the URL it pushed (e.g. "open the
+    // full room page") turns that navigation into a *replace*, so our entry is gone. When the page is
+    // later restored from bfcache with the dialog still open, close it without history.back() — that
+    // would leave the site.
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (!e.persisted || !pushedRef.current || !opts.historyUrl) return;
+      if (location.pathname !== new URL(opts.historyUrl, location.href).pathname) {
+        pushedRef.current = false;
+        onCloseRef.current();
+      }
+    };
+    window.addEventListener("pageshow", onPageShow);
+
     const focusFirst = window.setTimeout(() => {
       const first = node?.querySelector<HTMLElement>("[data-autofocus]") ?? node?.querySelector<HTMLElement>(FOCUSABLE);
       first?.focus();
@@ -92,6 +105,7 @@ export function useDialog(open: boolean, onClose: () => void, opts: { historyUrl
       window.clearTimeout(focusFirst);
       document.removeEventListener("keydown", onKey);
       if (listensToBack) window.removeEventListener("popstate", onPop);
+      window.removeEventListener("pageshow", onPageShow);
       setScrollLocked(false);
       window.setTimeout(() => {
         if (mountedRef.current) return; // StrictMode re-mount: the dialog is still open

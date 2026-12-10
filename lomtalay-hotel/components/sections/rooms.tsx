@@ -1,7 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
+import { useRef, useState } from "react";
 import type { Locale } from "@/config/site";
 import { formatPrice, getDictionary } from "@/lib/i18n";
 import { rooms } from "@/content/catalog";
@@ -9,7 +9,7 @@ import type { Room } from "@/content/types";
 import { track } from "@/lib/analytics";
 import { openBooking } from "@/lib/booking-events";
 import { useDialog } from "@/hooks/use-dialog";
-import { useMediaQuery } from "@/hooks/use-media-query";
+import { useMediaQuery, usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { IconCheck, IconClose } from "@/components/ui/icons";
 
@@ -28,15 +28,23 @@ export function Rooms({ locale }: { locale: Locale }) {
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState<Room | null>(null);
   const [opener, setOpener] = useState<HTMLElement | null>(null);
+  // where the preview photo sat (its parallax offset) when the dialog opened, so the dialog photo can
+  // start from the same crop and settle to centre during the shared-layout morph instead of jumping
+  const [photoFrom, setPhotoFrom] = useState("0%");
+  const sectionRef = useRef<HTMLElement>(null);
+  const reduce = usePrefersReducedMotion();
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start end", "end start"] });
+  const previewY = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["-4%", "4%"]);
 
   function openRoom(room: Room, el: HTMLElement) {
     setOpener(el);
+    setPhotoFrom(wide ? previewY.get() : "0%");
     setOpen(room);
     track({ name: "room_view", room: room.slug });
   }
 
   return (
-    <section id="rooms" aria-labelledby="rooms-title" className="section-y">
+    <section ref={sectionRef} id="rooms" aria-labelledby="rooms-title" className="section-y">
       <div className="container-x">
         <SectionHeading id="rooms-title" title={dict.title} lede={dict.lede} />
 
@@ -59,14 +67,17 @@ export function Rooms({ locale }: { locale: Locale }) {
                   animate={{ clipPath: i === active ? "inset(0% 0% 0% 0%)" : "inset(100% 0% 0% 0%)", zIndex: i === active ? 2 : 1 }}
                   transition={{ duration: 0.9, ease: EASE }}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={room.images[0]}
-                    alt=""
-                    loading={i === 0 ? "eager" : "lazy"}
-                    decoding="async"
-                    className="size-full object-cover transition-transform duration-[1.6s] ease-out-soft group-hover:scale-[1.04]"
-                  />
+                  {/* image-in-frame parallax: the photo drifts inside the sticky frame as the section scrolls */}
+                  <motion.div className="absolute -inset-y-[5%] inset-x-0" style={{ y: previewY }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={room.images[0]}
+                      alt=""
+                      loading={i === 0 ? "eager" : "lazy"}
+                      decoding="async"
+                      className="size-full object-cover transition-transform duration-[1.6s] ease-out-soft group-hover:scale-[1.04]"
+                    />
+                  </motion.div>
                 </motion.div>
               ))}
               <div aria-hidden="true" className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-6 bg-gradient-to-t from-deep/75 to-transparent p-8 pt-24 text-left text-paper">
@@ -108,10 +119,10 @@ export function Rooms({ locale }: { locale: Locale }) {
                     }}
                     className="group relative block py-7 outline-offset-[-2px] lg:py-8"
                   >
-                    {/* active marker: a pearl line that grows down the left edge */}
+                    {/* active marker: a solid tide line that grows down the left edge (pearl is too faint on the light canvas) */}
                     <span
                       aria-hidden="true"
-                      className={`pearl-line absolute -left-5 top-7 hidden w-[3px] origin-top rounded-full transition-transform duration-700 ease-out-soft lg:block ${isActive ? "scale-y-100" : "scale-y-0"}`}
+                      className={`absolute -left-5 top-7 hidden w-[3px] bg-tide origin-top rounded-full transition-transform duration-700 ease-out-soft lg:block ${isActive ? "scale-y-100" : "scale-y-0"}`}
                       style={{ height: "calc(100% - 3.5rem)" }}
                     />
                     {/* photo per row on phones/tablets */}
@@ -157,13 +168,28 @@ export function Rooms({ locale }: { locale: Locale }) {
       </div>
 
       <AnimatePresence>
-        {open && <RoomDialog key={open.slug} room={open} locale={locale} wide={wide} opener={opener} onClose={() => setOpen(null)} />}
+        {open && <RoomDialog key={open.slug} room={open} locale={locale} wide={wide} opener={opener} photoFrom={photoFrom} onClose={() => setOpen(null)} />}
       </AnimatePresence>
     </section>
   );
 }
 
-function RoomDialog({ room, locale, wide, opener, onClose }: { room: Room; locale: Locale; wide: boolean; opener: HTMLElement | null; onClose: () => void }) {
+function RoomDialog({
+  room,
+  locale,
+  wide,
+  opener,
+  photoFrom,
+  onClose,
+}: {
+  room: Room;
+  locale: Locale;
+  wide: boolean;
+  opener: HTMLElement | null;
+  /** The preview photo's parallax offset at open time (same 110%-tall wrapper, so % units match). */
+  photoFrom: string;
+  onClose: () => void;
+}) {
   const dict = getDictionary(locale).rooms;
   const ref = useDialog(true, onClose, { historyUrl: `/${locale}/rooms/${room.slug}/`, returnFocus: opener });
   const titleId = `room-dialog-${room.slug}`;
@@ -201,9 +227,19 @@ function RoomDialog({ room, locale, wide, opener, onClose }: { room: Room; local
           <IconClose />
         </button>
         <div className="overflow-y-auto overscroll-contain">
-          <motion.div layoutId={wide ? `room-img-${room.slug}` : undefined} transition={{ duration: 0.7, ease: EASE }} className="relative aspect-[16/9] overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={room.images[0]} alt={room.name[locale]} className="size-full object-cover" />
+          {/* view-transition-name: same name as the room page's hero photo, so "open the full room page"
+              carries this photo across the page change (Chromium/Safari; others just navigate) */}
+          <motion.div
+            layoutId={wide ? `room-img-${room.slug}` : undefined}
+            transition={{ duration: 0.7, ease: EASE }}
+            className="relative aspect-[16/9] overflow-hidden"
+            style={{ viewTransitionName: "room-photo" }}
+          >
+            {/* same oversized wrapper as the preview: starts at the preview's offset, settles to centre with the morph */}
+            <motion.div className="absolute -inset-y-[5%] inset-x-0" initial={{ y: photoFrom }} animate={{ y: "0%" }} transition={{ duration: 0.7, ease: EASE }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={room.images[0]} alt={room.name[locale]} className="size-full object-cover" />
+            </motion.div>
           </motion.div>
           <motion.div
             className="grid gap-10 p-6 md:grid-cols-[1.5fr_1fr] md:p-10"
@@ -267,6 +303,9 @@ function RoomDialog({ room, locale, wide, opener, onClose }: { room: Room; local
               >
                 {dict.bookRoom}
               </button>
+              <a href={`/${locale}/rooms/${room.slug}/`} className="mt-3 flex min-h-11 items-center justify-center text-sm font-medium text-tide">
+                <span className="link-draw">{dict.fullPage}</span>
+              </a>
             </aside>
           </motion.div>
         </div>
