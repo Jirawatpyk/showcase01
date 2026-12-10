@@ -5,8 +5,8 @@ import { useEffect, useRef } from "react";
 import { useMediaQuery } from "@/hooks/use-media-query";
 
 /**
- * Hero depth: the photo is the far plane, a band of sea haze sits in the middle, and dark karst
- * silhouettes frame the bottom corners as the near plane. Scrolling moves each plane at a different
+ * Hero depth: the photo is the far plane, a band of sea haze sits in the middle, and a dark karst
+ * silhouette frames the bottom-left corner as the near plane. Scrolling moves each plane at a different
  * speed (far = slow) and, on desktop, the planes drift against the mouse like looking through a window.
  *
  * The <img> stays the same eager, high-priority LCP element; only its wrappers move.
@@ -114,14 +114,11 @@ export function HeroBackdrop() {
               <stop offset="1" stopColor="#082a2b" stopOpacity="1" />
             </linearGradient>
           </defs>
-          {/* left: a tall tower karst with an overhang; right: a lower ridge */}
+          {/* left only: a tall tower karst with an overhang. The right corner sits behind the booking
+              panel, where a silhouette would only show as a stray dark sliver at the screen edge. */}
           <path
             fill="url(#near-karst)"
             d="M0 400V120C18 96 30 40 58 26c26-12 44 8 54 40 8 26 4 60 22 84 16 22 40 30 52 62 10 26 4 58 26 82 22 24 60 30 98 46 40 18 70 40 110 60H0Z"
-          />
-          <path
-            fill="url(#near-karst)"
-            d="M1440 400V190c-20-22-34-64-64-74-30-10-46 20-58 46-12 28-10 60-34 78-26 20-62 16-86 40-24 24-30 58-62 80-30 20-70 28-108 40h412Z"
           />
         </svg>
         </motion.div>
@@ -130,12 +127,16 @@ export function HeroBackdrop() {
   );
 }
 
-/** The hero's text column lifts away a little faster than the page and fades as you scroll past. */
+/**
+ * The hero's text column lifts away a little faster than the page. It only starts to fade once a third
+ * of the hero has gone and never drops below 0.55, so wherever the reader stops scrolling the copy
+ * still reads (it sits beside the fully opaque booking panel).
+ */
 export function HeroCopyDepth({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   const reduce = useReducedMotion() ?? false;
   const progress = useHeroProgress();
   const y = useTransform(progress, (p) => `${reduce ? 0 : p * -14}%`);
-  const opacity = useTransform(progress, [0, 0.6], [1, reduce ? 1 : 0.2]);
+  const opacity = useTransform(progress, [0.35, 0.8], [1, reduce ? 1 : 0.55]);
   return (
     <motion.div className={className} style={{ y, opacity }}>
       {children}

@@ -218,23 +218,9 @@
     background-position: 0% 100%;
   }
 
-  /* ── Hairline with a pearl glint (used for the featured package and the reading-progress line) ── */
+  /* ── Hairline with a pearl glint (reading-progress line, tile captions) ── */
   .pearl-line {
     background: linear-gradient(var(--pa, 115deg), #f4f1ec 0%, #dcebec 28%, #e8e0ef 52%, #f2e7d8 76%, #e3f0ea 100%);
-  }
-  /* A soft mother-of-pearl glint that follows the light across a larger dark surface (featured package). */
-  .pearl-glint {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background: radial-gradient(
-      circle at var(--px, 80%) var(--py, 0%),
-      rgb(220 235 236 / calc(var(--pi, 0.3) * 0.16)),
-      rgb(232 224 239 / calc(var(--pi, 0.3) * 0.08)) 35%,
-      transparent 65%
-    );
-    transition: opacity 0.4s;
   }
 
   /* ── Fields: border warms to tide and a soft pearl halo on focus ── */

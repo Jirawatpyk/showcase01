@@ -115,10 +115,10 @@ export function Rooms({ locale }: { locale: Locale }) {
                     }}
                     className="group relative block py-7 outline-offset-[-2px] lg:py-8"
                   >
-                    {/* active marker: a pearl line that grows down the left edge */}
+                    {/* active marker: a solid tide line that grows down the left edge (pearl is too faint on the light canvas) */}
                     <span
                       aria-hidden="true"
-                      className={`pearl-line absolute -left-5 top-7 hidden w-[3px] origin-top rounded-full transition-transform duration-700 ease-out-soft lg:block ${isActive ? "scale-y-100" : "scale-y-0"}`}
+                      className={`absolute -left-5 top-7 hidden w-[3px] bg-tide origin-top rounded-full transition-transform duration-700 ease-out-soft lg:block ${isActive ? "scale-y-100" : "scale-y-0"}`}
                       style={{ height: "calc(100% - 3.5rem)" }}
                     />
                     {/* photo per row on phones/tablets */}

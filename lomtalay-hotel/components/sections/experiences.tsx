@@ -25,7 +25,12 @@ export function Experiences({ locale }: { locale: Locale }) {
                   className="absolute inset-0"
                   imgClassName="transition-transform duration-[1.6s] ease-out-soft group-hover:scale-[1.06]"
                 />
-                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-deep/85 via-deep/15 to-transparent transition-opacity duration-700 group-hover:opacity-90" />
+                {/* scrim covers the caption band (bottom ~55%) solidly enough for white type even when the
+                    drifting photo slides a bright area (tablecloth, sand) under it */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-[linear-gradient(to_top,rgb(8_42_43/0.9)_0%,rgb(8_42_43/0.72)_30%,rgb(8_42_43/0.28)_55%,transparent_75%)]"
+                />
                 <div className="absolute inset-x-0 bottom-0 p-6 text-paper transition-transform duration-700 ease-out-soft group-hover:-translate-y-1.5">
                   <h3 className={i === 0 ? "text-[clamp(1.9rem,3vw,2.6rem)]" : "text-2xl"}>{item.title}</h3>
                   <p className="mt-1 max-w-sm text-sm text-paper/85">{item.body}</p>

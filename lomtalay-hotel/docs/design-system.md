@@ -74,7 +74,7 @@
 | ลิงก์ `.link-draw` | เส้นใต้วาดเข้าจากซ้าย และออกทางขวา | `globals.css` |
 | Header | โปร่งแล้วค่อยทึบ, ซ่อนเมื่อเลื่อนลงและโผล่เมื่อเลื่อนขึ้น, เส้นมุกแสดงความคืบหน้า, ไอคอนเมนูเปลี่ยนเป็น X, ปุ่มภาษาม้วนตัวอักษร | `sections/header.tsx`, `hooks/use-scroll-direction.ts` |
 | แถบจอง | ตัวเลขม้วน (SlidingNumber), ชิปจำนวนคืนเด้งเข้า, ฟิลด์สั่นเมื่อกรอกผิด (WAAPI), ผลเดโมเลื่อนลง, halo มุกรอบฟิลด์ที่โฟกัส | `booking/booking-form.tsx` |
-| ห้องพัก | ภาพเปลี่ยนแบบ clip-reveal เมื่อชี้ชื่อห้อง, เส้นมุกบอกห้องที่เลือก, ป้าย "ดูห้อง" ตามเมาส์, dialog ขยายออกจากภาพ (shared layout) | `sections/rooms.tsx`, `motion-primitives/cursor-label.tsx` |
+| ห้องพัก | ภาพเปลี่ยนแบบ clip-reveal เมื่อชี้ชื่อห้อง, เส้นสี tide บอกห้องที่เลือก, ป้าย "ดูห้อง" ตามเมาส์, dialog ขยายออกจากภาพ (shared layout) | `sections/rooms.tsx`, `motion-primitives/cursor-label.tsx` |
 | แพ็กเกจ | แถวสว่างขึ้น, เส้นมุกวาดตามขอบ, แพ็กเด่นมีประกายวิ่งรอบ | `sections/offers.tsx`, `border-beam.tsx` |
 | รีวิว | สลับด้วย crossfade + blur, ปัดได้, ปุ่ม ←/→, ขีดบอกตำแหน่ง | `sections/reviews.tsx` |
 | ประสบการณ์ | ภาพซูมช้า, คำบรรยายยกขึ้น, แสงตามเมาส์ | `sections/experiences.tsx`, `glow-card.tsx` |
@@ -84,5 +84,5 @@
 | เปลี่ยนหน้า | crossfade ด้วย View Transitions ส่วนภาพห้องจาก dialog ลอยไปเป็นภาพ hero ของหน้าห้อง (`view-transition-name: room-photo`) | `globals.css`, `sections/rooms.tsx`, `rooms/[slug]/page.tsx` |
 | Hero depth | 3 ชั้นขยับตาม scroll และเมาส์ด้วยความเร็วต่างกัน ส่วนข้อความเลื่อนขึ้นและจางลงเมื่อเลื่อนผ่าน | `sections/hero-depth.tsx` |
 | ภาพในกรอบ | ภาพในการ์ด day story เลื่อนสวนทางกับ track, ภาพห้องใหญ่ ภาพหน้าห้อง และกระเบื้องประสบการณ์เลื่อนช้ากว่ากรอบ | `motion-primitives/parallax-image.tsx`, `sections/day-story.tsx`, `sections/rooms.tsx` |
-| มุกรับแสง | ปุ่มมุก แพ็กเด่น และเส้นความคืบหน้า เปลี่ยนมุมประกายและจุดสว่างตามเมาส์ | `hooks/use-pearl-light.ts`, `globals.css` |
+| มุกรับแสง | ปุ่มมุกและเส้นความคืบหน้า เปลี่ยนมุมประกายและจุดสว่างตามเมาส์ | `hooks/use-pearl-light.ts`, `globals.css` |
 | Footer | wordmark แบบเส้นขอบ ค่อย ๆ เติมสีเมื่อชี้ | `sections/footer.tsx` |

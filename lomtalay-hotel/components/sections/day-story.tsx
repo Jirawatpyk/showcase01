@@ -77,7 +77,7 @@ function Panel({
     >
       <div className="overflow-hidden">
         {/* oversized horizontally when drifting, so the slide never shows an edge */}
-        <motion.div style={drift ? { x: drift, scale: 1.18 } : undefined}>
+        <motion.div style={drift ? { x: drift, scale: 1.1 } : undefined}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={img} alt="" loading="lazy" decoding="async" className="aspect-[4/3] max-h-[32svh] w-full object-cover transition-transform duration-[1.4s] ease-out-soft group-hover:scale-105" />
         </motion.div>
@@ -95,13 +95,13 @@ function Panel({
 }
 
 /**
- * A panel in the pinned track: its photo drifts from +8% to −8% across the stretch of scroll where
+ * A panel in the pinned track: its photo drifts from +4.5% to −4.5% (inside a 1.1× crop) across the stretch of scroll where
  * the panel crosses the screen, against the direction the track moves — a window you walk past.
  */
 function PinnedPanel({ progress, ...props }: React.ComponentProps<typeof Panel> & { progress: MotionValue<number> }) {
   const reduce = useReducedMotion() ?? false;
   const centre = 0.05 + (props.index / Math.max(1, props.total - 1)) * 0.9;
-  const drift = useTransform(progress, [centre - 0.5, centre + 0.5], reduce ? ["0%", "0%"] : ["8%", "-8%"]);
+  const drift = useTransform(progress, [centre - 0.5, centre + 0.5], reduce ? ["0%", "0%"] : ["4.5%", "-4.5%"]);
   return <Panel {...props} drift={drift} />;
 }
 
