@@ -49,7 +49,7 @@ export default async function RoomPage({ params }: { params: Params }) {
               <span className="link-draw">{dict.allRooms}</span>
             </a>
           </nav>
-          <div className="overflow-hidden rounded-[2rem]">
+          <div className="overflow-hidden rounded-frame">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={room.images[0]} alt={room.name[locale]} fetchPriority="high" className="hero-settle aspect-[16/9] w-full object-cover md:aspect-[21/9]" />
           </div>
@@ -69,10 +69,10 @@ export default async function RoomPage({ params }: { params: Params }) {
               </ul>
               {room.images[1] && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={room.images[1]} alt="" loading="lazy" className="mt-12 aspect-[16/9] w-full rounded-[2rem] object-cover" />
+                <img src={room.images[1]} alt="" loading="lazy" className="mt-12 aspect-[16/9] w-full rounded-frame object-cover" />
               )}
             </div>
-            <aside className="h-fit rounded-[1.75rem] bg-paper p-7 ring-1 ring-rule md:sticky md:top-28 md:col-span-5">
+            <aside className="h-fit rounded-panel bg-paper p-7 ring-1 ring-rule md:sticky md:top-28 md:col-span-5">
               <dl className="grid gap-3 text-sm">
                 {[
                   [dict.size, `${room.sizeSqm} m²`],

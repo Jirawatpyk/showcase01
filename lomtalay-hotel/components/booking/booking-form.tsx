@@ -75,7 +75,7 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       fieldsRef.current?.animate(
         [{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(5px)" }, { transform: "translateX(-3px)" }, { transform: "translateX(0)" }],
-        { duration: 450, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        { duration: 450, easing: "cubic-bezier(0.22, 1, 0.36, 1)" /* = --ease-out-soft */ },
       );
     }
     track({ name: "booking_error", reason: err });
@@ -122,7 +122,7 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
       aria-label={dict.title}
       className={
         isHero
-          ? "rounded-[1.75rem] border border-paper/40 bg-paper/80 p-3 shadow-[0_40px_80px_-40px_rgb(8_42_43/0.7)] backdrop-blur-2xl backdrop-saturate-150 sm:p-4"
+          ? "on-light rounded-panel border border-paper/40 bg-paper/80 p-3 shadow-[0_40px_80px_-40px_rgb(8_42_43/0.7)] backdrop-blur-2xl backdrop-saturate-150 sm:p-4"
           : ""
       }
     >
@@ -211,7 +211,7 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
             transition={{ duration: 0.5, ease: EASE }}
             className="overflow-hidden"
           >
-            <div className="mt-3 rounded-2xl bg-deep p-4 text-sm text-canvas">
+            <div className="mt-3 rounded-panel bg-deep p-4 text-sm text-canvas">
               <p className="font-semibold text-foam">{dict.demoTitle}</p>
               <p className="mt-1 text-canvas/80">{dict.demoBody}</p>
               <code className="mt-2 block break-all rounded-lg bg-canvas/10 p-2 text-xs">{demoUrl}</code>
@@ -221,7 +221,8 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
       </AnimatePresence>
 
       {isHero ? (
-        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 px-2 text-[0.8rem] text-ink-soft">
+        // solid paper strip: the panel itself is 80% translucent, which left this small text at ~4.1:1 over dark photos
+        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 rounded-field bg-paper px-3 py-2 text-[0.8rem] text-ink-soft">
           {dict.assurances.map((a) => (
             <li key={a} className="flex items-center gap-1.5">
               <IconCheck size={14} className="text-tide" />
@@ -241,7 +242,7 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
 
 function Stepper({ label, value, min, max, onChange, dec, inc }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void; dec: string; inc: string }) {
   const btn =
-    "grid size-10 place-items-center rounded-full text-ink ring-1 ring-rule-strong/60 transition-[transform,background-color,opacity] duration-200 hover:bg-ink hover:text-paper active:scale-90 disabled:pointer-events-none disabled:opacity-30";
+    "grid size-11 place-items-center rounded-full text-ink ring-1 ring-rule-strong/60 transition-[transform,background-color,opacity] duration-200 hover:bg-ink hover:text-paper active:scale-90 disabled:pointer-events-none disabled:opacity-30";
   return (
     <div className="field" role="group" aria-label={label}>
       <span className="field-label">{label}</span>

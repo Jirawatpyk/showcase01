@@ -13,7 +13,7 @@ export function Hero({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
   const lines = dict.hero.titleLines;
   return (
-    <section id="top" className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden text-paper">
+    <section id="top" className="on-dark relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden text-paper">
       <picture>
         <source media="(max-width: 767px)" srcSet="/images/hero-sm.webp" />
         <img src="/images/hero.webp" alt="" fetchPriority="high" decoding="async" className="hero-settle absolute inset-0 -z-20 size-full object-cover" />

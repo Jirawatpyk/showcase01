@@ -6,6 +6,8 @@ import { site, type Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
 import type { PlaceId } from "@/content/types";
 import { IconPin } from "@/components/ui/icons";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { SectionHeading } from "@/components/ui/section-heading";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -26,15 +28,15 @@ const PLACES: Record<PlaceId, { x: number; y: number; route: string; offMap?: bo
 export function Location({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale).location;
   const [active, setActive] = useState<PlaceId | null>(null);
+  // On phones the 600-unit map shrinks to ~350px, so 15-unit labels would render ~9px.
+  // There, only the selected place is labelled — larger — and the list beside the map stays the full reference.
+  const compact = useMediaQuery("(max-width: 639px)");
 
   return (
-    <section id="location" aria-labelledby="loc-title" className="section-y bg-deep text-canvas">
+    <section id="location" aria-labelledby="loc-title" className="on-dark section-y bg-deep text-canvas">
       <div className="container-x grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-16">
         <div className="lg:col-span-5">
-          <h2 id="loc-title" className="text-[clamp(2.1rem,4.6vw,3.6rem)] text-paper [&:lang(th)]:text-[clamp(1.95rem,4.2vw,3.25rem)]">
-            {dict.title}
-          </h2>
-          <p className="mt-4 max-w-md text-canvas/75">{dict.body}</p>
+          <SectionHeading id="loc-title" title={dict.title} lede={dict.body} tone="dark" className="!mb-0" />
           <address className="mt-3 not-italic text-canvas/60">
             {site.address.street}, {site.address.locality}, {site.address.region} {site.address.postalCode}
           </address>
@@ -71,7 +73,7 @@ export function Location({ locale }: { locale: Locale }) {
         </div>
 
         <figure className="lg:col-span-7">
-          <div className="overflow-hidden rounded-[2rem] bg-[#0b3536] ring-1 ring-canvas/10">
+          <div className="overflow-hidden rounded-frame bg-[#0b3536] ring-1 ring-canvas/10">
             <svg viewBox="0 0 600 520" role="img" aria-label={dict.mapLabel} className="block h-auto w-full">
               <defs>
                 <radialGradient id="sea" cx="25%" cy="70%" r="80%">
@@ -128,11 +130,11 @@ export function Location({ locale }: { locale: Locale }) {
                     <motion.circle cx={p.x} cy={p.y} initial={false} animate={{ r: on ? 20 : 5, opacity: on ? 0.25 : 0 }} transition={{ duration: 0.6, ease: EASE }} fill="#8fd8cc" />
                     <motion.text
                       x={p.labelLeft ? p.x - 14 : p.x + 14}
-                      y={p.labelLeft && !p.offMap ? p.y - 14 : p.y + 5}
+                      y={p.labelLeft && !p.offMap ? p.y - (compact ? 22 : 14) : p.y + (compact ? 9 : 5)}
                       textAnchor={p.labelLeft ? "end" : "start"}
                       initial={false}
-                      animate={{ opacity: on ? 1 : 0.55 }}
-                      className="fill-canvas text-[15px]"
+                      animate={{ opacity: on ? 1 : compact ? 0 : 0.55 }}
+                      className={`fill-canvas ${compact ? "text-[26px] font-semibold" : "text-[15px]"}`}
                     >
                       {p.offMap ? `${it.place} →` : it.place}
                     </motion.text>
@@ -144,7 +146,7 @@ export function Location({ locale }: { locale: Locale }) {
               <g>
                 <circle cx={RESORT.x} cy={RESORT.y} r="16" fill="url(#pearlStroke)" opacity="0.25" />
                 <circle cx={RESORT.x} cy={RESORT.y} r="8" fill="url(#pearlStroke)" />
-                <text x={RESORT.x - 16} y={RESORT.y + 34} textAnchor="end" className="fill-paper font-display text-[20px]">
+                <text x={RESORT.x - 16} y={RESORT.y + (compact ? 44 : 34)} textAnchor="end" className={`fill-paper font-display ${compact ? "text-[32px]" : "text-[20px]"}`}>
                   {dict.resort}
                 </text>
               </g>

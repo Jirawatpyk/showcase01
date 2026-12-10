@@ -48,7 +48,7 @@ export function Rooms({ locale }: { locale: Locale }) {
               data-cursor={dict.viewRoom}
               onClick={(e) => openRoom(rooms[active], e.currentTarget)}
               aria-label={`${dict.details}: ${rooms[active].name[locale]}`}
-              className="group sticky top-28 block h-[min(calc(100svh-9rem),760px)] min-h-[480px] w-full overflow-hidden rounded-[2rem] bg-canvas-2"
+              className="group sticky top-28 block h-[min(calc(100svh-9rem),760px)] min-h-[480px] w-full overflow-hidden rounded-frame bg-canvas-2"
             >
               {rooms.map((room, i) => (
                 <motion.div
@@ -65,11 +65,11 @@ export function Rooms({ locale }: { locale: Locale }) {
                     alt=""
                     loading={i === 0 ? "eager" : "lazy"}
                     decoding="async"
-                    className="size-full object-cover transition-transform duration-[1.6s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.04]"
+                    className="size-full object-cover transition-transform duration-[1.6s] ease-out-soft group-hover:scale-[1.04]"
                   />
                 </motion.div>
               ))}
-              <div aria-hidden="true" className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-deep/75 to-transparent p-8 pt-24 text-left text-paper">
+              <div aria-hidden="true" className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-6 bg-gradient-to-t from-deep/75 to-transparent p-8 pt-24 text-left text-paper">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.p
                     key={rooms[active].slug}
@@ -82,6 +82,10 @@ export function Rooms({ locale }: { locale: Locale }) {
                     {rooms[active].tagline[locale]}
                   </motion.p>
                 </AnimatePresence>
+                {/* always-visible cue that the photo opens the room (the cursor label only helps mouse users) */}
+                <span className="shrink-0 rounded-full bg-paper/90 px-4 py-2 text-sm font-medium text-ink shadow-lg backdrop-blur transition-transform duration-500 ease-out-soft group-hover:-translate-y-1">
+                  {dict.details}
+                </span>
               </div>
             </button>
           </div>
@@ -107,25 +111,25 @@ export function Rooms({ locale }: { locale: Locale }) {
                     {/* active marker: a pearl line that grows down the left edge */}
                     <span
                       aria-hidden="true"
-                      className={`pearl-line absolute -left-5 top-7 hidden w-[2px] origin-top transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] lg:block ${isActive ? "scale-y-100" : "scale-y-0"}`}
+                      className={`pearl-line absolute -left-5 top-7 hidden w-[3px] origin-top rounded-full transition-transform duration-700 ease-out-soft lg:block ${isActive ? "scale-y-100" : "scale-y-0"}`}
                       style={{ height: "calc(100% - 3.5rem)" }}
                     />
                     {/* photo per row on phones/tablets */}
-                    <span className="mb-5 block overflow-hidden rounded-[1.5rem] lg:hidden">
+                    <span className="mb-5 block overflow-hidden rounded-panel lg:hidden">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={room.images[0]} alt="" loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-active:scale-[1.03]" />
                     </span>
                     <span className="flex items-baseline justify-between gap-6">
                       <span
-                        className={`font-display text-[clamp(1.7rem,2.6vw,2.3rem)] font-light leading-tight transition-[color,transform] duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${
-                          isActive ? "text-ink lg:translate-x-1" : "text-ink lg:text-ink-soft"
+                        className={`font-display text-[clamp(1.7rem,2.6vw,2.3rem)] font-light leading-tight transition-[color,transform] duration-500 ease-out-soft ${
+                          isActive ? "text-ink lg:translate-x-3" : "text-ink lg:text-ink-soft"
                         }`}
                       >
                         {room.name[locale]}
                       </span>
                       <span className="nowrap text-right">
                         <span className="block text-xs text-ink-soft">{dict.from}</span>
-                        <span className="font-semibold tabular-nums">{formatPrice(room.priceFrom, locale)}</span>
+                        <span className={`font-semibold tabular-nums transition-colors duration-500 ${isActive ? "lg:text-tide" : ""}`}>{formatPrice(room.priceFrom, locale)}</span>
                         <span className="text-xs text-ink-soft">{dict.perNight}</span>
                       </span>
                     </span>
@@ -184,7 +188,7 @@ function RoomDialog({ room, locale, wide, opener, onClose }: { room: Room; local
         animate={wide ? { opacity: 1, scale: 1 } : { y: 0 }}
         exit={wide ? { opacity: 0, scale: 0.97 } : { y: "100%" }}
         transition={wide ? { duration: 0.5, ease: EASE } : { type: "spring", stiffness: 240, damping: 30 }}
-        className="relative flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-[2rem] bg-canvas shadow-[0_40px_120px_-40px_rgb(8_42_43/0.8)] sm:max-h-[90dvh] sm:rounded-[2rem]"
+        className="relative flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-frame bg-canvas shadow-[0_40px_120px_-40px_rgb(8_42_43/0.8)] sm:max-h-[90dvh] sm:rounded-frame"
         data-lenis-prevent
       >
         <button
@@ -229,10 +233,10 @@ function RoomDialog({ room, locale, wide, opener, onClose }: { room: Room; local
               </ul>
               {room.images[1] && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={room.images[1]} alt="" loading="lazy" className="mt-8 aspect-[16/9] w-full rounded-[1.5rem] object-cover" />
+                <img src={room.images[1]} alt="" loading="lazy" className="mt-8 aspect-[16/9] w-full rounded-panel object-cover" />
               )}
             </div>
-            <aside className="h-fit rounded-[1.5rem] bg-paper p-6 ring-1 ring-rule md:sticky md:top-4">
+            <aside className="h-fit rounded-panel bg-paper p-6 ring-1 ring-rule md:sticky md:top-4">
               <dl className="grid gap-3 text-sm">
                 {[
                   [dict.size, `${room.sizeSqm} m²`],

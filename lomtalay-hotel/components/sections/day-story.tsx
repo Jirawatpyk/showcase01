@@ -27,7 +27,7 @@ const PIN_QUERY = "(min-width: 900px) and (prefers-reduced-motion: no-preference
 /**
  * The page's signature moment: "a day at the resort".
  * Desktop: the section pins; the day slides sideways while the sky moves from dawn to night, the sun arcs
- * across and sets, the moon rises and stars come out (≤ 280vh of scroll, with a skip link and progress bar).
+ * across and sets, the moon rises and stars come out (240vh of scroll, with a skip link and progress bar).
  * Phones / reduced motion: a native swipeable row — no scroll hijacking.
  */
 export function DayStory({ locale }: { locale: Locale }) {
@@ -58,11 +58,11 @@ function Panel({ m, img, index, total, onFocus }: { m: DayDict["moments"][number
         if (e.currentTarget.matches(":focus-visible")) onFocus?.();
       }}
       aria-label={`${m.time} ${m.title}`}
-      className="group relative w-[min(80vw,420px)] shrink-0 snap-center overflow-hidden rounded-[1.75rem] bg-paper text-ink shadow-[0_30px_60px_-30px_rgb(8_42_43/0.55)] outline-offset-4"
+      className="group relative w-[min(80vw,420px)] shrink-0 snap-center overflow-hidden rounded-panel bg-paper text-ink shadow-[0_30px_60px_-30px_rgb(8_42_43/0.55)] outline-offset-4"
     >
       <div className="overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={img} alt="" loading="lazy" decoding="async" className="aspect-[4/3] max-h-[32svh] w-full object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-105" />
+        <img src={img} alt="" loading="lazy" decoding="async" className="aspect-[4/3] max-h-[32svh] w-full object-cover transition-transform duration-[1.4s] ease-out-soft group-hover:scale-105" />
       </div>
       <div className="p-6">
         <p className="font-display text-3xl font-light tabular-nums text-tide">{m.time}</p>
@@ -78,11 +78,12 @@ function Panel({ m, img, index, total, onFocus }: { m: DayDict["moments"][number
 
 function Heading({ dict, color }: { dict: DayDict; color?: MotionValue<string> | string }) {
   return (
-    <motion.div style={{ color }}>
+    // colour switches in one step (with a short CSS fade) — see titleColor in <Pinned>
+    <motion.div style={{ color }} className="transition-colors duration-500">
       <h2 id="day-title" className="text-[clamp(2.1rem,4.6vw,3.6rem)] [&:lang(th)]:text-[clamp(1.95rem,4.2vw,3.25rem)]">
         {dict.title}
       </h2>
-      <p className="mt-2 max-w-md opacity-80">{dict.lede}</p>
+      <p className="mt-2 max-w-md">{dict.lede}</p>
     </motion.div>
   );
 }
@@ -146,7 +147,10 @@ function Pinned({ dict }: { dict: DayDict }) {
   });
 
   const x = useTransform(scrollYProgress, [0.05, 0.95], [0, -distance]);
-  const titleColor = useTransform(scrollYProgress, [0.5, 0.62], ["#0c3334", "#f8fbf9"]);
+  // Ink while the sky is light (dawn → full sunset: ≥5:1), paper once night starts covering it.
+  // A single switch point instead of a colour blend — a blend passes through a grey that's unreadable
+  // on any sky (measured ~1.2:1). At 0.765 both colours still clear 3:1 for this large heading.
+  const titleColor = useTransform<number, string>(scrollYProgress, (p) => (p < 0.765 ? "#0c3334" : "#f8fbf9"));
   const sky1 = useTransform(scrollYProgress, [0.12, 0.32], [0, 1]);
   const sky2 = useTransform(scrollYProgress, [0.48, 0.66], [0, 1]);
   const sky3 = useTransform(scrollYProgress, [0.74, 0.9], [0, 1]);
@@ -173,7 +177,8 @@ function Pinned({ dict }: { dict: DayDict }) {
   };
 
   return (
-    <section ref={sectionRef} aria-labelledby="day-title" className="relative h-full">
+    // sunset/night skies are dark: switch the focus ring to foam (see .on-dark in globals.css)
+    <section ref={sectionRef} aria-labelledby="day-title" className={`relative h-full ${moment >= 2 ? "on-dark" : ""}`}>
       {/* pt clears the fixed header */}
       <div className="sticky top-0 isolate flex h-svh flex-col justify-center overflow-hidden pb-8 pt-24">
         {SKIES.map((bg, i) => (
@@ -209,7 +214,7 @@ function Pinned({ dict }: { dict: DayDict }) {
           <Heading dict={dict} color={titleColor} />
           <div className="flex shrink-0 items-center gap-4">
             {/* current time of day */}
-            <motion.p style={{ color: titleColor }} className="hidden font-display text-4xl font-light tabular-nums md:block" aria-hidden="true">
+            <motion.p style={{ color: titleColor }} className="hidden font-display transition-colors duration-500 text-4xl font-light tabular-nums md:block" aria-hidden="true">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span key={moment} initial={{ y: "60%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: "-60%", opacity: 0 }} transition={{ duration: 0.45, ease: EASE }} className="inline-block">
                   {dict.moments[moment].time}

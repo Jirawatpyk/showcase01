@@ -6,7 +6,7 @@ export function Footer({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
   const year = new Date().getFullYear();
   return (
-    <footer className="overflow-hidden bg-deep pb-28 pt-20 text-canvas/80 md:pb-12">
+    <footer className="on-dark overflow-hidden bg-deep pb-28 pt-20 text-canvas/80 md:pb-12">
       <div className="container-x grid gap-10 md:grid-cols-12">
         <div className="md:col-span-6">
           <p className="max-w-sm text-sm">

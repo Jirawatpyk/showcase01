@@ -78,7 +78,7 @@ export function Reviews({ locale }: { locale: Locale }) {
                 }}
                 className="cursor-grab touch-pan-y active:cursor-grabbing"
               >
-                <div className="flex gap-1 text-tide" aria-label={`${r.rating}/5`} role="img">
+                <div className="flex gap-1 text-ink" aria-label={`${r.rating}/5`} role="img">
                   {Array.from({ length: r.rating }, (_, i) => (
                     <IconStar key={i} size={16} />
                   ))}
@@ -92,7 +92,7 @@ export function Reviews({ locale }: { locale: Locale }) {
           </div>
 
           <div className="mt-10 flex items-center justify-between gap-6">
-            <div className="flex items-center gap-2" role="group" aria-label={dict.position(index + 1, n)}>
+            <div className="flex items-center gap-1" role="group" aria-label={dict.position(index + 1, n)}>
               {reviews.map((rev, i) => (
                 <button
                   key={rev.name}
@@ -100,9 +100,10 @@ export function Reviews({ locale }: { locale: Locale }) {
                   onClick={() => jump(i)}
                   aria-label={dict.position(i + 1, n)}
                   aria-current={i === index}
-                  className="grid h-11 place-items-center px-0.5"
+                  // ≥ 28×44px hit area around a thin dash (WCAG 2.5.8 target size)
+                  className="grid h-11 min-w-7 place-items-center px-0.5"
                 >
-                  <span className={`block h-[3px] rounded-full transition-all duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${i === index ? "w-10 bg-ink" : "w-4 bg-rule-strong/50 hover:bg-rule-strong"}`} />
+                  <span className={`block h-[3px] rounded-full transition-all duration-500 ease-out-soft ${i === index ? "w-10 bg-ink" : "w-4 bg-rule-strong/50 hover:bg-rule-strong"}`} />
                 </button>
               ))}
             </div>

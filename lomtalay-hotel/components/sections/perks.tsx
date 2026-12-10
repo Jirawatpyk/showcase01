@@ -1,6 +1,7 @@
 import { site, type Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
 import { lineUrl } from "@/lib/booking";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { IconChat, IconClock, IconGift, IconShield } from "@/components/ui/icons";
 
 const icons = [IconClock, IconGift, IconShield, IconChat];
@@ -18,9 +19,7 @@ export function Perks({ locale }: { locale: Locale }) {
     <section aria-labelledby="perks-title" className="border-b border-rule py-14 md:py-20">
       <div className="container-x">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <h2 id="perks-title" className="max-w-xl text-[clamp(1.9rem,3.6vw,2.8rem)]">
-            {dict.title}
-          </h2>
+          <SectionHeading id="perks-title" title={dict.title} size="sm" className="!mb-0 max-w-xl" />
           {site.contact.lineOa && (
             <div className="flex max-w-md flex-col items-start gap-3 sm:flex-row sm:items-center">
               <p className="text-sm text-ink-soft">
@@ -40,7 +39,7 @@ export function Perks({ locale }: { locale: Locale }) {
             const Icon = icons[i % icons.length];
             return (
               <li key={item.title} className="group flex gap-4 lg:flex-col lg:px-8 lg:first:pl-0">
-                <span className="grid size-12 shrink-0 place-items-center rounded-full text-tide ring-1 ring-rule-strong/40 transition-[transform,background-color,color] duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-1 group-hover:bg-tide group-hover:text-paper">
+                <span className="grid size-12 shrink-0 place-items-center rounded-full text-tide ring-1 ring-rule-strong/40 transition-[transform,background-color,color] duration-500 ease-out-soft group-hover:-translate-y-1 group-hover:bg-tide group-hover:text-paper">
                   <Icon size={22} />
                 </span>
                 <span>

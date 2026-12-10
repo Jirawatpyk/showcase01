@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 /** Static hosting can't redirect on the server, so "/" is a tiny language picker that auto-forwards with JS. */
 export default function IndexPage() {
   return (
-    <main className="grid min-h-dvh place-items-center bg-deep p-6 text-center text-canvas">
+    <main className="on-dark grid min-h-dvh place-items-center bg-deep p-6 text-center text-canvas">
       <LanguageRedirect />
       <div>
         <p className="font-display text-5xl font-light">{site.name.th}</p>

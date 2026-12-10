@@ -25,6 +25,12 @@
   --font-display: var(--font-trirong), ui-serif, Georgia, serif;
   --font-sans: var(--font-anuphan), ui-sans-serif, system-ui, sans-serif;
 
+  /* three radius steps, by hierarchy: photo frames & dialogs › panels, tiles & rows › form fields */
+  --radius-frame: 2rem;
+  --radius-panel: 1.25rem;
+  --radius-field: 1rem;
+
+  /* `ease-out-soft` utility — the one easing used across the site */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
 }
@@ -73,8 +79,17 @@
     background: var(--color-tide);
     color: var(--color-paper);
   }
+  /* Focus ring colour follows the surface: tide on light (5.5:1), foam on dark (9.3:1 on deep).
+     Mark dark areas with .on-dark and light islands inside them (e.g. the hero booking panel) with .on-light. */
+  :root,
+  .on-light {
+    --focus-ring: var(--color-tide);
+  }
+  .on-dark {
+    --focus-ring: var(--color-foam);
+  }
   :focus-visible {
-    outline: 2px solid var(--color-tide);
+    outline: 2px solid var(--focus-ring, var(--color-tide));
     outline-offset: 3px;
     border-radius: 4px;
   }
@@ -197,7 +212,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.15rem;
-    border-radius: 1.1rem;
+    border-radius: var(--radius-field);
     background: var(--color-paper);
     padding: 0.6rem 1.1rem;
     box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-rule-strong) 55%, transparent);
@@ -291,7 +306,7 @@
 /* Day story: reserve the pinned scroll length before JS loads (must match PIN_QUERY in day-story.tsx) */
 @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
   .day-wrap {
-    height: 280vh;
+    height: 240vh;
   }
 }
 

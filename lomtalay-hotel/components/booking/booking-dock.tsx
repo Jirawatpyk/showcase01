@@ -112,7 +112,7 @@ export function BookingDock({ locale }: { locale: Locale }) {
             initial={{ y: "110%" }}
             animate={{ y: 0 }}
             exit={{ y: "110%" }}
-            className="fixed inset-x-0 bottom-0 z-30 border-t border-rule bg-paper p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl md:inset-x-auto md:bottom-4 md:right-4 md:max-w-md md:rounded-3xl md:border"
+            className="fixed inset-x-0 bottom-0 z-30 border-t border-rule bg-paper p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl md:inset-x-auto md:bottom-4 md:right-4 md:max-w-md md:rounded-panel md:border"
           >
             <p className="text-sm">{dict.consent.text}</p>
             <div className="mt-3 flex gap-2">
@@ -167,7 +167,7 @@ function BookingSheet({ locale, detail, onClose }: { locale: Locale; detail: Ope
         animate={{ y: 0, scale: 1 }}
         exit={{ y: "100%", scale: 0.98 }}
         transition={{ type: "spring", stiffness: 240, damping: 30, mass: 0.9 }}
-        className="relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[2rem] bg-canvas p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-30px_80px_-30px_rgb(8_42_43/0.6)] md:max-w-lg md:rounded-[2rem] md:p-8"
+        className="relative max-h-[92dvh] w-full overflow-y-auto rounded-t-frame bg-canvas p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-30px_80px_-30px_rgb(8_42_43/0.6)] md:max-w-lg md:rounded-frame md:p-8"
         data-lenis-prevent
       >
         {/* grab handle (visual cue on phones) */}

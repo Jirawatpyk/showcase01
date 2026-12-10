@@ -79,9 +79,9 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
   return (
     <>
     <header
-      className={`fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] transition-[transform,background-color,color,box-shadow] duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${
+      className={`fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] transition-[transform,background-color,color,box-shadow] duration-500 ease-out-soft ${
         tuckedAway ? "-translate-y-full" : "translate-y-0"
-      } ${solid ? "bg-canvas/85 text-ink shadow-[0_1px_0_var(--color-rule)] backdrop-blur-xl backdrop-saturate-150" : "bg-transparent text-paper"}`}
+      } ${solid ? "bg-canvas/85 text-ink shadow-[0_1px_0_var(--color-rule)] backdrop-blur-xl backdrop-saturate-150" : "on-dark bg-transparent text-paper"}`}
       onFocusCapture={() => setFocusInside(true)}
       onBlurCapture={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusInside(false);
@@ -93,7 +93,7 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
       <div className="container-x flex h-[4.5rem] items-center justify-between gap-6 md:h-20">
         <a href={home} className="group relative font-display text-[1.45rem] leading-none md:text-[1.7rem]" aria-label={site.name[locale]}>
           <span className="nowrap">{site.name[locale]}</span>
-          <span aria-hidden="true" className="pearl-line absolute -bottom-1.5 left-0 h-px w-full origin-left scale-x-0 transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-x-100" />
+          <span aria-hidden="true" className="pearl-line absolute -bottom-1.5 left-0 h-px w-full origin-left scale-x-0 transition-transform duration-700 ease-out-soft group-hover:scale-x-100" />
         </a>
 
         <nav aria-label={dict.menu} className="hidden items-center gap-8 text-[0.95rem] lg:flex">
@@ -112,8 +112,8 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
             aria-label={`${otherLabel}, ${dict.language}`}
             className="group relative grid min-h-11 min-w-11 place-items-center overflow-hidden rounded-full px-2 text-sm font-semibold"
           >
-            <span className="transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-[220%]">{otherLabel}</span>
-            <span aria-hidden="true" className="absolute translate-y-[220%] transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-y-0">
+            <span className="transition-transform duration-500 ease-out-soft group-hover:-translate-y-[220%]">{otherLabel}</span>
+            <span aria-hidden="true" className="absolute translate-y-[220%] transition-transform duration-500 ease-out-soft group-hover:translate-y-0">
               {otherLabel}
             </span>
           </a>
@@ -156,7 +156,12 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
             transition={{ type: "spring", stiffness: 320, damping: 26 }}
             className="fixed right-[max(1.25rem,calc((100vw-1280px)/2))] top-[calc(1rem+env(safe-area-inset-top))] z-40 hidden md:block"
           >
-            <button type="button" className="btn-primary shadow-[0_16px_40px_-16px_rgb(8_42_43/0.7)]" onClick={() => openBooking({ source: "floating-cta" })}>
+            {/* floats over light and dark sections alike, so its focus ring is two-tone (paper inside, ink outside) */}
+            <button
+              type="button"
+              className="btn-primary shadow-[0_16px_40px_-16px_rgb(8_42_43/0.7)] focus-visible:shadow-[0_0_0_3px_var(--color-paper),0_0_0_5px_var(--color-ink)] focus-visible:outline-none"
+              onClick={() => openBooking({ source: "floating-cta" })}
+            >
               {dict.book}
             </button>
           </motion.div>
@@ -173,7 +178,7 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}
             transition={{ duration: 0.6, ease: EASE }}
-            className="fixed inset-x-0 bottom-0 top-[calc(4.5rem+env(safe-area-inset-top))] z-[35] overflow-y-auto bg-deep text-canvas lg:hidden"
+            className="on-dark fixed inset-x-0 bottom-0 top-[calc(4.5rem+env(safe-area-inset-top))] z-[35] overflow-y-auto bg-deep text-canvas lg:hidden"
           >
             <ul className="container-x grid gap-1 pt-8">
               {[...links, { href: `${home}#faq`, label: dict.faq }].map((l, i) => (

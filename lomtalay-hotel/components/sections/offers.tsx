@@ -14,14 +14,14 @@ import { IconCheck } from "@/components/ui/icons";
 export function Offers({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale).offers;
   return (
-    <section id="offers" aria-labelledby="offers-title" className="section-y bg-deep text-canvas">
+    <section id="offers" aria-labelledby="offers-title" className="on-dark section-y bg-deep text-canvas">
       <div className="container-x">
         <SectionHeading id="offers-title" title={dict.title} lede={dict.lede} tone="dark" />
         <ul className="grid gap-3">
           {offers.map((offer) => (
             <li
               key={offer.id}
-              className={`group relative grid grid-cols-1 gap-6 rounded-[1.75rem] p-6 transition-colors [&>*]:min-w-0 duration-500 md:grid-cols-12 md:items-center md:gap-8 md:p-8 ${
+              className={`group relative grid grid-cols-1 gap-6 rounded-panel p-6 transition-colors [&>*]:min-w-0 duration-500 md:grid-cols-12 md:items-center md:gap-8 md:p-8 ${
                 offer.featured ? "bg-canvas/[0.07]" : "hover:bg-canvas/[0.04]"
               }`}
             >
@@ -30,7 +30,7 @@ export function Offers({ locale }: { locale: Locale }) {
               ) : (
                 <span
                   aria-hidden="true"
-                  className="pearl-line absolute inset-x-8 top-0 h-px origin-left scale-x-0 opacity-70 transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-x-100"
+                  className="pearl-line absolute inset-x-8 top-0 h-px origin-left scale-x-0 opacity-70 transition-transform duration-700 ease-out-soft group-hover:scale-x-100"
                 />
               )}
 
