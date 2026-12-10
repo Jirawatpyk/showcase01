@@ -9,6 +9,7 @@ import { BookingDock } from "@/components/booking/booking-dock";
 import { BookButton } from "@/components/booking/book-button";
 import { IconCheck, IconChevron } from "@/components/ui/icons";
 import { ParallaxImage } from "@/components/motion-primitives/parallax-image";
+import { SkipSettleOnViewTransition } from "@/components/motion-primitives/skip-settle-on-view-transition";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -41,6 +42,7 @@ export default async function RoomPage({ params }: { params: Params }) {
 
   return (
     <>
+      <SkipSettleOnViewTransition />
       <Header locale={locale} altHref={`/${other}/rooms/${slug}/`} overlay={false} />
       <main id="main" className="pt-20 md:pt-24">
         <div className="container-x">
@@ -59,6 +61,7 @@ export default async function RoomPage({ params }: { params: Params }) {
             loading="eager"
             fetchPriority="high"
             className="relative aspect-[16/9] rounded-frame md:aspect-[21/9]"
+            imgClassName="hero-settle"
             style={{ viewTransitionName: "room-photo" }}
           />
           <div className="grid gap-12 py-12 md:grid-cols-12 md:py-16">
