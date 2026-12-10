@@ -1,16 +1,20 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useId, useRef, useState } from "react";
 import { site, type Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
 import { addDays, buildBookingUrl, nightsBetween, parseISODate, toISODate, validateBooking, type BookingError, type BookingQuery } from "@/lib/booking";
 import { setSearch, useSearch, type SearchState } from "@/lib/search-store";
 import { track } from "@/lib/analytics";
-import { IconArrow, IconMinus, IconPlus, IconShield } from "@/components/ui/icons";
+import { SlidingNumber } from "@/components/motion-primitives/sliding-number";
+import { IconCheck, IconMinus, IconPlus, IconShield } from "@/components/ui/icons";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 interface BookingFormProps {
   locale: Locale;
-  /** "hero": horizontal bar on desktop. "sheet": stacked, used in the booking sheet (shows the promo field). */
+  /** "hero": frosted panel over the hero photo. "sheet": inside the booking sheet (shows the promo field). */
   variant?: "hero" | "sheet";
   source: string;
   /** Pre-filled promo code (from a package). Only the sheet variant shows — and therefore sends — a promo. */
@@ -28,6 +32,8 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
   const [message, setMessage] = useState<{ kind: "error" | "info"; text: string } | null>(null);
   const [today, setToday] = useState("");
   const [demoUrl, setDemoUrl] = useState<string | null>(null);
+  /** The fields' wrapper — given a small sideways "nudge" when a submit fails (no re-mount, focus stays put). */
+  const fieldsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the date is only known on the client
@@ -66,6 +72,12 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
 
   function fail(err: BookingError) {
     setMessage({ kind: "error", text: errorText(err) });
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      fieldsRef.current?.animate(
+        [{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(5px)" }, { transform: "translateX(-3px)" }, { transform: "translateX(0)" }],
+        { duration: 450, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+      );
+    }
     track({ name: "booking_error", reason: err });
   }
 
@@ -100,125 +112,147 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
     else window.location.assign(url);
   }
 
-  const field = "flex flex-col gap-1 rounded-2xl bg-white/90 px-4 py-2.5 ring-1 ring-ink-55/40 focus-within:ring-2 focus-within:ring-ink";
-  const label = "text-xs font-semibold text-ink-70";
-  const input = "w-full min-h-8 bg-transparent text-base text-ink outline-none [color-scheme:light]";
+  // 16px minimum on phones (no iOS zoom-on-focus); a little larger where there's room
+  const input = "w-full min-w-0 min-h-8 bg-transparent text-base text-ink outline-none [color-scheme:light] sm:text-[1.05rem]";
 
   return (
     <form
       onSubmit={onSubmit}
       noValidate
       aria-label={dict.title}
-      className={isHero ? "grid gap-2 rounded-3xl bg-sand/95 p-2 shadow-2xl shadow-ink/20 backdrop-blur md:grid-cols-[1fr_1fr_auto_auto_auto] md:items-stretch" : "grid gap-3"}
+      className={
+        isHero
+          ? "rounded-[1.75rem] border border-paper/40 bg-paper/80 p-3 shadow-[0_40px_80px_-40px_rgb(8_42_43/0.7)] backdrop-blur-2xl backdrop-saturate-150 sm:p-4"
+          : ""
+      }
     >
-      <label className={field}>
-        <span className={label}>{dict.checkin}</span>
-        <input
-          type="date"
-          className={input}
-          value={state.checkin}
-          min={today || undefined}
-          max={maxDate}
-          onChange={(e) => update({ checkin: e.target.value })}
-          lang="en-CA" /* keeps the ISO, Gregorian (ค.ศ.) date format engines expect */
-        />
-      </label>
-      <label className={field}>
-        <span className={label}>
-          {dict.checkout}
-          {nights > 0 && <span className="ml-2 font-normal text-sea">· {dict.nights(nights)}</span>}
-        </span>
-        <input
-          type="date"
-          className={input}
-          value={state.checkout}
-          min={state.checkin ? toISODate(addDays(parseISODate(state.checkin)!, 1)) : today || undefined}
-          max={maxDate}
-          onChange={(e) => update({ checkout: e.target.value })}
-          lang="en-CA"
-        />
-      </label>
-
-      <Stepper label={dict.adults} value={state.adults} min={1} max={cfg.maxAdults} onChange={(adults) => update({ adults })} dec={dict.decrease} inc={dict.increase} className={field} labelClass={label} />
-      <Stepper label={dict.children} value={state.children} min={0} max={cfg.maxChildren} onChange={(children) => update({ children })} dec={dict.decrease} inc={dict.increase} className={field} labelClass={label} />
-
-      {!isHero && (
-        <label className={field}>
-          <span className={label}>{dict.promo}</span>
+      <div ref={fieldsRef} className="grid grid-cols-2 gap-2.5">
+        <label className="field">
+          <span className="field-label">{dict.checkin}</span>
           <input
-            type="text"
-            inputMode="text"
-            autoCapitalize="characters"
-            autoComplete="off"
-            maxLength={24}
-            placeholder={dict.promoPlaceholder}
-            className={`${input} uppercase placeholder:normal-case placeholder:text-ink-70`}
-            value={promo}
-            onChange={(e) => {
-              setPromo(e.target.value);
-              setDemoUrl(null);
-            }}
+            type="date"
+            className={input}
+            value={state.checkin}
+            min={today || undefined}
+            max={maxDate}
+            onChange={(e) => update({ checkin: e.target.value })}
+            lang="en-CA" /* keeps the ISO, Gregorian (ค.ศ.) date format engines expect */
           />
         </label>
-      )}
+        <label className="field">
+          <span className="field-label flex items-center justify-between gap-2">
+            {dict.checkout}
+            <AnimatePresence mode="popLayout">
+              {nights > 0 && (
+                <motion.span
+                  key={nights}
+                  initial={{ opacity: 0, scale: 0.6, y: 4 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.6 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 28 }}
+                  className="rounded-full bg-tide px-2 py-px text-[0.72rem] font-semibold text-paper"
+                >
+                  {dict.nights(nights)}
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </span>
+          <input
+            type="date"
+            className={input}
+            value={state.checkout}
+            min={state.checkin ? toISODate(addDays(parseISODate(state.checkin)!, 1)) : today || undefined}
+            max={maxDate}
+            onChange={(e) => update({ checkout: e.target.value })}
+            lang="en-CA"
+          />
+        </label>
 
-      <button type="submit" className="btn-cta min-h-14 rounded-2xl px-6 text-base md:min-h-0">
-        {dict.submit}
-        <IconArrow />
-      </button>
+        <Stepper label={dict.adults} value={state.adults} min={1} max={cfg.maxAdults} onChange={(adults) => update({ adults })} dec={dict.decrease} inc={dict.increase} />
+        <Stepper label={dict.children} value={state.children} min={0} max={cfg.maxChildren} onChange={(children) => update({ children })} dec={dict.decrease} inc={dict.increase} />
 
-      <p id={`${id}-msg`} aria-live="polite" className={`text-sm md:col-span-full ${message ? "" : "sr-only"} ${message?.kind === "error" ? "font-semibold text-cta" : "text-ink-70"}`}>
+        {!isHero && (
+          <label className="field col-span-2">
+            <span className="field-label">{dict.promo}</span>
+            <input
+              type="text"
+              inputMode="text"
+              autoCapitalize="characters"
+              autoComplete="off"
+              maxLength={24}
+              placeholder={dict.promoPlaceholder}
+              className={`${input} uppercase placeholder:normal-case placeholder:text-ink-soft`}
+              value={promo}
+              onChange={(e) => {
+                setPromo(e.target.value);
+                setDemoUrl(null);
+              }}
+            />
+          </label>
+        )}
+
+        <button type="submit" className="btn-primary col-span-2 min-h-14 text-[1.05rem]">
+          {dict.submit}
+        </button>
+      </div>
+
+      <p id={`${id}-msg`} aria-live="polite" className={`px-2 text-sm ${message ? "mt-3" : "sr-only"} ${message?.kind === "error" ? "font-semibold text-[#8a2f1d]" : "text-ink-soft"}`}>
         {message?.text ?? ""}
       </p>
-      {demoUrl && (
-        <div role="status" className="rounded-2xl bg-ink p-4 text-sm text-white md:col-span-full">
-          <p className="font-semibold text-sunset">{dict.demoTitle}</p>
-          <p className="mt-1 text-white/85">{dict.demoBody}</p>
-          <code className="mt-2 block break-all rounded-lg bg-white/10 p-2 text-xs">{demoUrl}</code>
-        </div>
+
+      <AnimatePresence initial={false}>
+        {demoUrl && (
+          <motion.div
+            role="status"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.5, ease: EASE }}
+            className="overflow-hidden"
+          >
+            <div className="mt-3 rounded-2xl bg-deep p-4 text-sm text-canvas">
+              <p className="font-semibold text-foam">{dict.demoTitle}</p>
+              <p className="mt-1 text-canvas/80">{dict.demoBody}</p>
+              <code className="mt-2 block break-all rounded-lg bg-canvas/10 p-2 text-xs">{demoUrl}</code>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {isHero ? (
+        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 px-2 text-[0.8rem] text-ink-soft">
+          {dict.assurances.map((a) => (
+            <li key={a} className="flex items-center gap-1.5">
+              <IconCheck size={14} className="text-tide" />
+              {a}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-3 flex items-center gap-1.5 px-2 text-xs text-ink-soft">
+          <IconShield size={14} />
+          {dict.secureNote}
+        </p>
       )}
-      <p className="flex items-center gap-1.5 px-2 text-xs text-ink-70 md:col-span-full">
-        <IconShield size={14} />
-        {isHero ? dict.note : dict.secureNote}
-      </p>
     </form>
   );
 }
 
-function Stepper({
-  label,
-  value,
-  min,
-  max,
-  onChange,
-  dec,
-  inc,
-  className,
-  labelClass,
-}: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  onChange: (v: number) => void;
-  dec: string;
-  inc: string;
-  className: string;
-  labelClass: string;
-}) {
-  const btn = "grid size-11 place-items-center rounded-full ring-1 ring-ink-55/60 transition hover:bg-ink/5 disabled:opacity-35";
+function Stepper({ label, value, min, max, onChange, dec, inc }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void; dec: string; inc: string }) {
+  const btn =
+    "grid size-10 place-items-center rounded-full text-ink ring-1 ring-rule-strong/60 transition-[transform,background-color,opacity] duration-200 hover:bg-ink hover:text-paper active:scale-90 disabled:pointer-events-none disabled:opacity-30";
   return (
-    <div className={`${className} md:min-w-36`} role="group" aria-label={label}>
-      <span className={labelClass}>{label}</span>
+    <div className="field" role="group" aria-label={label}>
+      <span className="field-label">{label}</span>
       <div className="flex items-center justify-between gap-2">
         <button type="button" className={btn} onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} aria-label={`${dec} ${label}`}>
-          <IconMinus size={16} />
+          <IconMinus size={15} />
         </button>
-        <output className="min-w-6 text-center text-base font-semibold tabular-nums" aria-live="polite">
-          {value}
+        <output className="text-lg font-semibold" aria-live="polite">
+          <SlidingNumber value={value} />
         </output>
         <button type="button" className={btn} onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} aria-label={`${inc} ${label}`}>
-          <IconPlus size={16} />
+          <IconPlus size={15} />
         </button>
       </div>
     </div>

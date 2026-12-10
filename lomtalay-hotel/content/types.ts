@@ -1,10 +1,19 @@
 import type { BookingError } from "@/lib/booking";
 
+/** Map-pin ids used by the location section (see components/sections/location-map.tsx). */
+export type PlaceId = "airport" | "beach" | "pier" | "town";
+
 /** Shape of every language file in /content. Adding a language = copy en.ts and translate. */
 export interface Dictionary {
   meta: { title: string; description: string };
-  nav: { rooms: string; offers: string; reviews: string; experiences: string; location: string; faq: string; book: string; menu: string; close: string; language: string };
-  hero: { eyebrow: string; title: string; subtitle: string; ratingLabel: string };
+  nav: { rooms: string; offers: string; reviews: string; experiences: string; location: string; faq: string; book: string; menu: string; close: string; language: string; skipToContent: string };
+  hero: {
+    place: string;
+    /** The headline, one entry per visual line (Thai has no spaces, so line breaks are chosen by hand). */
+    titleLines: string[];
+    subtitle: string;
+    ratingLabel: string;
+  };
   booking: {
     checkin: string;
     checkout: string;
@@ -16,7 +25,8 @@ export interface Dictionary {
     nights: (n: number) => string;
     /** `{n}` is replaced with the configured limit (site.booking.maxNights / maxAdvanceDays). */
     errors: Record<BookingError, string>;
-    note: string;
+    /** Short reassurances shown under the hero form. */
+    assurances: string[];
     secureNote: string;
     adjusted: string;
     decrease: string;
@@ -27,16 +37,40 @@ export interface Dictionary {
     mobileFrom: string;
     mobileCta: string;
   };
-  perks: { eyebrow: string; title: string; items: { title: string; body: string }[]; memberTitle: string; memberBody: string; memberCta: string };
-  rooms: { eyebrow: string; title: string; from: string; perNight: string; seasonNote: string; size: string; guests: string; bed: string; view: string; details: string; bookRoom: string; close: string; amenities: string; allRooms: string };
-  offers: { eyebrow: string; title: string; cta: string; badge: string };
-  reviews: { eyebrow: string; title: string; basedOn: string; demoNote: string; pause: string; play: string };
-  day: { eyebrow: string; title: string; hint: string; skip: string; moments: { time: string; title: string; body: string }[] };
-  experiences: { eyebrow: string; title: string; items: { title: string; body: string }[] };
-  location: { eyebrow: string; title: string; body: string; openMap: string; items: { place: string; time: string }[] };
-  gallery: { eyebrow: string; title: string; open: string; prev: string; next: string; close: string };
-  faq: { eyebrow: string; title: string; items: { q: string; a: string }[] };
-  contact: { eyebrow: string; title: string; body: string; line: string; whatsapp: string; phone: string; email: string; verified: string };
+  perks: { title: string; items: { title: string; body: string }[]; memberTitle: string; memberBody: string; memberCta: string };
+  rooms: {
+    title: string;
+    lede: string;
+    from: string;
+    perNight: string;
+    seasonNote: string;
+    size: string;
+    guests: string;
+    bed: string;
+    view: string;
+    details: string;
+    /** Label that follows the mouse over room photos. */
+    viewRoom: string;
+    bookRoom: string;
+    close: string;
+    amenities: string;
+    allRooms: string;
+  };
+  offers: { title: string; lede: string; includes: string; cta: string; badge: string };
+  reviews: { title: string; basedOn: string; demoNote: string; prev: string; next: string; position: (i: number, n: number) => string };
+  day: { title: string; lede: string; hint: string; skip: string; moments: { time: string; title: string; body: string }[] };
+  experiences: { title: string; items: { title: string; body: string }[] };
+  location: {
+    title: string;
+    body: string;
+    openMap: string;
+    mapLabel: string;
+    mapNote: string;
+    resort: string;
+    items: { id: PlaceId; place: string; time: string }[];
+  };
+  faq: { title: string; items: { q: string; a: string }[] };
+  contact: { title: string; body: string; line: string; whatsapp: string; phone: string; email: string; verified: string; copy: string; copied: string };
   footer: { license: string; demo: string; privacy: string; rights: string };
   consent: { text: string; accept: string; decline: string };
   chat: { label: string };

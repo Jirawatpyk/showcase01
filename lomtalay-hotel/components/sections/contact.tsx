@@ -2,51 +2,62 @@ import { site, type Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
 import { bookingMessage, lineUrl, whatsappUrl } from "@/lib/booking";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { CopyButton } from "@/components/ui/copy-button";
 import { IconChat, IconCheck, IconMail, IconPhone } from "@/components/ui/icons";
 
-/** Contact channels, ordered by what each audience actually uses (TH → LINE first, EN → WhatsApp first). */
+interface Channel {
+  key: "line" | "whatsapp" | "phone" | "email";
+  href: string;
+  label: string;
+  value: string;
+  external: boolean;
+  icon: (p: { size?: number }) => React.ReactNode;
+  /** brand dot so people recognise LINE / WhatsApp at a glance */
+  dot?: string;
+}
+
+/**
+ * Contact channels as calm rows, ordered by what each audience actually uses (TH → LINE first, EN → WhatsApp first).
+ * Each row opens the channel and has its own Copy button (phone numbers and LINE ids are often typed elsewhere).
+ */
 export function Contact({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale).contact;
   const text = bookingMessage({}, locale);
-  const line = site.contact.lineOa && {
-    key: "line",
-    href: lineUrl(site.contact.lineOa, text),
-    label: dict.line,
-    sub: site.contact.lineOa,
-    icon: IconChat,
-    className: "bg-[#06c755] text-ink",
-  };
-  const wa = site.contact.whatsapp && {
-    key: "whatsapp",
-    href: whatsappUrl(site.contact.whatsapp, text),
-    label: dict.whatsapp,
-    sub: `+${site.contact.whatsapp}`,
-    icon: IconChat,
-    className: "bg-[#25d366] text-ink",
-  };
-  const chats = (locale === "th" ? [line, wa] : [wa, line]).filter(Boolean) as Exclude<typeof line, "" | false>[];
-  const others = [
-    { key: "phone", href: `tel:${site.contact.phone.replace(/\s/g, "")}`, label: dict.phone, sub: site.contact.phone, icon: IconPhone },
-    { key: "email", href: `mailto:${site.contact.email}`, label: dict.email, sub: site.contact.email, icon: IconMail },
+  const line: Channel | null = site.contact.lineOa
+    ? { key: "line", href: lineUrl(site.contact.lineOa, text), label: dict.line, value: site.contact.lineOa, external: true, icon: IconChat, dot: "#06c755" }
+    : null;
+  const wa: Channel | null = site.contact.whatsapp
+    ? { key: "whatsapp", href: whatsappUrl(site.contact.whatsapp, text), label: dict.whatsapp, value: `+${site.contact.whatsapp}`, external: true, icon: IconChat, dot: "#25d366" }
+    : null;
+  const channels: Channel[] = [
+    ...((locale === "th" ? [line, wa] : [wa, line]).filter(Boolean) as Channel[]),
+    { key: "phone", href: `tel:${site.contact.phone.replace(/\s/g, "")}`, label: dict.phone, value: site.contact.phone, external: false, icon: IconPhone },
+    { key: "email", href: `mailto:${site.contact.email}`, label: dict.email, value: site.contact.email, external: false, icon: IconMail },
   ];
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="section-y bg-sand-2/60">
+    <section id="contact" aria-labelledby="contact-title" className="section-y bg-canvas-2/70">
       <div className="container-x">
-        <SectionHeading id="contact-title" eyebrow={dict.eyebrow} title={dict.title}>
-          <p className="mt-3 text-ink-70">{dict.body}</p>
-        </SectionHeading>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {chats.map((c) => (
-            <li key={c.key}>
-              <a href={c.href} target="_blank" rel="noopener noreferrer" data-track={`${c.key}|contact`} className={`flex h-full min-h-24 flex-col justify-between gap-3 rounded-3xl p-5 font-semibold hover:brightness-95 ${c.className}`}>
-                <c.icon size={24} />
-                <span>
-                  {c.label}
-                  <span className="mt-0.5 flex items-center gap-1 text-sm font-normal">
-                    {c.sub}
+        <SectionHeading id="contact-title" title={dict.title} lede={dict.body} />
+        <ul className="grid border-t border-rule md:grid-cols-2 md:gap-x-12">
+          {channels.map((c) => (
+            <li key={c.key} className="flex items-center justify-between gap-4 border-b border-rule py-5">
+              <a
+                href={c.href}
+                {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                data-track={`${c.key}|contact`}
+                className="group flex min-w-0 items-center gap-4"
+              >
+                <span className="relative grid size-12 shrink-0 place-items-center rounded-full bg-paper text-tide ring-1 ring-rule transition-[transform,background-color,color] duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-rotate-6 group-hover:scale-105 group-hover:bg-ink group-hover:text-paper">
+                  <c.icon size={22} />
+                  {c.dot && <span aria-hidden="true" className="absolute right-0.5 top-0.5 size-3 rounded-full ring-2 ring-canvas" style={{ background: c.dot }} />}
+                </span>
+                <span className="min-w-0">
+                  <span className="link-draw font-medium">{c.label}</span>
+                  <span className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
+                    <span className="break-all">{c.value}</span>
                     {c.key === "line" && site.contact.lineVerified && (
-                      <span className="inline-flex items-center gap-0.5 rounded-full bg-white/60 px-2 text-xs">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-paper px-2 py-px text-xs text-tide ring-1 ring-rule">
                         <IconCheck size={12} />
                         {dict.verified}
                       </span>
@@ -54,17 +65,7 @@ export function Contact({ locale }: { locale: Locale }) {
                   </span>
                 </span>
               </a>
-            </li>
-          ))}
-          {others.map((c) => (
-            <li key={c.key}>
-              <a href={c.href} data-track={`${c.key}|contact`} className="flex h-full min-h-24 flex-col justify-between gap-3 rounded-3xl bg-white p-5 font-semibold ring-1 ring-line hover:ring-ink-55">
-                <c.icon size={24} className="text-sea" />
-                <span>
-                  {c.label}
-                  <span className="mt-0.5 block break-all text-sm font-normal text-ink-70">{c.sub}</span>
-                </span>
-              </a>
+              <CopyButton value={c.value} label={dict.copy} copiedLabel={dict.copied} className="shrink-0 text-ink-soft hover:text-ink" />
             </li>
           ))}
         </ul>

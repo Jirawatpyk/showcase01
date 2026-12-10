@@ -15,14 +15,17 @@ npm run typecheck && npm run lint
 config/site.ts                ← ไฟล์หลักที่ผู้ซื้อแก้: ข้อมูลโรงแรม ระบบจอง ช่องทางติดต่อ GA4
 content/th.ts, en.ts          ← ข้อความทุกส่วน (typed)
 content/catalog.ts            ← ห้องพัก แพ็กเกจ รีวิว
-app/globals.css               ← สีและฟอนต์ (@theme) พร้อมค่า contrast
+app/globals.css               ← design tokens (@theme), ปุ่มมุก, ลิงก์, ฟิลด์, accordion, motion พร้อมค่า contrast
+lib/fonts.ts                  ← Trirong (display) + Anuphan (text)
 lib/booking.ts                ← adapter ของ booking engine และการตรวจวันที่
+lib/search-store.ts           ← วันที่/จำนวนผู้เข้าพักที่ใช้ร่วมกันทุกฟอร์ม
 lib/analytics.ts              ← เก็บ event การจองและการติดต่อ (รอความยินยอมตาม PDPA ก่อน)
-components/motion-primitives/ ← in-view, animated-number, magnetic, border-beam, glow-card
-components/booking/           ← booking-form, booking-dock (แถบล่างจอบนมือถือ, sheet, คุกกี้), book-button
+components/motion-primitives/ ← sliding-number, cursor-label, animated-number, magnetic, border-beam, glow-card, in-view
+components/ui/                ← icons, section-heading, copy-button
+components/booking/           ← booking-form, booking-dock (แถบลอยบนมือถือ, sheet, คุกกี้), book-button
 components/sections/          ← header, hero, perks, rooms, offers, reviews, day-story, experiences, location, faq, contact, footer
-hooks/                        ← use-lenis (smooth scroll), use-dialog (focus trap, Esc, Back)
-docs/                         ← research, ux-plan, CUSTOMIZE (คู่มือผู้ซื้อ), sales-kit
+hooks/                        ← use-lenis, use-dialog, use-scroll-direction, use-media-query
+docs/                         ← design-system, research, ux-plan, CUSTOMIZE (คู่มือผู้ซื้อ), sales-kit
 ```
 
 ## หลักการที่ใช้
@@ -38,8 +41,9 @@ docs/                         ← research, ux-plan, CUSTOMIZE (คู่มื�
 - **Performance**
   - ฟอนต์เก็บไว้กับเว็บเอง
   - รูปเป็น WebP ที่ปรับขนาดแล้ว
-  - hero ไม่ใช้ entrance animation เพื่อไม่ให้ LCP ช้า
-  - marquee และ border beam เป็น CSS ล้วน
+  - การเปิดตัวของ hero เป็น CSS ล้วน จึงเริ่มทำงานก่อน JavaScript โหลด
+  - border beam และแสงมุกของปุ่มเป็น CSS ล้วน
+- **Design** ดูหลักการออกแบบ token และรายการ micro-interaction ทั้งหมดที่ [docs/design-system.md](docs/design-system.md)
   - Lenis โหลดแบบ lazy และใช้เฉพาะเดสก์ท็อป
 - **License สะอาด** คอมโพเนนต์เขียนเองทั้งหมด (ได้แรงบันดาลใจจาก Motion Primitives และ Magic UI) ส่วนรูปเดโมมาจาก Unsplash และไม่รวมอยู่ในแพ็กเกจที่ขาย
 

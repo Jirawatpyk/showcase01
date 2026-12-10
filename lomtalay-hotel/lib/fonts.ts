@@ -1,26 +1,22 @@
-import { Fraunces, IBM_Plex_Sans_Thai, Noto_Serif_Thai } from "next/font/google";
+import { Anuphan, Trirong } from "next/font/google";
 
 // Self-hosted at build time by next/font: no request to Google from the visitor (faster + PDPA-friendly).
-export const fraunces = Fraunces({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+
+/** Display — Trirong (Cadson Demak): a classical Thai serif with matching Latin in one family. */
+export const trirong = Trirong({
+  subsets: ["thai", "latin"],
+  weight: ["300", "400"],
   style: ["normal", "italic"],
   display: "swap",
-  variable: "--font-fraunces",
+  variable: "--font-trirong",
 });
 
-export const serifThai = Noto_Serif_Thai({
-  subsets: ["thai"],
-  weight: ["400", "500"],
-  display: "swap",
-  variable: "--font-serif-thai",
-});
-
-export const plexThai = IBM_Plex_Sans_Thai({
+/** Text & UI — Anuphan: a modern loopless Thai sans, variable weight. */
+export const anuphan = Anuphan({
   subsets: ["thai", "latin"],
-  weight: ["400", "600"],
+  weight: ["400", "500", "600"],
   display: "swap",
-  variable: "--font-plex-thai",
+  variable: "--font-anuphan",
 });
 
-export const fontVariables = `${fraunces.variable} ${serifThai.variable} ${plexThai.variable}`;
+export const fontVariables = `${trirong.variable} ${anuphan.variable}`;

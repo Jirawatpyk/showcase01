@@ -9,6 +9,20 @@ function Svg({ size = 20, children, ...rest }: IconProps & { children: React.Rea
   );
 }
 
+export const IconCopy = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="9" y="9" width="11" height="11" rx="2" />
+    <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+  </Svg>
+);
+export const IconChevron = (p: IconProps & { dir?: "left" | "right" }) => {
+  const { dir = "right", ...rest } = p;
+  return (
+    <Svg {...rest}>
+      <path d={dir === "right" ? "m9 5 7 7-7 7" : "m15 5-7 7 7 7"} />
+    </Svg>
+  );
+};
 export const IconCalendar = (p: IconProps) => (
   <Svg {...p}>
     <rect x="3" y="5" width="18" height="16" rx="2" />
