@@ -18,8 +18,11 @@
   --color-foam: #8fd8cc;        /* accent on deep only · 9.3:1 */
   --color-gold: #c9a35a;        /* review stars on deep only · 6.4:1 */
 
-  /* mother-of-pearl — decoration on interactive things only */
-  --pearl: linear-gradient(115deg, #f4f1ec 0%, #dcebec 28%, #e8e0ef 52%, #f2e7d8 76%, #e3f0ea 100%);
+  /* mother-of-pearl — decoration on interactive things only.
+     Re-theme the pearl by editing --pearl-stops: every pearl surface (buttons, progress line, cursor
+     label) builds its gradient from these stops; light-catching surfaces only change the angle. */
+  --pearl-stops: #f4f1ec 0%, #dcebec 28%, #e8e0ef 52%, #f2e7d8 76%, #e3f0ea 100%;
+  --pearl: linear-gradient(115deg, var(--pearl-stops));
   --pearl-sheen: linear-gradient(105deg, transparent 20%, rgb(255 255 255 / 0.55) 42%, rgb(220 235 236 / 0.6) 50%, rgb(232 224 239 / 0.55) 58%, transparent 80%);
 
   --font-display: var(--font-trirong), ui-serif, Georgia, serif;
@@ -182,7 +185,7 @@
   .btn-pearl {
     background:
       radial-gradient(circle at var(--px, 30%) var(--py, 20%), rgb(255 255 255 / calc(var(--pi, 0.25) * 0.75)), transparent 60%),
-      linear-gradient(var(--pa, 115deg), #f4f1ec 0%, #dcebec 28%, #e8e0ef 52%, #f2e7d8 76%, #e3f0ea 100%);
+      linear-gradient(var(--pa, 115deg), var(--pearl-stops));
     color: var(--color-ink);
   }
   .btn-pearl:hover {
@@ -220,7 +223,7 @@
 
   /* ── Hairline with a pearl glint (reading-progress line, tile captions) ── */
   .pearl-line {
-    background: linear-gradient(var(--pa, 115deg), #f4f1ec 0%, #dcebec 28%, #e8e0ef 52%, #f2e7d8 76%, #e3f0ea 100%);
+    background: linear-gradient(var(--pa, 115deg), var(--pearl-stops));
   }
 
   /* ── Fields: border warms to tide and a soft pearl halo on focus ── */

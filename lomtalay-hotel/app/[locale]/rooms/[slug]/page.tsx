@@ -58,6 +58,7 @@ export default async function RoomPage({ params }: { params: Params }) {
             src={room.images[0]}
             alt={room.name[locale]}
             amount={6}
+            anchor="top"
             loading="eager"
             fetchPriority="high"
             className="relative aspect-[16/9] rounded-frame md:aspect-[21/9]"

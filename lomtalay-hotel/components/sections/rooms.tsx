@@ -28,6 +28,9 @@ export function Rooms({ locale }: { locale: Locale }) {
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState<Room | null>(null);
   const [opener, setOpener] = useState<HTMLElement | null>(null);
+  // where the preview photo sat (its parallax offset) when the dialog opened, so the dialog photo can
+  // start from the same crop and settle to centre during the shared-layout morph instead of jumping
+  const [photoFrom, setPhotoFrom] = useState("0%");
   const sectionRef = useRef<HTMLElement>(null);
   const reduce = usePrefersReducedMotion();
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start end", "end start"] });
@@ -35,6 +38,7 @@ export function Rooms({ locale }: { locale: Locale }) {
 
   function openRoom(room: Room, el: HTMLElement) {
     setOpener(el);
+    setPhotoFrom(wide ? previewY.get() : "0%");
     setOpen(room);
     track({ name: "room_view", room: room.slug });
   }
@@ -164,13 +168,28 @@ export function Rooms({ locale }: { locale: Locale }) {
       </div>
 
       <AnimatePresence>
-        {open && <RoomDialog key={open.slug} room={open} locale={locale} wide={wide} opener={opener} onClose={() => setOpen(null)} />}
+        {open && <RoomDialog key={open.slug} room={open} locale={locale} wide={wide} opener={opener} photoFrom={photoFrom} onClose={() => setOpen(null)} />}
       </AnimatePresence>
     </section>
   );
 }
 
-function RoomDialog({ room, locale, wide, opener, onClose }: { room: Room; locale: Locale; wide: boolean; opener: HTMLElement | null; onClose: () => void }) {
+function RoomDialog({
+  room,
+  locale,
+  wide,
+  opener,
+  photoFrom,
+  onClose,
+}: {
+  room: Room;
+  locale: Locale;
+  wide: boolean;
+  opener: HTMLElement | null;
+  /** The preview photo's parallax offset at open time (same 110%-tall wrapper, so % units match). */
+  photoFrom: string;
+  onClose: () => void;
+}) {
   const dict = getDictionary(locale).rooms;
   const ref = useDialog(true, onClose, { historyUrl: `/${locale}/rooms/${room.slug}/`, returnFocus: opener });
   const titleId = `room-dialog-${room.slug}`;
@@ -216,8 +235,11 @@ function RoomDialog({ room, locale, wide, opener, onClose }: { room: Room; local
             className="relative aspect-[16/9] overflow-hidden"
             style={{ viewTransitionName: "room-photo" }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={room.images[0]} alt={room.name[locale]} className="size-full object-cover" />
+            {/* same oversized wrapper as the preview: starts at the preview's offset, settles to centre with the morph */}
+            <motion.div className="absolute -inset-y-[5%] inset-x-0" initial={{ y: photoFrom }} animate={{ y: "0%" }} transition={{ duration: 0.7, ease: EASE }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={room.images[0]} alt={room.name[locale]} className="size-full object-cover" />
+            </motion.div>
           </motion.div>
           <motion.div
             className="grid gap-10 p-6 md:grid-cols-[1.5fr_1fr] md:p-10"
