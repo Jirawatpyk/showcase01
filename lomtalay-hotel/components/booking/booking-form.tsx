@@ -140,7 +140,8 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
           />
         </label>
         <label className="field">
-          <span className="field-label flex items-center justify-between gap-2">
+          {/* relative: popLayout positions the exiting chip absolutely against this label */}
+          <span className="field-label relative flex items-center justify-between gap-2">
             {dict.checkout}
             <AnimatePresence mode="popLayout">
               {nights > 0 && (

@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { site, type Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
 import { openBooking } from "@/lib/booking-events";
@@ -38,20 +39,42 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
     { href: `${home}#location`, label: dict.location },
   ];
   const otherLabel = locale === "th" ? "EN" : "ไทย";
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const [focusInside, setFocusInside] = useState(false);
+  // The menu only exists below lg: if the viewport grows past it (tablet rotation, window resize),
+  // treat the menu as closed so its scroll lock and inert background are released.
+  const isLg = useMediaQuery("(min-width: 1024px)");
+  const menuOpen = open && !isLg;
 
+  /**
+   * Full-screen phone menu behaves as a modal: page scroll locked, everything behind it inert
+   * (Tab can only reach the header and the menu), focus moves in, Esc closes and returns focus.
+   */
   useEffect(() => {
-    if (!open) return;
+    if (!menuOpen) return;
     setScrollLocked(true);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const behind = [...document.body.children].filter(
+      (el): el is HTMLElement => el instanceof HTMLElement && el.tagName !== "HEADER" && el.id !== "mobile-nav" && !el.inert,
+    );
+    behind.forEach((el) => (el.inert = true));
+    const focusFirst = window.setTimeout(() => document.querySelector<HTMLElement>("#mobile-nav a")?.focus(), 80);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      menuButtonRef.current?.focus();
+    };
     window.addEventListener("keydown", onKey);
     return () => {
+      window.clearTimeout(focusFirst);
       window.removeEventListener("keydown", onKey);
+      behind.forEach((el) => (el.inert = false));
       setScrollLocked(false);
     };
-  }, [open]);
+  }, [menuOpen]);
 
-  const solid = !overlay || scrolled || open;
-  const tuckedAway = hidden && !open;
+  const solid = !overlay || scrolled || menuOpen;
+  // Never tuck the header away while it holds keyboard focus (WCAG 2.4.11 focus not obscured).
+  const tuckedAway = hidden && !menuOpen && !focusInside;
 
   return (
     <>
@@ -59,6 +82,10 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
       className={`fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] transition-[transform,background-color,color,box-shadow] duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${
         tuckedAway ? "-translate-y-full" : "translate-y-0"
       } ${solid ? "bg-canvas/85 text-ink shadow-[0_1px_0_var(--color-rule)] backdrop-blur-xl backdrop-saturate-150" : "bg-transparent text-paper"}`}
+      onFocusCapture={() => setFocusInside(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusInside(false);
+      }}
     >
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-paper focus:px-4 focus:py-2 focus:text-ink">
         {dict.skipToContent}
@@ -98,16 +125,17 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
             </Magnetic>
           </span>
           <button
+            ref={menuButtonRef}
             type="button"
             className="relative grid size-11 place-items-center rounded-full lg:hidden"
-            aria-expanded={open}
+            aria-expanded={menuOpen}
             aria-controls="mobile-nav"
-            aria-label={open ? dict.close : dict.menu}
-            onClick={() => setOpen((v) => !v)}
+            aria-label={menuOpen ? dict.close : dict.menu}
+            onClick={() => setOpen(!menuOpen)}
           >
             {/* two lines that cross into an X */}
-            <motion.span aria-hidden="true" className="absolute h-[1.5px] w-5 rounded bg-current" animate={open ? { rotate: 45, y: 0 } : { rotate: 0, y: -4 }} transition={{ duration: 0.35, ease: EASE }} />
-            <motion.span aria-hidden="true" className="absolute h-[1.5px] w-5 rounded bg-current" animate={open ? { rotate: -45, y: 0 } : { rotate: 0, y: 4 }} transition={{ duration: 0.35, ease: EASE }} />
+            <motion.span aria-hidden="true" className="absolute h-[1.5px] w-5 rounded bg-current" animate={menuOpen ? { rotate: 45, y: 0 } : { rotate: 0, y: -4 }} transition={{ duration: 0.35, ease: EASE }} />
+            <motion.span aria-hidden="true" className="absolute h-[1.5px] w-5 rounded bg-current" animate={menuOpen ? { rotate: -45, y: 0 } : { rotate: 0, y: 4 }} transition={{ duration: 0.35, ease: EASE }} />
           </button>
         </div>
       </div>
@@ -116,9 +144,28 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
       <motion.div aria-hidden="true" className="pearl-line absolute inset-x-0 bottom-0 h-[2px] origin-left" style={{ scaleX: progress, opacity: solid ? 1 : 0 }} />
     </header>
 
+      {/* Desktop/tablet: while the header is tucked away, its booking button stays where it was as a floating
+          pill, so "book direct" is never more than one click away (phones have the bottom booking bar). */}
+      <AnimatePresence>
+        {tuckedAway && (
+          <motion.div
+            key="cta-pill"
+            initial={{ opacity: 0, y: -16, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -16, scale: 0.92 }}
+            transition={{ type: "spring", stiffness: 320, damping: 26 }}
+            className="fixed right-[max(1.25rem,calc((100vw-1280px)/2))] top-[calc(1rem+env(safe-area-inset-top))] z-40 hidden md:block"
+          >
+            <button type="button" className="btn-primary shadow-[0_16px_40px_-16px_rgb(8_42_43/0.7)]" onClick={() => openBooking({ source: "floating-cta" })}>
+              {dict.book}
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Rendered outside <header>: the header's transform/backdrop-filter would trap a fixed child. */}
       <AnimatePresence>
-        {open && (
+        {menuOpen && (
           <motion.nav
             id="mobile-nav"
             aria-label={dict.menu}

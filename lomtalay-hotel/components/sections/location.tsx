@@ -39,17 +39,18 @@ export function Location({ locale }: { locale: Locale }) {
             {site.address.street}, {site.address.locality}, {site.address.region} {site.address.postalCode}
           </address>
 
-          <ul className="mt-10 border-t border-canvas/10" onPointerLeave={() => setActive(null)}>
+          {/* Hover previews are mouse-only: on touch, pointerenter/leave fire around every tap and would
+              undo the tap. Click / tap / Enter always *selects* (never toggles), so it can't flash off. */}
+          <ul className="mt-10 border-t border-canvas/10" onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}>
             {dict.items.map((it) => {
               const on = active === it.id;
               return (
                 <li key={it.id} className="border-b border-canvas/10">
                   <button
                     type="button"
-                    aria-pressed={on}
-                    onPointerEnter={() => setActive(it.id)}
+                    onPointerEnter={(e) => e.pointerType === "mouse" && setActive(it.id)}
                     onFocus={() => setActive(it.id)}
-                    onClick={() => setActive(on ? null : it.id)}
+                    onClick={() => setActive(it.id)}
                     className="group flex min-h-16 w-full items-center justify-between gap-4 py-4 text-left"
                   >
                     <span className="flex items-center gap-3">
@@ -116,7 +117,13 @@ export function Location({ locale }: { locale: Locale }) {
                 const p = PLACES[it.id];
                 const on = active === it.id;
                 return (
-                  <g key={it.id} onPointerEnter={() => setActive(it.id)} onPointerLeave={() => setActive(null)} className="cursor-default">
+                  <g
+                    key={it.id}
+                    onPointerEnter={(e) => e.pointerType === "mouse" && setActive(it.id)}
+                    onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
+                    onClick={() => setActive(it.id)}
+                    className="cursor-default"
+                  >
                     <motion.circle cx={p.x} cy={p.y} initial={false} animate={{ r: on ? 9 : 5 }} transition={{ type: "spring", stiffness: 400, damping: 22 }} fill={on ? "#8fd8cc" : "#cfe7e2"} />
                     <motion.circle cx={p.x} cy={p.y} initial={false} animate={{ r: on ? 20 : 5, opacity: on ? 0.25 : 0 }} transition={{ duration: 0.6, ease: EASE }} fill="#8fd8cc" />
                     <motion.text

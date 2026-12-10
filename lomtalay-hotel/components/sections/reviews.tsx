@@ -50,6 +50,11 @@ export function Reviews({ locale }: { locale: Locale }) {
             if (e.key === "ArrowLeft") go(-1);
           }}
         >
+          {/* Stable live region: the animated figures are replaced on every change (and briefly overlap),
+              so announcements come from this one element that always exists. */}
+          <p className="sr-only" aria-live="polite" aria-atomic="true">
+            {dict.position(index + 1, n)}: “{r.text}” {r.name}, {r.from}
+          </p>
           <div className="relative min-h-[17rem] overflow-hidden md:min-h-[15rem]">
             <AnimatePresence initial={false} custom={dir} mode="popLayout">
               <motion.figure
@@ -72,7 +77,6 @@ export function Reviews({ locale }: { locale: Locale }) {
                   else if (info.offset.x > 60) go(-1);
                 }}
                 className="cursor-grab touch-pan-y active:cursor-grabbing"
-                aria-live="polite"
               >
                 <div className="flex gap-1 text-tide" aria-label={`${r.rating}/5`} role="img">
                   {Array.from({ length: r.rating }, (_, i) => (

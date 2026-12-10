@@ -5,7 +5,8 @@ import { useState } from "react";
 
 /**
  * A number that rolls up or down when it changes (like a counter wheel) — used by the guest steppers.
- * The text content is always the real value, so screen readers and aria-live regions read it normally.
+ * During the roll the old and new digits are both on screen, so the animated digits are aria-hidden and a
+ * visually hidden copy holds the single real value: screen readers and aria-live regions read just "3", never "23".
  */
 export function SlidingNumber({ value, className = "" }: { value: number; className?: string }) {
   // Derived state: remember the previous value to know which way to roll (React's "adjust state on prop change" pattern).
@@ -18,6 +19,8 @@ export function SlidingNumber({ value, className = "" }: { value: number; classN
 
   return (
     <span className={`relative inline-flex h-[1.4em] min-w-[1ch] justify-center overflow-hidden tabular-nums ${className}`}>
+      <span className="sr-only">{value}</span>
+      <span aria-hidden="true" className="contents">
       <AnimatePresence initial={false} custom={direction} mode="popLayout">
         <motion.span
           key={value}
@@ -36,6 +39,7 @@ export function SlidingNumber({ value, className = "" }: { value: number; classN
           {value}
         </motion.span>
       </AnimatePresence>
+      </span>
     </span>
   );
 }
