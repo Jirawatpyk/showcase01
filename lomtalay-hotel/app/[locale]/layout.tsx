@@ -53,7 +53,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <ViewTransitionGuard />
       </head>
       <body className="min-h-dvh bg-canvas text-ink antialiased">
-        <Providers>{children}</Providers>
+        <Providers locale={locale}>{children}</Providers>
         <CursorLabel />
       </body>
     </html>

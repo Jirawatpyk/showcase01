@@ -17,6 +17,7 @@
   --color-deep: #082a2b;        /* dark bands */
   --color-foam: #8fd8cc;        /* accent on deep only · 9.3:1 */
   --color-gold: #c9a35a;        /* review stars on deep only · 6.4:1 */
+  --color-success: var(--color-tide); /* semantic alias: confirmations ("sent", "opened") */
   --color-danger: #8a2f1d;      /* errors: message text + invalid field ring · 7.4:1 on paper */
   /* chat-channel brand colours — small dots/badges only, never text */
   --color-line: #06c755;
@@ -81,6 +82,7 @@
   --z-menu: 35; /* phone menu panel, below the header it hangs from */
   --z-header: 40;
   --z-dialog: 50; /* every modal (components/ui/dialog.tsx) */
+  --z-toast: 55; /* notifications stay readable above an open dialog */
   --z-cursor: 60; /* the "view room" label that follows the mouse */
 }
 @media (min-width: 640px) {

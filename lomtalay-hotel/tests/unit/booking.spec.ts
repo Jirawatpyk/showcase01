@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { buildBookingUrl, parseISODate, sanitizePromo, validateBooking, type BookingEngineConfig, type BookingQuery } from "@/lib/booking";
+import { buildBookingUrl, openInNewTab, parseISODate, sanitizePromo, validateBooking, type BookingEngineConfig, type BookingQuery } from "@/lib/booking";
 
 /** Contract tests: each engine adapter must produce the URL its engine documents. */
 const limits = { openInNewTab: false, maxNights: 30, maxAdvanceDays: 365, maxAdults: 6, maxChildren: 4 };
@@ -68,5 +68,23 @@ test.describe("buildBookingUrl adapters", () => {
     const en = buildBookingUrl(q, cfg, contact);
     expect(en).toMatch(/^https:\/\/wa\.me\/66800000000\?text=/);
     expect(decodeURIComponent(en)).toContain("2027-02-04");
+  });
+});
+
+test.describe("openInNewTab", () => {
+  test("blocked pop-up → false (caller offers the same tab)", () => {
+    expect(openInNewTab("https://book.example.com/", () => null)).toBe(false);
+  });
+  test("opened → true, and the new tab loses its opener", () => {
+    const win = { opener: {} } as unknown as Window;
+    let target = "";
+    expect(
+      openInNewTab("https://book.example.com/", (_u, t) => {
+        target = t;
+        return win;
+      }),
+    ).toBe(true);
+    expect(target).toBe("_blank");
+    expect(win.opener).toBeNull();
   });
 });

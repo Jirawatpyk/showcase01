@@ -86,6 +86,8 @@ export interface Dictionary {
   footer: { license: string; demo: string; privacy: string; rights: string };
   consent: { text: string; accept: string; decline: string };
   chat: { label: string };
+  /** Notifications (components/ui/toast.tsx). */
+  toast: { region: string; close: string; popupBlocked: string; popupBlockedBody: string; openHere: string };
 }
 
 export interface Room {

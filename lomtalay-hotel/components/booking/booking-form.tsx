@@ -4,13 +4,15 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { site, type Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
-import { addDays, buildBookingUrl, nightsBetween, parseISODate, toISODate, validateBooking, type BookingError, type BookingQuery } from "@/lib/booking";
+import { addDays, buildBookingUrl, openInNewTab, nightsBetween, parseISODate, toISODate, validateBooking, type BookingError, type BookingQuery } from "@/lib/booking";
 import { setSearch, useSearch, type SearchState } from "@/lib/search-store";
 import { track } from "@/lib/analytics";
 import { IconCheck, IconShield } from "@/components/ui/icons";
 import { badgeClass } from "@/components/ui/badge";
+import { StatusMessage } from "@/components/ui/status-message";
+import { useToast } from "@/components/ui/toast";
 import { DateInput, Field, Stepper, TextInput } from "@/components/ui/form";
-import { EASE_OUT_SOFT as EASE, EASE_OUT_SOFT_CSS, DURATION } from "@/lib/motion";
+import { EASE_OUT_SOFT_CSS } from "@/lib/motion";
 
 
 interface BookingFormProps {
@@ -25,6 +27,7 @@ interface BookingFormProps {
 export function BookingForm({ locale, variant = "hero", source, promo: promoProp }: BookingFormProps) {
   const dict = getDictionary(locale).booking;
   const id = useId();
+  const { toast } = useToast();
   const cfg = site.booking;
   const isHero = variant === "hero";
   // Dates + guests are shared by every form on the page; the promo code is local and never persisted.
@@ -129,8 +132,12 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
       setDemoUrl(url);
       return;
     }
-    if (cfg.openInNewTab) window.open(url, "_blank", "noopener,noreferrer");
-    else window.location.assign(url);
+    if (!cfg.openInNewTab) return window.location.assign(url);
+    // a blocked pop-up used to fail silently: offer the same tab instead
+    if (!openInNewTab(url)) {
+      const t = getDictionary(locale).toast;
+      toast({ tone: "error", title: t.popupBlocked, description: t.popupBlockedBody, action: { label: t.openHere, onClick: () => window.location.assign(url) } });
+    }
   }
 
   return (
@@ -204,28 +211,20 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
         </button>
       </div>
 
-      <p id={`${id}-msg`} aria-live="polite" className={`px-2 text-sm ${message ? "mt-3" : "sr-only"} ${message?.kind === "error" ? "font-semibold text-danger" : "text-ink-soft"}`}>
-        {message?.text ?? ""}
-      </p>
+      <StatusMessage id={`${id}-msg`} tone={message?.kind ?? "info"} className="mt-3 px-2 text-sm">
+        {message?.text}
+      </StatusMessage>
 
-      <AnimatePresence initial={false}>
+      {/* demo build: where the guest *would* go — the region stays mounted so the result is announced */}
+      <StatusMessage tone="success" variant="panel" reveal className="mt-3">
         {demoUrl && (
-          <motion.div
-            role="status"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: DURATION.base, ease: EASE }}
-            className="overflow-hidden"
-          >
-            <div className="mt-3 rounded-panel bg-deep p-4 text-sm text-canvas">
-              <p className="font-semibold text-foam">{dict.demoTitle}</p>
-              <p className="mt-1 text-canvas/80">{dict.demoBody}</p>
-              <code className="mt-2 block break-all rounded-lg bg-canvas/10 p-2 text-xs">{demoUrl}</code>
-            </div>
-          </motion.div>
+          <>
+            <p className="font-semibold text-foam">{dict.demoTitle}</p>
+            <p className="mt-1 text-canvas/80">{dict.demoBody}</p>
+            <code className="mt-2 block break-all rounded-lg bg-canvas/10 p-2 text-xs">{demoUrl}</code>
+          </>
         )}
-      </AnimatePresence>
+      </StatusMessage>
 
       {isHero ? (
         // solid paper strip: the panel itself is 80% translucent, which left this small text at ~4.1:1 over dark photos

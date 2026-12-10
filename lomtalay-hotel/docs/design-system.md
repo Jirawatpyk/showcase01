@@ -145,6 +145,21 @@
     - ส่งแล้วผิดให้ focus ไปช่องแรกที่ผิด
     - ข้อความในช่องกรอกไม่ต่ำกว่า 16px บนมือถือ (`--fs-input`)
   - **สถานะ:** ปกติ / ชี้ / โฟกัส (halo มุก) / ผิด (ขอบ `danger` + ข้อความใต้ช่อง หรือชี้ไปข้อความรวมด้วย `describedBy`) / disabled (จาง 55%)
+- **การแจ้งผล** กฎหลักคือ **ข้อความอยู่ใกล้สิ่งที่ทำให้มันเกิด**
+
+  | ใช้ | เมื่อ | ตัวอย่าง |
+  |---|---|---|
+  | `StatusMessage` (`components/ui/status-message.tsx`) | ผลที่ผูกกับฟอร์มหรือส่วนหนึ่งของหน้า | ข้อความ error ของแถบจอง, ผลเดโม (`variant="panel" reveal`), "ส่งแล้ว" |
+  | `useToast()` (`components/ui/toast.tsx`) | ผลที่ไม่มีที่บนจอ | เบราว์เซอร์บล็อกแท็บจองใหม่, ผลที่ทำงานเบื้องหลัง, หลังปิด dialog |
+
+  - **tone:** `info` / `success` (`--color-success` = tide) / `error` (`danger`) ทุก tone มีไอคอน ข้อความต้องอ่านเข้าใจได้เอง
+  - **live region:** ต้องอยู่ใน DOM ตั้งแต่โหลดหน้า แล้วค่อยเปลี่ยนเนื้อหา ห้าม mount region พร้อมข้อความ เพราะโปรแกรมอ่านหน้าจออาจไม่อ่าน
+  - **toast:**
+    - success/info หายเองใน 5 วินาที (`TOAST_TIMEOUT`) ส่วน error ไม่หายเอง
+    - ชี้หรือ focus แล้วหยุดนับเวลา, Esc ปิดได้, ไม่ย้าย focus เอง, แสดงได้สูงสุด 3 อัน
+  - **ชั้นและ inert:** region ของ toast อยู่ที่ `--z-toast` (55) และมี `data-inert-exempt` จึงยังอ่านออกเสียงและกดได้ขณะเปิด `Dialog`
+    - กด Tab จากปุ่มสุดท้ายของ dialog จะไปต่อที่ toast แล้ววนกลับมาที่ dialog ส่วน Esc ขณะ focus อยู่ใน toast จะปิดแค่ toast และคืน focus ให้ที่เดิม
+  - **error ของฟอร์มไม่ใช้ toast:** ให้แสดงที่ช่อง (`Field`) และย้าย focus ไปช่องนั้น
 - **ช่องกรอก `.field`** มีสถานะ ปกติ / ชี้ / โฟกัส (halo มุก) / ผิด (`aria-invalid="true"` ได้ขอบ `danger` + halo และ `aria-describedby` ชี้ไปที่ข้อความ error)
 - **`SectionHeading`** หัวข้อ section ทุกส่วนใช้ตัวนี้ (ขนาด md/sm, tone light/dark)
 - **`Photo` / `ParallaxImage`** รูปทุกรูป (AVIF/WebP หลายขนาด, ดู CUSTOMIZE.md)

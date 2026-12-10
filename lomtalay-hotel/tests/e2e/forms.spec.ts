@@ -56,6 +56,6 @@ test.describe("form components (styleguide)", () => {
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Send enquiry" }).click();
     // <output> (the guest stepper) is also a status region, so target the form's message line
-    await expect(page.locator('form p[role="status"]')).toHaveText(/Enquiry sent/);
+    await expect(page.locator('form div[role="status"]')).toHaveText(/Enquiry sent/);
   });
 });

@@ -5,6 +5,7 @@ import type { Locale } from "@/config/site";
 import { rooms } from "@/content/catalog";
 import { Checkbox, DateInput, Field, Select, Stepper, TextArea, TextInput, useTouched } from "@/components/ui/form";
 import { FORM_SHOWCASE_COPY as COPY } from "./copy";
+import { StatusMessage } from "@/components/ui/status-message";
 
 /**
  * A sample enquiry form that exercises every form component (and the e2e tests). It does not send
@@ -76,9 +77,9 @@ export function FormShowcase({ locale }: { locale: Locale }) {
         <button type="submit" className="btn-primary">
           {t.submit}
         </button>
-        <p role="status" className="text-sm font-semibold text-tide">
-          {sent ? t.sent : ""}
-        </p>
+        <StatusMessage tone="success" className="text-sm">
+          {sent && t.sent}
+        </StatusMessage>
       </div>
     </form>
   );

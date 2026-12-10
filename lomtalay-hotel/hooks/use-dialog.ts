@@ -79,23 +79,31 @@ export function useDialog(open: boolean, onClose: () => void, opts: { historyUrl
 
     const onKey = (e: KeyboardEvent) => {
       // When dialogs overlap (room dialog closing while the booking sheet opens), only the one holding focus reacts.
-      const owner = document.activeElement?.closest('[role="dialog"]');
+      const active = document.activeElement as HTMLElement | null;
+      const owner = active?.closest('[role="dialog"]');
       if (owner && owner !== node) return;
+      // Focus in a toast (outside every dialog): only the top dialog reacts, and Esc belongs to the toast.
+      const inToast = Boolean(active?.closest("[data-inert-exempt]"));
+      if (inToast) {
+        const dialogs = document.querySelectorAll('[role="dialog"]');
+        if (dialogs[dialogs.length - 1] !== node || e.key === "Escape") return;
+      }
       if (e.key === "Escape") {
         e.preventDefault();
         onCloseRef.current();
       } else if (e.key === "Tab" && node) {
-        const items = [...node.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent !== null);
-        if (items.length === 0) return;
-        const first = items[0];
-        const last = items[items.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
+        // The ring is the dialog, then any open toasts (they stay live over the dialog). Native Tab
+        // order is kept inside each group (date inputs have several stops); we only bridge the edges.
+        const visible = (el: HTMLElement) => el.offsetParent !== null;
+        const own = [...node.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(visible);
+        const extra = [...document.querySelectorAll<HTMLElement>("[data-inert-exempt]")].flatMap((r) => [...r.querySelectorAll<HTMLElement>(FOCUSABLE)]).filter(visible);
+        const ring = [...own, ...extra];
+        const i = active ? ring.indexOf(active) : -1;
+        if (i === -1) return;
+        const atEdge = e.shiftKey ? i === 0 || i === own.length : i === own.length - 1 || i === ring.length - 1;
+        if (!atEdge) return;
+        e.preventDefault();
+        ring[(i + (e.shiftKey ? -1 : 1) + ring.length) % ring.length].focus();
       }
     };
     document.addEventListener("keydown", onKey);

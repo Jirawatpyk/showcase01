@@ -4,7 +4,8 @@ import { site } from "@/config/site";
 import { isLocale } from "@/lib/i18n";
 import { Header } from "@/components/sections/header";
 import { FormShowcase } from "@/components/styleguide/form-showcase";
-import { FORM_SHOWCASE_COPY } from "@/components/styleguide/copy";
+import { FEEDBACK_SHOWCASE_COPY, FORM_SHOWCASE_COPY } from "@/components/styleguide/copy";
+import { FeedbackShowcase } from "@/components/styleguide/feedback-showcase";
 
 type Params = Promise<{ locale: string }>;
 
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 /**
  * Design-system sample page — demo builds only (a real hotel's build returns 404 here), never
- * indexed and not in the sitemap. It exercises the form components for buyers and for e2e tests.
+ * indexed and not in the sitemap. It exercises the form and feedback components for buyers and e2e tests.
  */
 export default async function StyleguidePage({ params }: { params: Params }) {
   const { locale } = await params;
@@ -32,6 +33,16 @@ export default async function StyleguidePage({ params }: { params: Params }) {
         <div className="mt-10">
           <FormShowcase locale={locale} />
         </div>
+
+        <section aria-labelledby="feedback-title" className="mt-20">
+          <h2 id="feedback-title" className="text-h3">
+            {FEEDBACK_SHOWCASE_COPY[locale].title}
+          </h2>
+          <p className="mt-3 max-w-2xl text-ink-soft">{FEEDBACK_SHOWCASE_COPY[locale].lede}</p>
+          <div className="mt-8">
+            <FeedbackShowcase locale={locale} />
+          </div>
+        </section>
       </main>
     </>
   );

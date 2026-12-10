@@ -9,7 +9,8 @@ import { useEffect, type RefObject } from "react";
  *
  * Reference-counted per element, so overlays can stack (room dialog → booking sheet): closing
  * one never releases an element another still holds. Elements that were already inert before
- * any of us touched them are left alone.
+ * any of us touched them are left alone. Elements marked `data-inert-exempt` (the toast region) stay
+ * live, so notifications are still announced and can be dismissed over an open dialog.
  */
 const holds = new Map<HTMLElement, number>();
 
@@ -36,7 +37,7 @@ export function useInertOutside(active: boolean, root: RefObject<HTMLElement | n
     const own = root.current;
     const spared = new Set<Element | null>([own, ...(keep?.() ?? [])]);
     const held = [...document.body.children].filter(
-      (el): el is HTMLElement => el instanceof HTMLElement && !spared.has(el) && !el.contains(own) && el.tagName !== "SCRIPT" && hold(el),
+      (el): el is HTMLElement => el instanceof HTMLElement && !spared.has(el) && !el.contains(own) && el.tagName !== "SCRIPT" && !el.hasAttribute("data-inert-exempt") && hold(el),
     );
     return () => held.forEach(release);
     // keep is read once per activation on purpose

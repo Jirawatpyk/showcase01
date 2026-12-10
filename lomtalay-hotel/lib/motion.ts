@@ -19,6 +19,9 @@ export const SPRING = {
   sheet: { type: "spring", stiffness: 240, damping: 30, mass: 0.9 },
 } as const;
 
+/** How long a success/info toast stays (ms). Errors never auto-dismiss; hover/focus pauses the timer. */
+export const TOAST_TIMEOUT = 5000;
+
 export const DURATION = {
   instant: 0.15,
   fast: 0.35,

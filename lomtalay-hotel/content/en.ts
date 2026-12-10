@@ -175,6 +175,13 @@ const en: Dictionary = {
     decline: "Decline",
   },
   chat: { label: "Chat with the hotel" },
+  toast: {
+    region: "Notifications",
+    close: "Dismiss notification",
+    popupBlocked: "Your browser blocked the booking window",
+    popupBlockedBody: "Open the booking page in this tab instead — your dates are kept.",
+    openHere: "Open booking in this tab",
+  },
 };
 
 export default en;

@@ -45,3 +45,39 @@ export const FORM_SHOWCASE_COPY = {
     errors: { name: "Please enter your name", email: "Please enter a valid email", consent: "Please agree before sending" },
   },
 } as const;
+
+/** Copy for the styleguide notifications demo. */
+export const FEEDBACK_SHOWCASE_COPY = {
+  th: {
+    title: "การแจ้งผล",
+    lede: "ข้อความที่ผูกกับฟอร์มใช้ StatusMessage ส่วนผลที่ไม่มีที่บนจอใช้ toast",
+    success: "แจ้งสำเร็จ",
+    info: "แจ้งให้ทราบ",
+    error: "แจ้งข้อผิดพลาด",
+    dialog: "เปิด dialog",
+    inDialog: "แสดงแจ้งเตือนจากใน dialog",
+    dialogTitle: "Toast ทำงานเหนือ dialog",
+    close: "ปิด",
+    toasts: {
+      success: { title: "บันทึกห้องที่ชอบแล้ว", description: "ดูได้ที่หน้าห้องพัก" },
+      info: { title: "ราคาอัปเดตตามฤดูกาล", description: "ราคาเริ่มต้นเปลี่ยนทุกเดือนพฤศจิกายน" },
+      error: { title: "ส่งคำขอไม่สำเร็จ", description: "ลองอีกครั้ง หรือทักไลน์โรงแรม", action: "ลองอีกครั้ง" },
+    },
+  },
+  en: {
+    title: "Feedback",
+    lede: "Messages tied to a form use StatusMessage; results with no place on screen use a toast.",
+    success: "Success toast",
+    info: "Info toast",
+    error: "Error toast",
+    dialog: "Open a dialog",
+    inDialog: "Show a toast from the dialog",
+    dialogTitle: "Toasts work over a dialog",
+    close: "Close",
+    toasts: {
+      success: { title: "Room saved to favourites", description: "Find it on the rooms page" },
+      info: { title: "Prices follow the season", description: "Lead-in prices change every November" },
+      error: { title: "Your enquiry wasn't sent", description: "Try again, or message the hotel on LINE", action: "Try again" },
+    },
+  },
+} as const;
