@@ -14,6 +14,11 @@ export const EASE_OUT_SOFT = [0.22, 1, 0.36, 1] as const;
 /** Same curve as a CSS string, for WAAPI `element.animate()`. */
 export const EASE_OUT_SOFT_CSS = "cubic-bezier(0.22, 1, 0.36, 1)";
 
+/** Springs for things the guest "holds". `sheet`: a bottom sheet settling into place. */
+export const SPRING = {
+  sheet: { type: "spring", stiffness: 240, damping: 30, mass: 0.9 },
+} as const;
+
 export const DURATION = {
   instant: 0.15,
   fast: 0.35,

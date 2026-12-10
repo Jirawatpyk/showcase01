@@ -73,6 +73,13 @@
 
   /* motion — pairs with lib/motion.ts (JS) */
   --duration-photo: 1.4s; /* slow photo push-in on hover */
+
+  /* layers (use as z-(--z-dialog)); local stacking inside a component stays z-10/z-20 */
+  --z-dock: 30; /* mobile booking bar */
+  --z-menu: 35; /* phone menu panel, below the header it hangs from */
+  --z-header: 40;
+  --z-dialog: 50; /* every modal (components/ui/dialog.tsx) */
+  --z-cursor: 60; /* the "view room" label that follows the mouse */
 }
 :lang(th) {
   --fs-display: clamp(2.7rem, 7.4vw, 6.6rem);
@@ -342,6 +349,12 @@
       color-mix(in srgb, var(--color-deep) 28%, transparent) 55%,
       transparent 75%
     );
+  }
+
+  /* ── Dialog backdrop: dims and softens the page behind a modal ── */
+  .backdrop-veil {
+    background: color-mix(in srgb, var(--color-deep) 62%, transparent);
+    backdrop-filter: blur(6px);
   }
 
   /* ── Smooth accordion (native <details>) ── */

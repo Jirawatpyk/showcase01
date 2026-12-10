@@ -43,7 +43,7 @@ export function CursorLabel() {
 
   if (!enabled) return null;
   return (
-    <motion.div aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-[60]" style={{ x: sx, y: sy }}>
+    <motion.div aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-(--z-cursor)" style={{ x: sx, y: sy }}>
       <AnimatePresence>
         {label && (
           <motion.span

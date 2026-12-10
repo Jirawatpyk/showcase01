@@ -7,6 +7,7 @@ import { site, type Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
 import { openBooking } from "@/lib/booking-events";
 import { setScrollLocked } from "@/hooks/use-lenis";
+import { useInertOutside } from "@/hooks/use-inert-outside";
 import { useScrollDirection } from "@/hooks/use-scroll-direction";
 import { Magnetic } from "@/components/motion-primitives/magnetic";
 import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
@@ -41,11 +42,16 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
   ];
   const otherLabel = locale === "th" ? "EN" : "ไทย";
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const [focusInside, setFocusInside] = useState(false);
   // The menu only exists below lg: if the viewport grows past it (tablet rotation, window resize),
   // treat the menu as closed so its scroll lock and inert background are released.
   const isLg = useMediaQuery("(min-width: 1024px)");
   const menuOpen = open && !isLg;
+
+  // everything but the header (which holds the toggle) and the menu itself is inert while open
+  useInertOutside(menuOpen, navRef, () => [headerRef.current]);
 
   /**
    * Full-screen phone menu behaves as a modal: page scroll locked, everything behind it inert
@@ -54,10 +60,6 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
   useEffect(() => {
     if (!menuOpen) return;
     setScrollLocked(true);
-    const behind = [...document.body.children].filter(
-      (el): el is HTMLElement => el instanceof HTMLElement && el.tagName !== "HEADER" && el.id !== "mobile-nav" && !el.inert,
-    );
-    behind.forEach((el) => (el.inert = true));
     const focusFirst = window.setTimeout(() => document.querySelector<HTMLElement>("#mobile-nav a")?.focus(), 80);
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
@@ -68,7 +70,6 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
     return () => {
       window.clearTimeout(focusFirst);
       window.removeEventListener("keydown", onKey);
-      behind.forEach((el) => (el.inert = false));
       setScrollLocked(false);
     };
   }, [menuOpen]);
@@ -80,7 +81,8 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
   return (
     <>
     <header
-      className={`fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] transition-[transform,background-color,color,box-shadow] duration-500 ease-out-soft ${
+      ref={headerRef}
+      className={`fixed inset-x-0 top-0 z-(--z-header) pt-[env(safe-area-inset-top)] transition-[transform,background-color,color,box-shadow] duration-500 ease-out-soft ${
         tuckedAway ? "-translate-y-full" : "translate-y-0"
       } ${solid ? "bg-canvas/85 text-ink shadow-[0_1px_0_var(--color-rule)] backdrop-blur-xl backdrop-saturate-150" : "on-dark bg-transparent text-paper"}`}
       onFocusCapture={() => setFocusInside(true)}
@@ -157,7 +159,7 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -16, scale: 0.92 }}
             transition={{ type: "spring", stiffness: 320, damping: 26 }}
-            className="fixed right-[max(1.25rem,calc((100vw-1280px)/2))] top-[calc(1rem+env(safe-area-inset-top))] z-40 hidden md:block"
+            className="fixed right-[max(1.25rem,calc((100vw-1280px)/2))] top-[calc(1rem+env(safe-area-inset-top))] z-(--z-header) hidden md:block"
           >
             {/* floats over light and dark sections alike, so its focus ring is two-tone (paper inside, ink outside) */}
             <button
@@ -175,13 +177,14 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
       <AnimatePresence>
         {menuOpen && (
           <motion.nav
+            ref={navRef}
             id="mobile-nav"
             aria-label={dict.menu}
             initial={{ clipPath: "inset(0 0 100% 0)" }}
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}
             transition={{ duration: DURATION.base, ease: EASE }}
-            className="on-dark fixed inset-x-0 bottom-0 top-[calc(4.5rem+env(safe-area-inset-top))] z-[35] overflow-y-auto bg-deep text-canvas lg:hidden"
+            className="on-dark fixed inset-x-0 bottom-0 top-[calc(4.5rem+env(safe-area-inset-top))] z-(--z-menu) overflow-y-auto bg-deep text-canvas lg:hidden"
           >
             <ul className="container-x grid gap-1 pt-8">
               {[...links, { href: `${home}#faq`, label: dict.faq }].map((l, i) => (
