@@ -130,6 +130,21 @@
   - **ไอคอน:** `icon` ซ่อนจากโปรแกรมอ่านหน้าจอ ข้อความต้องสื่อความหมายเอง
   - **ใช้กับ motion:** ใช้ `badgeClass({ tone, size })` แล้วใส่ animation ที่ฝั่งผู้เรียก (ชิปจำนวนคืน, ป้ายตามเมาส์)
   - **ปรับเฉพาะจุด:** เปลี่ยนขอบตอนชี้ด้วย `group-hover:[--badge-ring:…]`
+- **ฟอร์ม** (`components/ui/form/`) ใช้สร้างฟอร์มทุกแบบ ดูตัวอย่างครบชุดได้ที่หน้า `/th/styleguide/` (มีเฉพาะในเดโม)
+
+  | Component | ใช้กับ |
+  |---|---|
+  | `Field` | กรอบ + ป้ายชื่อ + hint + error สร้าง `id` / `aria-describedby` / `aria-invalid` ให้ control ข้างในผ่าน context มี `trailing` สำหรับชิปข้างป้ายชื่อ |
+  | `TextInput` / `DateInput` / `TextArea` / `Select` | ใช้ภายใน `Field` `DateInput` ใส่ `lang="en-CA"` ให้เอง, `TextArea` มีตัวนับ (`showCount`), `Select` ใช้ select ของเบราว์เซอร์ |
+  | `Checkbox` | ข้อความยาวที่มีลิงก์ได้ เช่น การยินยอม PDPA |
+  | `Stepper` | ตัวเลข +/− ที่ขอบใช้ `aria-disabled` focus จึงไม่หลุด |
+
+  - **กฎ:**
+    - ใส่ "(ไม่บังคับ)" เฉพาะช่องที่ไม่บังคับ ไม่ใส่ดาว
+    - ตรวจความถูกต้องเมื่อออกจากช่อง (blur) และตอนส่ง ไม่ตรวจระหว่างพิมพ์ (`useTouched`)
+    - ส่งแล้วผิดให้ focus ไปช่องแรกที่ผิด
+    - ข้อความในช่องกรอกไม่ต่ำกว่า 16px บนมือถือ (`--fs-input`)
+  - **สถานะ:** ปกติ / ชี้ / โฟกัส (halo มุก) / ผิด (ขอบ `danger` + ข้อความใต้ช่อง หรือชี้ไปข้อความรวมด้วย `describedBy`) / disabled (จาง 55%)
 - **ช่องกรอก `.field`** มีสถานะ ปกติ / ชี้ / โฟกัส (halo มุก) / ผิด (`aria-invalid="true"` ได้ขอบ `danger` + halo และ `aria-describedby` ชี้ไปที่ข้อความ error)
 - **`SectionHeading`** หัวข้อ section ทุกส่วนใช้ตัวนี้ (ขนาด md/sm, tone light/dark)
 - **`Photo` / `ParallaxImage`** รูปทุกรูป (AVIF/WebP หลายขนาด, ดู CUSTOMIZE.md)

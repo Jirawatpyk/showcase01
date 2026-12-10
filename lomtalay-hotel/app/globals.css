@@ -70,6 +70,8 @@
   --fs-wordmark: clamp(4.5rem, 19vw, 17rem); /* footer brand */
   --fs-price: 2rem; /* package prices: fixed, so price + button wrap the same at every width */
   --fs-meta: 0.95rem; /* small UI text: place line, nav, perk bodies */
+  --fs-input: 1rem; /* form controls: never below 16px on phones (iOS zooms into smaller inputs) */
+  --fs-label: 0.8rem; /* field labels, hints, errors */
 
   /* motion — pairs with lib/motion.ts (JS) */
   --duration-photo: 1.4s; /* slow photo push-in on hover */
@@ -80,6 +82,11 @@
   --z-header: 40;
   --z-dialog: 50; /* every modal (components/ui/dialog.tsx) */
   --z-cursor: 60; /* the "view room" label that follows the mouse */
+}
+@media (min-width: 640px) {
+  :root {
+    --fs-input: 1.05rem;
+  }
 }
 :lang(th) {
   --fs-display: clamp(2.7rem, 7.4vw, 6.6rem);
@@ -111,6 +118,9 @@
 }
 @utility text-price {
   font-size: var(--fs-price);
+}
+@utility text-input {
+  font-size: var(--fs-input);
 }
 @utility text-meta {
   font-size: var(--fs-meta);
@@ -325,9 +335,65 @@
       0 0 0 6px color-mix(in oklab, var(--color-danger) 14%, transparent);
   }
   .field-label {
-    font-size: 0.8rem;
+    font-size: var(--fs-label);
     font-weight: 600;
     color: var(--color-ink-soft);
+  }
+  /* disabled: dimmed, no hover/focus emphasis (the control itself, not e.g. a disabled placeholder <option>) */
+  .field:has(:is(input, select, textarea):disabled) {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-rule-strong) 55%, transparent);
+  }
+  .field:has(:is(input, select, textarea):disabled) * {
+    cursor: not-allowed;
+  }
+  .field-hint,
+  .field-error {
+    padding-inline: 0.5rem;
+    font-size: var(--fs-label);
+    line-height: 1.45;
+  }
+  .field-hint {
+    color: var(--color-ink-soft);
+  }
+  .field-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.3rem;
+    font-weight: 600;
+    color: var(--color-danger);
+  }
+
+  /* ── Checkbox: native box in tide, a 44px row, the field's focus halo ── */
+  .checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding-block: 0.6rem;
+    cursor: pointer;
+  }
+  .checkbox input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin-top: 0.15rem;
+    accent-color: var(--color-tide);
+    border-radius: 6px;
+  }
+  .checkbox input:focus-visible {
+    outline: 1.5px solid var(--color-tide);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-foam) 35%, transparent);
+  }
+  .checkbox input[aria-invalid="true"] {
+    outline: 1.5px solid var(--color-danger);
+    outline-offset: 2px;
+  }
+  .checkbox:has(input:disabled) {
+    opacity: 0.55;
+    cursor: not-allowed;
   }
 
   /* ── Scrims: deep-lagoon gradients that keep white type readable over photos ── */

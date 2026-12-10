@@ -7,10 +7,9 @@ import { getDictionary } from "@/lib/i18n";
 import { addDays, buildBookingUrl, nightsBetween, parseISODate, toISODate, validateBooking, type BookingError, type BookingQuery } from "@/lib/booking";
 import { setSearch, useSearch, type SearchState } from "@/lib/search-store";
 import { track } from "@/lib/analytics";
-import { SlidingNumber } from "@/components/motion-primitives/sliding-number";
-import { IconCheck, IconMinus, IconPlus, IconShield } from "@/components/ui/icons";
+import { IconCheck, IconShield } from "@/components/ui/icons";
 import { badgeClass } from "@/components/ui/badge";
-import { IconButton } from "@/components/ui/icon-button";
+import { DateInput, Field, Stepper, TextInput } from "@/components/ui/form";
 import { EASE_OUT_SOFT as EASE, EASE_OUT_SOFT_CSS, DURATION } from "@/lib/motion";
 
 
@@ -134,9 +133,6 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
     else window.location.assign(url);
   }
 
-  // 16px minimum on phones (no iOS zoom-on-focus); a little larger where there's room
-  const input = "w-full min-w-0 min-h-8 bg-transparent text-base text-ink outline-none [color-scheme:light] sm:text-[1.05rem]";
-
   return (
     <form
       onSubmit={onSubmit}
@@ -149,24 +145,15 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
       }
     >
       <div ref={fieldsRef} className="grid grid-cols-2 gap-2.5">
-        <label className="field">
-          <span className="field-label">{dict.checkin}</span>
-          <input
-            type="date"
-            className={input}
-            value={state.checkin}
-            min={today || undefined}
-            max={maxDate}
-            onChange={(e) => update({ checkin: e.target.value })}
-            aria-invalid={invalid === "checkin" || undefined}
-            aria-describedby={invalid === "checkin" ? `${id}-msg` : undefined}
-            lang="en-CA" /* keeps the ISO, Gregorian (ค.ศ.) date format engines expect */
-          />
-        </label>
-        <label className="field">
-          {/* relative: popLayout positions the exiting chip absolutely against this label */}
-          <span className="field-label relative flex items-center justify-between gap-2">
-            {dict.checkout}
+        <Field label={dict.checkin} invalid={invalid === "checkin"} describedBy={invalid === "checkin" ? `${id}-msg` : undefined}>
+          <DateInput value={state.checkin} min={today || undefined} max={maxDate} onChange={(checkin) => update({ checkin })} />
+        </Field>
+        <Field
+          label={dict.checkout}
+          invalid={invalid === "checkout"}
+          describedBy={invalid === "checkout" ? `${id}-msg` : undefined}
+          trailing={
+            // popLayout positions the exiting chip absolutely against the (relative) label row
             <AnimatePresence mode="popLayout">
               {nights > 0 && (
                 <motion.span
@@ -181,41 +168,35 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
                 </motion.span>
               )}
             </AnimatePresence>
-          </span>
-          <input
-            type="date"
-            className={input}
+          }
+        >
+          <DateInput
             value={state.checkout}
             min={state.checkin ? toISODate(addDays(parseISODate(state.checkin)!, 1)) : today || undefined}
             max={maxDate}
-            onChange={(e) => update({ checkout: e.target.value })}
-            aria-invalid={invalid === "checkout" || undefined}
-            aria-describedby={invalid === "checkout" ? `${id}-msg` : undefined}
-            lang="en-CA"
+            onChange={(checkout) => update({ checkout })}
           />
-        </label>
+        </Field>
 
-        <Stepper label={dict.adults} value={state.adults} min={1} max={cfg.maxAdults} onChange={(adults) => update({ adults })} dec={dict.decrease} inc={dict.increase} />
-        <Stepper label={dict.children} value={state.children} min={0} max={cfg.maxChildren} onChange={(children) => update({ children })} dec={dict.decrease} inc={dict.increase} />
+        <Stepper label={dict.adults} value={state.adults} min={1} max={cfg.maxAdults} onChange={(adults) => update({ adults })} decLabel={dict.decrease} incLabel={dict.increase} />
+        <Stepper label={dict.children} value={state.children} min={0} max={cfg.maxChildren} onChange={(children) => update({ children })} decLabel={dict.decrease} incLabel={dict.increase} />
 
         {!isHero && (
-          <label className="field col-span-2">
-            <span className="field-label">{dict.promo}</span>
-            <input
-              type="text"
+          <Field label={dict.promo} className="col-span-2">
+            <TextInput
               inputMode="text"
               autoCapitalize="characters"
               autoComplete="off"
               maxLength={24}
               placeholder={dict.promoPlaceholder}
-              className={`${input} uppercase placeholder:normal-case placeholder:text-ink-soft`}
+              transform="uppercase"
               value={promo}
               onChange={(e) => {
                 setPromo(e.target.value);
                 setDemoUrl(null);
               }}
             />
-          </label>
+          </Field>
         )}
 
         <button type="submit" className="btn-primary col-span-2 min-h-14 text-[1.05rem]">
@@ -263,24 +244,5 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
         </p>
       )}
     </form>
-  );
-}
-
-function Stepper({ label, value, min, max, onChange, dec, inc }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void; dec: string; inc: string }) {
-  return (
-    <div className="field" role="group" aria-label={label}>
-      <span className="field-label">{label}</span>
-      <div className="flex items-center justify-between gap-2">
-        <IconButton label={`${dec} ${label}`} fillOnHover className="text-ink" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min}>
-          <IconMinus size={15} />
-        </IconButton>
-        <output className="text-lg font-semibold" aria-live="polite">
-          <SlidingNumber value={value} />
-        </output>
-        <IconButton label={`${inc} ${label}`} fillOnHover className="text-ink" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max}>
-          <IconPlus size={15} />
-        </IconButton>
-      </div>
-    </div>
   );
 }

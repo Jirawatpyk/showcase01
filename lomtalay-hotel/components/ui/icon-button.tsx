@@ -16,8 +16,10 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, Ref } from 
  */
 type Tone = "outline" | "glass-light" | "glass-dark" | "plain";
 
+// aria-disabled (not disabled) keeps a button focusable at a limit — e.g. a stepper at its max — so
+// keyboard focus never drops to <body>; the caller ignores the click.
 const BASE =
-  "grid shrink-0 place-items-center rounded-full transition-[transform,background-color,color,box-shadow,opacity] duration-300 ease-out-soft active:scale-90 disabled:pointer-events-none disabled:opacity-30";
+  "grid shrink-0 place-items-center rounded-full transition-[transform,background-color,color,box-shadow,opacity] duration-300 ease-out-soft active:scale-90 disabled:pointer-events-none disabled:opacity-30 aria-disabled:cursor-not-allowed aria-disabled:opacity-30 aria-disabled:active:scale-100";
 const SIZE = { md: "size-11", lg: "size-12" } as const;
 const TONE: Record<Tone, string> = {
   outline: "ring-1 ring-rule-strong/55",
@@ -41,7 +43,7 @@ type LinkProps = Common & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "childre
 
 export function IconButton(props: ButtonProps | LinkProps) {
   const { label, children, size = "md", tone = "outline", spin = false, fillOnHover = false, className = "", ...rest } = props;
-  const cls = [BASE, SIZE[size], TONE[tone], spin ? "hover:rotate-90" : "", fillOnHover ? "hover:bg-ink hover:text-paper hover:ring-ink" : "", className]
+  const cls = [BASE, SIZE[size], TONE[tone], spin ? "hover:rotate-90" : "", fillOnHover ? "hover:bg-ink hover:text-paper hover:ring-ink aria-disabled:hover:bg-transparent aria-disabled:hover:text-current aria-disabled:hover:ring-rule-strong/55" : "", className]
     .filter(Boolean)
     .join(" ");
 
