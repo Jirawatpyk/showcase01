@@ -8,6 +8,7 @@ import { IconChevron } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/toast";
 import { BUTTON_SHOWCASE_COPY as COPY } from "./copy";
 
+import { Surface } from "@/components/ui/surface";
 const VARIANTS: ButtonVariant[] = ["primary", "pearl", "quiet", "glass"];
 const SIZES: ButtonSize[] = ["sm", "md", "lg", "xl"];
 
@@ -39,11 +40,11 @@ export function ButtonShowcase({ locale }: { locale: Locale }) {
         </div>
       ))}
 
-      <div className="on-dark flex flex-wrap items-center gap-3 rounded-panel bg-deep p-6 text-canvas">
+      <Surface tone="deep" className="flex flex-wrap items-center gap-3">
         <span className="w-full text-sm text-canvas/70">{t.onDark}</span>
         <Button variant="pearl">{t.variants.pearl}</Button>
         <Button variant="quiet">{t.variants.quiet}</Button>
-      </div>
+      </Surface>
 
       <div className="flex flex-wrap items-center gap-3">
         <span className="w-full text-sm text-ink-soft">{t.states}</span>

@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { ReactNode } from "react";
 import { DURATION, EASE_OUT_SOFT } from "@/lib/motion";
 
+import { surfaceClass } from "@/components/ui/surface";
 /**
  * StatusMessage — the inline result of something on the page (a form's error, "sent", a demo result).
  * The live region is ALWAYS in the DOM; only its content changes. A region that is created together
@@ -54,7 +55,7 @@ export function StatusMessage({
               transition={{ duration: DURATION.base, ease: EASE_OUT_SOFT }}
               className="overflow-hidden"
             >
-              <div className={`rounded-panel bg-deep p-4 text-sm text-canvas ${className}`}>{children}</div>
+              <div className={`${surfaceClass({ tone: "deep", padding: "sm" })} text-sm ${className}`}>{children}</div>
             </motion.div>
           )}
         </AnimatePresence>

@@ -16,6 +16,7 @@ import { EASE_OUT_SOFT_CSS } from "@/lib/motion";
 
 
 import { Button } from "@/components/ui/button";
+import { surfaceClass } from "@/components/ui/surface";
 interface BookingFormProps {
   locale: Locale;
   /** "hero": frosted panel over the hero photo. "sheet": inside the booking sheet (shows the promo field). */
@@ -148,7 +149,7 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
       aria-label={dict.title}
       className={
         isHero
-          ? "on-light rounded-panel border border-paper/40 bg-paper/80 p-3 shadow-panel backdrop-blur-2xl backdrop-saturate-150 sm:p-4"
+          ? `${surfaceClass({ tone: "glass", elevation: "panel", padding: "none" })} p-3 sm:p-4`
           : ""
       }
     >
@@ -228,7 +229,7 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
       </StatusMessage>
 
       {isHero ? (
-        // solid paper strip: the panel itself is 80% translucent, which left this small text at ~4.1:1 over dark photos
+        // solid paper strip: the panel itself is glass (15% see-through), too little margin for this small text over dark photos
         <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 rounded-field bg-paper px-3 py-2 text-[0.8rem] text-ink-soft">
           {dict.assurances.map((a) => (
             <li key={a} className="flex items-center gap-1.5">

@@ -8,6 +8,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { IconClose } from "@/components/ui/icons";
 import type { StatusTone } from "@/components/ui/status-message";
 
+import { surfaceClass } from "@/components/ui/surface";
 /**
  * Toasts — results that have no place on screen: after a dialog closed, after a new tab was opened,
  * or when the browser blocked it. Messages tied to a form or control use <StatusMessage> instead,
@@ -169,7 +170,7 @@ function ToastCard({ item, closeLabel, onDismiss }: { item: ToastItem; closeLabe
         }
       }}
       data-tone={tone}
-      className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-panel bg-paper p-4 text-ink shadow-float ring-1 ring-rule"
+      className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 ${surfaceClass({ elevation: "float", padding: "sm" })}`}
     >
       <span aria-hidden="true" className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold ${mark.className}`}>
         {mark.sign}

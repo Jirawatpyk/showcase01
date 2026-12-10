@@ -14,6 +14,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { RoomGallery } from "@/components/rooms/room-gallery";
 import { roomJsonLd } from "@/lib/seo";
 
+import { Surface } from "@/components/ui/surface";
 type Params = Promise<{ locale: string; slug: string }>;
 
 export function generateStaticParams() {
@@ -85,7 +86,7 @@ export default async function RoomPage({ params }: { params: Params }) {
               </ul>
               <RoomGallery images={room.images} name={room.name[locale]} locale={locale} />
             </div>
-            <aside className="h-fit rounded-panel bg-paper p-7 ring-1 ring-rule md:sticky md:top-28 md:col-span-5">
+            <Surface as="aside" padding="lg" className="h-fit md:sticky md:top-28 md:col-span-5">
               <dl className="grid gap-3 text-sm">
                 {[
                   [dict.size, `${room.sizeSqm} m²`],
@@ -108,7 +109,7 @@ export default async function RoomPage({ params }: { params: Params }) {
               <BookButton source={`room-page:${room.slug}`} block className="mt-6">
                 {dict.bookRoom}
               </BookButton>
-            </aside>
+            </Surface>
           </div>
         </div>
       </main>

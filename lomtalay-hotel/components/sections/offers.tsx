@@ -7,6 +7,7 @@ import { BookButton } from "@/components/booking/book-button";
 import { IconCheck } from "@/components/ui/icons";
 import { Badge } from "@/components/ui/badge";
 
+import { surfaceClass } from "@/components/ui/surface";
 /**
  * Packages as a resort "menu" on a deep band — long rows you can compare at a glance
  * (what it is · what's included · price) instead of three identical cards.
@@ -22,8 +23,9 @@ export function Offers({ locale }: { locale: Locale }) {
           {offers.map((offer) => (
             <li
               key={offer.id}
-              className={`group relative grid grid-cols-1 gap-6 rounded-panel p-6 transition-colors [&>*]:min-w-0 duration-500 md:grid-cols-12 md:items-center md:gap-8 md:p-8 ${
-                offer.featured ? "bg-canvas/[0.07]" : "hover:bg-canvas/[0.04]"
+              // featured = a tint surface; the others are bare rows that lift faintly on hover
+              className={`group relative grid grid-cols-1 gap-6 transition-colors [&>*]:min-w-0 duration-500 md:grid-cols-12 md:items-center md:gap-8 md:p-8 ${
+                offer.featured ? surfaceClass({ tone: "tint" }) : "rounded-panel p-6 hover:bg-canvas/[0.04]"
               }`}
             >
               {offer.featured ? (

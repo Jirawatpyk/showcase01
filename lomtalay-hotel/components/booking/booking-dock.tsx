@@ -14,6 +14,7 @@ import { Dialog, DialogBody, DialogHeader } from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
 
 import { Button } from "@/components/ui/button";
+import { surfaceClass } from "@/components/ui/surface";
 const lowestPrice = Math.min(...rooms.map((r) => r.priceFrom));
 
 /**
@@ -76,7 +77,7 @@ export function BookingDock({ locale }: { locale: Locale }) {
             animate={{ y: 0 }}
             exit={{ y: "110%" }}
             transition={{ type: "spring", stiffness: 260, damping: 30 }}
-            className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-(--z-dock) rounded-full border border-paper/60 bg-paper/85 shadow-float backdrop-blur-xl backdrop-saturate-150 md:hidden"
+            className={`fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-(--z-dock) md:hidden ${surfaceClass({ tone: "glass", elevation: "float", padding: "none", radius: "pill" })}`}
           >
             <div className="flex h-16 items-center gap-2 pl-5 pr-2">
               <p className="min-w-0 flex-1 leading-tight">
@@ -107,12 +108,13 @@ export function BookingDock({ locale }: { locale: Locale }) {
             initial={{ y: "110%" }}
             animate={{ y: 0 }}
             exit={{ y: "110%" }}
-            className="fixed inset-x-0 bottom-0 z-(--z-dock) border-t border-rule bg-paper p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl md:inset-x-auto md:bottom-4 md:right-4 md:max-w-md md:rounded-panel md:border"
+            className={`fixed inset-x-0 bottom-0 z-(--z-dock) pb-[calc(1rem+env(safe-area-inset-bottom))] md:inset-x-auto md:bottom-4 md:right-4 md:max-w-md md:rounded-panel ${surfaceClass({ elevation: "float", padding: "sm", radius: "none" })}`}
           >
             <p className="text-sm">{dict.consent.text}</p>
             <div className="mt-3 flex gap-2">
+              {/* same size as Decline: flex-1 shares the row after padding, so unequal padding = unequal widths */}
               <Button
-                size="sm"
+                size="md"
                 className="flex-1"
                 onClick={() => {
                   writeConsent("granted");

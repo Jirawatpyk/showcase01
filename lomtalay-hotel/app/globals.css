@@ -44,6 +44,8 @@
   --radius-field: 1rem;
 
   /* elevation — soft, long, lagoon-tinted shadows (utilities: shadow-float … shadow-sheet) */
+  /* elevation: float/card/panel are picked through <Surface> (components/ui/surface.tsx);
+     modal/sheet belong to <Dialog> */
   --shadow-float: 0 16px 40px -16px color-mix(in srgb, var(--color-deep) 65%, transparent); /* pills, cursor label, dock bar */
   --shadow-card: 0 30px 60px -30px color-mix(in srgb, var(--color-deep) 55%, transparent); /* cards resting on a band */
   --shadow-panel: 0 40px 80px -40px color-mix(in srgb, var(--color-deep) 70%, transparent); /* the hero booking panel */

@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
 
 import { Button } from "@/components/ui/button";
+import { Surface } from "@/components/ui/surface";
 const WIDE = "(min-width: 1024px)";
 
 /**
@@ -242,7 +243,7 @@ function RoomDialog({
               <Photo src={room.images[1]} sizes="(min-width: 1024px) 40rem, 100vw" className="mt-8 aspect-[16/9] w-full rounded-panel object-cover" />
             )}
           </div>
-          <aside className="h-fit rounded-panel bg-paper p-6 ring-1 ring-rule md:sticky md:top-4">
+          <Surface as="aside" className="h-fit md:sticky md:top-4">
             <dl className="grid gap-3 text-sm">
               {[
                 [dict.size, `${room.sizeSqm} m²`],
@@ -276,7 +277,7 @@ function RoomDialog({
             <a href={`/${locale}/rooms/${room.slug}/`} className="mt-3 flex min-h-11 items-center justify-center text-sm font-medium text-tide">
               <span className="link-draw">{dict.fullPage}</span>
             </a>
-          </aside>
+          </Surface>
         </motion.div>
       </DialogBody>
     </Dialog>

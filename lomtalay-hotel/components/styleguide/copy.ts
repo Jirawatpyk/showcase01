@@ -107,3 +107,25 @@ export const BUTTON_SHOWCASE_COPY = {
     next: "Next",
   },
 } as const;
+
+/** Copy for the styleguide surface demo. */
+export const SURFACE_SHOWCASE_COPY = {
+  th: {
+    title: "พื้นผิว",
+    lede: "tone บอกว่าทำจากอะไร elevation บอกว่าลอยสูงแค่ไหน ส่วน modal และ sheet เป็นของ Dialog",
+    elevations: { flat: "flat — อยู่ในเนื้อหา", float: "float — ลอยเหนือหน้า", card: "card — การ์ดบนแถบสี", panel: "panel — แผงหลักบน hero" },
+    glass: "glass — กระจกฝ้าบนรูป (สูตรเดียว)",
+    deep: "deep — พื้นเข้ม ใส่ .on-dark ให้เอง",
+    tint: "tint — ยกขึ้นเล็กน้อยบนพื้นเข้ม",
+    focus: "ลองกด Tab มาที่นี่",
+  },
+  en: {
+    title: "Surfaces",
+    lede: "Tone is what a panel is made of, elevation is how high it floats. Modal and sheet belong to Dialog.",
+    elevations: { flat: "flat — in the flow", float: "float — over the page", card: "card — on a band", panel: "panel — the hero panel" },
+    glass: "glass — frosted over a photo (one recipe)",
+    deep: "deep — dark, sets .on-dark",
+    tint: "tint — a faint lift on dark",
+    focus: "Tab to me",
+  },
+} as const;
