@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abyss effects showcase</title>
+<meta name="claude:search" content="A cinematic landing page for a fictional deep-sea submarine dive, built in React with Motion, GSAP and Lenis to showcase modern motion components: a cursor searchlight revealing glowing creatures, drifting particles, blur-in headline, pinned horizontal scroll through ocean depth zones, a sliding-number depth gauge, tilt and glow cards, sonar text scramble, shared-layout morphing dialog and border beam pricing. Dark teal and bioluminescent cyan, Thai copy, with a table mapping each effect to its library and component file.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a cinematic landing page for a fictional deep-sea dive, built to show off motion components
+   IDEA a submersible's dive log: the page is the descent, scrolling down is going deeper
+   PICTURE a pitch-dark hero where a searchlight reveals deep-sea creatures whose lures glow on their own
+   COLOUR abyss teal-black ground, bioluminescent cyan, coral accent; zones fade from surface blue to black
+   TYPE Bai Jamjuree display + IBM Plex Sans Thai text, Chakra Petch for instrument readouts
+   LAYOUT full-bleed scene with the title in its lower-left corner; on a phone the creatures sit above the title */
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+:root{color-scheme:dark;--bg:#03161d;--deep:#020e13;--panel:#06232d;--ink:#e4f3f0;--mute:#8fb3ae;--bio:#46f0d2;--coral:#ff6b57;--line:rgba(70,240,210,.16);--disp:'Bai Jamjuree','IBM Plex Sans Thai',system-ui,sans-serif;--read:'Chakra Petch','IBM Plex Sans Thai',ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:hidden}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'IBM Plex Sans Thai',system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:var(--disp);line-height:1.2;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,52px)}
+h3{font-size:22px}
+p{margin:0}
+.boot{min-height:100svh;display:grid;place-items:center;font:500 16px var(--read);color:var(--mute);background:var(--deep);padding:16px;text-align:center}
+.band{padding:clamp(56px,7vw,112px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.tag{display:inline-flex;gap:6px;align-items:center;justify-self:start;font:500 13px/1.3 var(--read);color:var(--bio);border:1px solid var(--line);background:rgba(70,240,210,.06);padding:5px 10px;border-radius:99px}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--bio);box-shadow:0 0 8px var(--bio)}
+.lead{color:var(--mute);font-size:17px;max-width:60ch}
+.head{display:grid;gap:12px;margin-bottom:clamp(28px,4vw,48px)}
+.prog{position:fixed;inset:0 0 auto;height:2px;background:linear-gradient(90deg,var(--bio),var(--coral));transform-origin:0 50%;z-index:60}
+.nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;gap:24px;padding:14px max(5vw,16px);background:linear-gradient(rgba(2,14,19,.85),rgba(2,14,19,0))}
+.logo{display:flex;gap:10px;align-items:center;font:700 20px var(--disp);letter-spacing:.04em;text-decoration:none}
+.nav nav{display:flex;gap:22px;margin-left:auto;font-size:15px}
+.nav nav a{text-decoration:none;color:var(--mute);font-family:var(--read)}
+.nav nav a:hover{color:var(--ink)}
+.magnet{display:inline-block}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:99px;background:var(--bio);color:#02242a;font:600 16px var(--disp);text-decoration:none;border:0;cursor:pointer;box-shadow:0 8px 30px -8px rgba(70,240,210,.6)}
+.btn:focus-visible,.ghost:focus-visible,button:focus-visible,.zwrap:focus-visible{outline:2px solid var(--coral);outline-offset:3px}
+.ghost{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:99px;border:1px solid rgba(228,243,240,.25);text-decoration:none;font-weight:500}
+.ghost:hover{border-color:var(--bio)}
+.nav .btn{min-height:44px;padding:0 18px;font-size:15px}
+.gauge{position:fixed;right:max(2vw,12px);top:50%;transform:translateY(-50%);z-index:40;display:grid;justify-items:center;gap:8px;font-family:var(--read);text-align:center;pointer-events:none;background:rgba(2,14,19,.72);border:1px solid var(--line);border-radius:28px;padding:14px 8px}
+.gauge small{font-size:13px;color:var(--mute)}
+.track{width:3px;height:200px;background:rgba(228,243,240,.12);border-radius:3px;overflow:hidden}
+.fill{width:100%;height:100%;background:linear-gradient(var(--bio),var(--coral));transform-origin:50% 0}
+.sn{font:600 20px/1 var(--read);display:flex}
+.col{display:inline-block;height:1.15em;line-height:1.15em;overflow:hidden}
+.col.dim{color:rgba(228,243,240,.25)}
+.strip{display:flex;flex-direction:column}
+.strip i{font-style:normal;height:1.15em}
+.zname{font-size:13px;color:var(--bio);writing-mode:vertical-rl;min-height:5em}
+.hero{position:relative;height:100svh;min-height:600px;overflow:hidden;background:var(--deep);--r:clamp(150px,22vw,300px)}
+.hero>svg,.hero>canvas,.dark{position:absolute;inset:0;width:100%;height:100%}
+.glow circle{animation:pulse 3.2s ease-in-out infinite}
+.glow circle:nth-child(2n){animation-delay:-1.6s}
+@keyframes pulse{50%{opacity:.35}}
+.bob{animation:bob 7s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-14px)}}
+.hero canvas{pointer-events:none}
+.hcopy{position:absolute;left:max(5vw,16px);right:max(5vw,16px);bottom:clamp(40px,9vh,96px);display:grid;gap:18px;justify-items:start;max-width:760px;z-index:3}
+.hero h1{font-size:clamp(42px,6.6vw,88px);line-height:1.15}
+.w{display:inline-block}
+.shimmer{font:500 clamp(17px,1.6vw,20px) var(--disp);background:linear-gradient(100deg,#8fb3ae 0 40%,#fff 50%,#8fb3ae 60% 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh var(--dur,3.6s) linear infinite}
+@keyframes sh{from{background-position:110% 0}to{background-position:-110% 0}}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.hint{position:absolute;right:max(5vw,16px);bottom:24px;font:500 13px var(--read);color:var(--mute);z-index:3}
+.marq{border-block:1px solid var(--line);overflow:hidden;padding:18px 0;background:var(--deep);display:grid;gap:12px;justify-items:center}
+.slider{width:100%;overflow:hidden}
+.mrow{display:flex;width:max-content;animation:mq var(--d,38s) linear infinite}
+.slider:hover .mrow{animation-play-state:paused}
+.mset{display:flex;gap:48px;padding-right:48px}
+.mset span{font:600 clamp(20px,2.4vw,30px) var(--disp);white-space:nowrap;display:flex;gap:14px;align-items:baseline}
+.mset em{font:500 14px var(--read);color:var(--bio);font-style:normal}
+@keyframes mq{to{transform:translateX(-50%)}}
+.zones{background:#0c5a72}
+.zones .head{padding:clamp(56px,7vw,96px) max(5vw,16px) 0;max-width:1240px;margin:0 auto}
+.zwrap{overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 0 clamp(56px,7vw,96px);scrollbar-width:none}
+.zwrap::-webkit-scrollbar{display:none}
+.ztrack{display:flex;gap:20px;width:max-content;flex:none;padding:0 max(5vw,16px)}
+.zc{flex:none;scroll-snap-align:start;width:min(82vw,520px);min-height:420px;border-radius:24px;padding:28px;display:grid;align-content:space-between;gap:20px;border:1px solid rgba(255,255,255,.12)}
+.zc .rng{font:600 clamp(34px,4vw,48px)/1 var(--read)}
+.zc .rng small{font-size:.45em;color:var(--mute)}
+.zc h3{font-size:28px}
+.zc h3 span{display:block;font:500 14px var(--read);color:var(--bio);margin-top:4px}
+.zc dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:0;font-size:15px}
+.zc dt{color:var(--mute)}
+.zc dd{margin:0}
+.dbar{height:6px;border-radius:6px;background:rgba(255,255,255,.1);position:relative}
+.dbar i{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--bio);box-shadow:0 0 12px var(--bio)}
+.znav{display:flex;gap:10px}
+.znav button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;color:var(--ink);font-size:22px;cursor:pointer}
+.zones.pinned{height:100vh;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+.zones.pinned .zwrap{overflow:visible;display:flex;align-items:center;padding:24px 0}
+.zones.pinned .znav{display:none}
+.zones.pinned .zc{min-height:min(52vh,460px)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.st{background:var(--bg);padding:28px 24px;display:grid;gap:6px;align-content:start}
+.st b{font:600 clamp(40px,5vw,60px)/1 var(--read);white-space:nowrap}
+.st b small{font-size:.4em;color:var(--bio);margin-left:4px}
+.st p{color:var(--mute);font-size:15px}
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(220px,auto);gap:16px}
+.card{position:relative;border-radius:24px;background:var(--panel);border:1px solid var(--line);padding:26px;overflow:hidden;color:inherit;font:inherit;text-align:left}
+.glowbg{position:absolute;inset:0;opacity:0;transition:opacity .3s;pointer-events:none}
+.card:hover .glowbg{opacity:1}
+.card>*{position:relative}
+.card h3{margin-bottom:8px}
+.card p{color:var(--mute);font-size:15px}
+.big{grid-column:span 2;grid-row:span 2;display:grid;align-content:space-between;gap:16px}
+.big svg{width:100%;height:auto;max-height:320px}
+.wide{grid-column:span 2;display:grid;grid-template-columns:150px 1fr;gap:24px;align-items:center}
+.num{font:600 54px/1 var(--read);margin-bottom:10px;white-space:nowrap}
+.num small{font-size:.38em;color:var(--bio)}
+.radar{width:150px;aspect-ratio:1;border-radius:50%;position:relative;overflow:hidden;background:repeating-radial-gradient(circle,rgba(70,240,210,.22) 0 1px,transparent 1px 25px),#031b22;border:1px solid var(--line)}
+.sweep{position:absolute;inset:0;background:conic-gradient(from 0deg,rgba(70,240,210,.45),transparent 25%);animation:rot 3s linear infinite;border-radius:50%}
+@keyframes rot{to{transform:rotate(1turn)}}
+.blip{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--coral);box-shadow:0 0 10px var(--coral);animation:pulse 3s infinite}
+.ro{font:500 14px/1.9 var(--read);color:var(--bio);margin-top:10px;white-space:pre}
+.chip{position:absolute;top:16px;right:16px;font:500 12px var(--read);color:var(--mute)}
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cc{cursor:pointer;display:grid;gap:10px;min-height:340px;align-content:end;width:100%;height:100%}
+.cc svg{position:absolute;inset:18px 18px auto;height:58%;width:calc(100% - 36px)}
+.cc h3{font-size:24px;margin:0}
+.cc .dep{font:500 14px var(--read);color:var(--bio)}
+.dlg{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px}
+.dback{position:absolute;inset:0;background:rgba(1,8,11,.8)}
+.dpanel{position:relative;width:min(760px,100%);max-height:calc(100svh - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);padding:clamp(22px,4vw,40px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:center}
+.dpanel svg{width:100%;height:auto}
+.dbody{display:grid;gap:12px}
+.dbody h3{font-size:34px}
+.fact{border-left:3px solid var(--coral);padding-left:14px}
+.dclose{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--deep);color:var(--ink);font-size:20px;cursor:pointer;z-index:2}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.plan{display:grid;gap:18px;align-content:start}
+.plan .price{font:600 clamp(30px,3vw,40px)/1 var(--read);white-space:nowrap}
+.plan ul{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:15px;color:var(--mute)}
+.plan li::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--bio);margin-right:10px;vertical-align:middle}
+.plan .magnet,.plan .ghost{justify-self:start}
+.beam{position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--a),transparent 0 68%,var(--bio) 84%,var(--coral) 92%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin var(--d,4s) linear infinite;pointer-events:none}
+.card>.beam{position:absolute}
+@keyframes spin{to{--a:360deg}}
+.best{font:500 13px var(--read);color:var(--coral)}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute)}
+td code{font:500 13px var(--read);color:var(--bio);overflow-wrap:anywhere}
+.lib{white-space:nowrap}
+footer{background:var(--deep);border-top:1px solid var(--line)}
+.huge{font:700 clamp(80px,20vw,280px)/.9 var(--disp);color:transparent;-webkit-text-stroke:1px rgba(70,240,210,.35);letter-spacing:-.03em;margin-top:28px;overflow:hidden}
+.fgrid{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;color:var(--mute);font-size:15px}
+@media(max-width:900px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.cgrid{grid-template-columns:minmax(0,1fr)}.cc{min-height:300px}.plans{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.nav nav{display:none}.nav .magnet{margin-left:auto}.gauge{top:auto;bottom:14px;right:14px;transform:none;grid-auto-flow:column;align-items:center;background:rgba(2,14,19,.8);border:1px solid var(--line);border-radius:99px;padding:8px 14px}.track,.gauge small{display:none}.zname{writing-mode:horizontal-tb;min-height:0}.hint{display:none}.dpanel{grid-template-columns:minmax(0,1fr)}.dpanel svg{max-height:200px}}
+@media(max-width:600px){.bento{grid-template-columns:minmax(0,1fr)}.big,.wide{grid-column:auto;grid-row:auto}.wide{grid-template-columns:minmax(0,1fr)}.radar{width:130px}table{font-size:13px}th,td{padding:8px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;flex:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d5a61"/><stop offset="1" stop-color="#14262b"/></linearGradient>
+    <linearGradient id="gJ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c2384a"/><stop offset="1" stop-color="#5e0f1c"/></linearGradient>
+    <linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4b49b"/><stop offset="1" stop-color="#b8644f"/></linearGradient>
+    <linearGradient id="gH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a70"/><stop offset="1" stop-color="#c2412f"/></linearGradient>
+    <linearGradient id="gB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#46f0d2" stop-opacity=".45"/><stop offset="1" stop-color="#46f0d2" stop-opacity="0"/></linearGradient>
+    <radialGradient id="halo"><stop offset="0" stop-color="#46f0d2" stop-opacity=".7"/><stop offset="1" stop-color="#46f0d2" stop-opacity="0"/></radialGradient>
+    <symbol id="angler" viewBox="0 0 300 200">
+      <path d="M170 52C176 12 232 2 250 30" fill="none" stroke="#6d8c92" stroke-width="3"/>
+      <path d="M48 112 10 80 20 112 10 146Z" fill="#22363b"/>
+      <path d="M44 110C44 52 122 30 182 55c48 20 68 45 68 60-20 16-52 46-100 50-60 5-106-15-106-55Z" fill="url(#gA)"/>
+      <path d="M44 110c20 30 60 52 106 50 48-4 80-34 100-45-4 26-40 56-100 60-60 4-106-25-106-65Z" fill="#0f1c20" opacity=".6"/>
+      <path d="M200 98l56 14-50 18Z" fill="#071014"/>
+      <path d="M206 100l6 9 6-7 6 9 6-6 6 8 6-5M210 126l5-8 6 6 6-8 6 6 5-7" fill="none" stroke="#e8f3ef" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M100 52l24-26 10 30Z" fill="#2c4247"/>
+      <circle cx="186" cy="78" r="8" fill="#e8f3ef"/><circle cx="188" cy="78" r="4" fill="#071014"/>
+      <path d="M70 80c30-20 70-26 100-18" fill="none" stroke="#7ea3a8" stroke-width="2" opacity=".5"/>
+    </symbol>
+    <symbol id="jelly" viewBox="0 0 200 260">
+      <g fill="none" stroke="#c8505d" stroke-width="2.2" opacity=".8">
+        <path d="M45 102c-6 30 8 50-2 80s6 50 0 70"/><path d="M70 104c6 28-6 48 4 72s-4 40 2 60"/><path d="M100 104c-4 40 10 70 2 150"/><path d="M130 104c-6 28 6 48-4 72s4 40-2 60"/><path d="M155 102c6 30-8 50 2 80s-6 50 0 70"/>
+      </g>
+      <path d="M20 90C20 28 180 28 180 90c0 10-10 14-20 10-10 8-20 8-30 0-10 8-20 8-30 0-10 8-20 8-30 0-10 8-20 8-30 0-10 4-20 0-20-10Z" fill="url(#gJ)"/>
+      <ellipse cx="100" cy="74" rx="46" ry="20" fill="#e0606e" opacity=".35"/>
+      <path d="M44 56c20-18 70-22 98-6" fill="none" stroke="#ff9aa4" stroke-width="3" opacity=".5"/>
+    </symbol>
+    <symbol id="dumbo" viewBox="0 0 220 200">
+      <ellipse cx="52" cy="72" rx="30" ry="18" transform="rotate(-25 52 72)" fill="#e9a48d"/>
+      <ellipse cx="168" cy="72" rx="30" ry="18" transform="rotate(25 168 72)" fill="#e9a48d"/>
+      <path d="M48 116c-14 40 22 66 34 40 10 26 34 26 38 0 6 26 30 26 38 0 14 26 46 0 34-40Z" fill="#c97660"/>
+      <path d="M50 118C40 40 180 40 170 118Z" fill="url(#gD)"/>
+      <path d="M50 118c4-10 16-20 30-22 10 10 50 10 60 0 14 2 26 12 30 22Z" fill="#b8644f" opacity=".5"/>
+      <circle cx="82" cy="96" r="8" fill="#2a120d"/><circle cx="138" cy="96" r="8" fill="#2a120d"/>
+      <circle cx="84" cy="93" r="2.5" fill="#fff"/><circle cx="140" cy="93" r="2.5" fill="#fff"/>
+      <path d="M80 60c14-12 46-14 62-2" fill="none" stroke="#ffd6c6" stroke-width="3" opacity=".6"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="root"><div class="boot" id="boot">ABYSS · กำลังโหลด React + Motion…</div></div>
+
+<script>addEventListener('error',e=>{const b=document.getElementById('boot');if(b)b.textContent='โหลดหน้าไม่สำเร็จ: '+(e.message||'ไฟล์ไลบรารีโหลดไม่ขึ้น')})</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/framer-motion@11.11.17/dist/framer-motion.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect,useRef,useCallback,memo}=React;
+const {motion,AnimatePresence,MotionConfig,useScroll,useSpring,useTransform,useMotionValue,useMotionTemplate,useInView,useAnimationFrame,useReducedMotion}=Motion;
+const gsap=window.gsap,ScrollTrigger=window.ScrollTrigger;
+if(gsap&&ScrollTrigger)gsap.registerPlugin(ScrollTrigger);
+
+/* ───────── lib/data.ts ───────── */
+const MAX=10935;
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const ZONES=[
+ {th:'แสงแดด',en:'Epipelagic',from:0,to:200,light:'แสงส่องถึง พืชสังเคราะห์แสงได้',temp:'20–30 °C (เขตร้อน)',pres:'1–21 atm',life:'แพลงก์ตอน ปลาทูน่า โลมา',c:'#0f7391'},
+ {th:'แสงสนธยา',en:'Mesopelagic',from:200,to:1000,light:'แสงเหลือไม่ถึง 1% เห็นได้แค่เงาสลัว',temp:'4–20 °C',pres:'21–101 atm',life:'ปลาตาถัง หมึกแวมไพร์ ปลาตะเกียง',c:'#0b5068'},
+ {th:'เที่ยงคืน',en:'Bathypelagic',from:1000,to:4000,light:'มืดสนิท มีแต่แสงจากสัตว์เรืองแสง',temp:'ราว 4 °C',pres:'101–401 atm',life:'ปลาตกเบ็ด แมงกะพรุน Atolla',c:'#083646'},
+ {th:'ห้วงลึก',en:'Abyssopelagic',from:4000,to:6000,light:'มืดสนิท อาหารหลักคือหิมะทะเลที่ร่วงลงมา',temp:'2–3 °C',pres:'401–601 atm',life:'หมึกดัมโบ้ ปลาขาตั้งกล้อง ปลิงทะเล',c:'#05232e'},
+ {th:'เหวลึก',en:'Hadalpelagic',from:6000,to:10935,light:'มีเฉพาะในร่องลึกก้นสมุทร',temp:'1–4 °C',pres:'601–1,100 atm',life:'แอมฟิพอดยักษ์ ปลาสเนลฟิช',c:'#021219'}];
+const CREATURES=[
+ {sym:'angler',vb:'0 0 300 200',th:'ปลาตกเบ็ด',en:'Anglerfish',depth:'ราว 1,000–4,000 ม.',body:'ตัวเมียมีก้านครีบที่ปลายเป็น "เบ็ด" เรืองแสง แสงมาจากแบคทีเรียที่อาศัยอยู่ข้างใน ใช้ล่อเหยื่อในความมืดสนิท ปากกว้างและกระเพาะยืดได้ จึงกลืนเหยื่อที่ใหญ่เกือบเท่าตัวเองได้',fact:'ตัวผู้ของบางชนิดตัวเล็กมาก และเกาะติดตัวเมียไปตลอดชีวิต'},
+ {sym:'jelly',vb:'0 0 200 260',th:'แมงกะพรุน Atolla',en:'Atolla jellyfish',depth:'ราว 1,000–4,000 ม.',body:'เมื่อถูกโจมตี มันจะกะพริบแสงสีน้ำเงินวนรอบตัวเหมือนสัญญาณกันขโมย เพื่อเรียกนักล่าที่ใหญ่กว่าให้มาจัดการกับผู้ที่กำลังโจมตีมัน',fact:'ตัวสีแดงเข้ม ซึ่งในน้ำลึกที่ไม่มีแสงสีแดงส่องถึง สีนี้แทบมองไม่เห็น'},
+ {sym:'dumbo',vb:'0 0 220 200',th:'หมึกดัมโบ้',en:'Dumbo octopus',depth:'ราว 1,000–7,000 ม.',body:'ได้ชื่อจากครีบคู่บนหัวที่ดูเหมือนหูช้าง ใช้กระพือว่ายน้ำช้า ๆ เหนือพื้นทะเล และกลืนเหยื่อทั้งตัว',fact:'เป็นหมึกที่พบลึกที่สุดกลุ่มหนึ่ง มีบันทึกที่ความลึกราว 7,000 ม.'}];
+const PLANS=[
+ {name:'ชิมลาง 300 ม.',price:'฿89,000',items:['ดำ 2 ชั่วโมง','โซนแสงแดดถึงขอบโซนสนธยา','วิดีโอ 4K จากโดมหน้าเรือ'],cta:'เลือกแพ็กเกจนี้'},
+ {name:'สนธยา 1,000 ม.',price:'฿690,000',items:['ดำ 6 ชั่วโมง ผ่าน 2 โซน','นักชีววิทยาทางทะเลร่วมทริป','ชุดภาพถ่ายสัตว์เรืองแสง'],cta:'จองแพ็กเกจนี้',best:true},
+ {name:'เหวลึก 10,935 ม.',price:'฿8,900,000',items:['ดำ 12 ชั่วโมง ถึงก้นร่องลึก','ฝึกเตรียมความพร้อม 5 วัน','ใบรับรองการดำลึกที่สุด'],cta:'ลงชื่อจองล่วงหน้า'}];
+const FX=[
+ ['Smooth scroll','ทั้งหน้า','Lenis','hooks/use-lenis.ts'],
+ ['Pinned horizontal scroll','โซนความลึก','GSAP ScrollTrigger','components/sections/zones.tsx'],
+ ['Spotlight','Hero','Aceternity UI','components/aceternity/spotlight.tsx'],
+ ['Particles','Hero (หิมะทะเล)','Magic UI','components/magicui/particles.tsx'],
+ ['Text Effect (blur-in)','หัวเรื่อง Hero','Motion Primitives','components/motion-primitives/text-effect.tsx'],
+ ['Text Shimmer','คำโปรย Hero','Motion Primitives','components/motion-primitives/text-shimmer.tsx'],
+ ['Scroll Progress','แถบบนสุด','Motion Primitives','components/motion-primitives/scroll-progress.tsx'],
+ ['Sliding Number','มาตรวัดความลึก','Motion Primitives','components/motion-primitives/sliding-number.tsx'],
+ ['Infinite Slider','แถบชื่อโซน','Motion Primitives','components/motion-primitives/infinite-slider.tsx'],
+ ['Animated Number','สถิติ, การ์ดเรือ','Motion Primitives','components/motion-primitives/animated-number.tsx'],
+ ['Tilt + Magic Card','การ์ดทุกใบ','Motion Primitives + Magic UI','components/ui/card.tsx'],
+ ['Text Scramble','โซนาร์, เมนูด้านบน','Motion Primitives','components/motion-primitives/text-scramble.tsx'],
+ ['Morphing Dialog (layoutId)','สัตว์ทะเลลึก','Motion Primitives','components/motion-primitives/morphing-dialog.tsx'],
+ ['Border Beam','แพ็กเกจแนะนำ','Magic UI','components/magicui/border-beam.tsx'],
+ ['Magnetic','ปุ่มจอง','Motion Primitives','components/motion-primitives/magnetic.tsx'],
+ ['In View reveal','หัวข้อทุกส่วน','Motion','components/motion-primitives/in-view.tsx']];
+const EASE=[.22,1,.36,1];
+
+/* ───────── hooks/use-lenis.ts ───────── */
+function useLenis(disabled){
+  const ref=useRef(null);
+  useEffect(()=>{
+    if(disabled||!window.Lenis||!gsap)return;
+    const lenis=new window.Lenis({lerp:.085});ref.current=lenis;
+    if(ScrollTrigger)lenis.on('scroll',ScrollTrigger.update);
+    const tick=t=>lenis.raf(t*1000);gsap.ticker.add(tick);gsap.ticker.lagSmoothing(0);
+    return()=>{gsap.ticker.remove(tick);lenis.destroy();ref.current=null};
+  },[disabled]);
+  return ref;
+}
+/* ───────── hooks/use-anchor-scroll.ts ───────── */
+function useAnchorScroll(lenisRef){
+  useEffect(()=>{
+    const onClick=e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href');const t=id.length>1&&document.querySelector(id);if(!t)return;e.preventDefault();
+      const l=lenisRef.current;l?l.scrollTo(t,{offset:-64,duration:1.8}):t.scrollIntoView({behavior:'smooth'})};
+    document.addEventListener('click',onClick);return()=>document.removeEventListener('click',onClick);
+  },[]);
+}
+/* ───────── hooks/use-scramble.ts ───────── */
+const GLYPHS='░▒▓<>/\\|=+*#0123456789ABCDEF';
+function useScramble(){
+  const [out,setOut]=useState(null);const raf=useRef(0);
+  const run=useCallback((text,dur=800)=>{cancelAnimationFrame(raf.current);const t0=performance.now(),n=text.length;
+    const step=now=>{const p=Math.min(1,(now-t0)/dur),k=Math.floor(p*n);let s=text.slice(0,k);
+      for(let i=k;i<n;i++)s+=/\s/.test(text[i])?text[i]:GLYPHS[Math.random()*GLYPHS.length|0];
+      setOut(s);if(p<1)raf.current=requestAnimationFrame(step)};
+    raf.current=requestAnimationFrame(step)},[]);
+  useEffect(()=>()=>cancelAnimationFrame(raf.current),[]);
+  return [out,run];
+}
+
+/* ───────── components/motion-primitives/text-effect.tsx ───────── */
+function TextEffect({segments,as='p',className,delay=0}){
+  const Tag=motion[as];
+  const item={hidden:{opacity:0,y:28,filter:'blur(14px)'},visible:{opacity:1,y:0,filter:'blur(0px)',transition:{duration:1.1,ease:EASE}}};
+  return <Tag className={className} initial="hidden" animate="visible" variants={{visible:{transition:{staggerChildren:.14,delayChildren:delay}}}}>
+    {segments.map((s,i)=>s==='\n'?<br key={i}/>:<motion.span key={i} className="w" variants={item}>{s}</motion.span>)}
+  </Tag>;
+}
+/* ───────── components/motion-primitives/text-shimmer.tsx ───────── */
+function TextShimmer({children,duration=3.6,className=''}){
+  return <p className={'shimmer '+className} style={{'--dur':duration+'s'}}>{children}</p>;
+}
+/* ───────── components/motion-primitives/text-scramble.tsx ───────── */
+function TextScramble({text,as:Tag='span',className,duration=800}){
+  const [out,run]=useScramble();const reduce=useReducedMotion();
+  useEffect(()=>{if(!reduce)run(text,duration)},[text]);
+  return <Tag className={className}>{out??text}</Tag>;
+}
+function ScrambleLink({href,children}){
+  const [out,run]=useScramble();const reduce=useReducedMotion();
+  return <a href={href} onPointerEnter={()=>{if(!reduce)run(children,500)}}>{out??children}</a>;
+}
+/* ───────── components/motion-primitives/sliding-number.tsx ───────── */
+function SlidingNumber({value,digits=5}){
+  const s=String(value).padStart(digits,'0'),lead=digits-String(value).length;
+  return <span className="sn" aria-label={fmt(value)}>{[...s].map((d,i)=>
+    <span key={i} className={'col'+(i<lead?' dim':'')} aria-hidden="true">
+      <motion.span className="strip" animate={{y:`${-d*10}%`}} transition={{type:'spring',stiffness:180,damping:24}}>
+        {[0,1,2,3,4,5,6,7,8,9].map(n=><i key={n}>{n}</i>)}
+      </motion.span>
+    </span>)}</span>;
+}
+/* ───────── components/motion-primitives/scroll-progress.tsx ───────── */
+function ScrollProgress(){
+  const {scrollYProgress}=useScroll();
+  const scaleX=useSpring(scrollYProgress,{stiffness:200,damping:40,restDelta:.001});
+  return <motion.div className="prog" style={{scaleX}} aria-hidden="true"/>;
+}
+/* ───────── components/motion-primitives/infinite-slider.tsx ───────── */
+function InfiniteSlider({children,duration=38}){
+  return <div className="slider" style={{'--d':duration+'s'}}><div className="mrow">
+    <div className="mset">{children}</div><div className="mset" aria-hidden="true">{children}</div>
+  </div></div>;
+}
+/* ───────── components/motion-primitives/animated-number.tsx ───────── */
+function AnimatedNumber({value}){
+  const ref=useRef(null);const inView=useInView(ref,{once:true,margin:'0px 0px -8% 0px'});const reduce=useReducedMotion();
+  const mv=useSpring(0,{stiffness:35,damping:18});const text=useTransform(mv,v=>fmt(v));
+  useEffect(()=>{if(inView)reduce?mv.jump(value):mv.set(value)},[inView]);
+  return <motion.span ref={ref}>{text}</motion.span>;
+}
+/* ───────── components/motion-primitives/magnetic.tsx ───────── */
+function Magnetic({children,intensity=.35}){
+  const ref=useRef(null);const spring={stiffness:150,damping:12,mass:.3};
+  const x=useSpring(0,spring),y=useSpring(0,spring);
+  const move=e=>{if(e.pointerType!=='mouse')return;const r=ref.current.getBoundingClientRect();x.set((e.clientX-r.left-r.width/2)*intensity);y.set((e.clientY-r.top-r.height/2)*intensity)};
+  return <motion.span ref={ref} className="magnet" style={{x,y}} onPointerMove={move} onPointerLeave={()=>{x.set(0);y.set(0)}}>{children}</motion.span>;
+}
+/* ───────── components/motion-primitives/in-view.tsx ───────── */
+const reveal={initial:{opacity:0,y:44},whileInView:{opacity:1,y:0},viewport:{once:true,margin:'0px 0px -8% 0px'},transition:{duration:1,ease:EASE}};
+function InView({children,className,as='div'}){const Tag=motion[as];return <Tag className={className} {...reveal}>{children}</Tag>}
+
+/* ───────── components/ui/card.tsx  (Tilt · Motion Primitives + MagicCard · Magic UI) ───────── */
+function Card({as='article',className='',tilt=true,style,children,...rest}){
+  const ref=useRef(null);const C=motion[as];
+  const mx=useMotionValue(50),my=useMotionValue(50);
+  const rX=useSpring(0,{stiffness:220,damping:22}),rY=useSpring(0,{stiffness:220,damping:22});
+  const glow=useMotionTemplate`radial-gradient(380px circle at ${mx}% ${my}%, rgba(70,240,210,.16), transparent 60%)`;
+  const move=e=>{const r=ref.current.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;mx.set(px*100);my.set(py*100);
+    if(tilt&&e.pointerType==='mouse'){rX.set((.5-py)*7);rY.set((px-.5)*9)}};
+  return <C ref={ref} className={'card '+className} style={tilt?{rotateX:rX,rotateY:rY,transformPerspective:1000,...style}:style}
+    onPointerMove={move} onPointerLeave={()=>{rX.set(0);rY.set(0)}} {...rest}>
+    <motion.span className="glowbg" style={{background:glow}} aria-hidden="true"/>{children}
+  </C>;
+}
+/* ───────── components/magicui/border-beam.tsx ───────── */
+function BorderBeam({duration=4}){return <span className="beam" style={{'--d':duration+'s'}} aria-hidden="true"/>}
+
+/* ───────── components/magicui/particles.tsx ───────── */
+function Particles({mouse,active,density=7500,color='#d4f3ec'}){
+  const ref=useRef(null);const on=useRef(active);on.current=active;const reduce=useReducedMotion();
+  useEffect(()=>{
+    const cv=ref.current,ctx=cv.getContext('2d');let W=0,H=0,parts=[],raf=0;
+    const mk=any=>({x:Math.random()*W,y:any?Math.random()*H:-4,r:Math.random()*1.6+.4,vy:Math.random()*.3+.08,vx:(Math.random()-.5)*.15,a:Math.random()*.5+.2,ph:Math.random()*6.28});
+    const size=()=>{const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);parts=Array.from({length:Math.min(170,Math.round(W*H/density))},()=>mk(true))};
+    const draw=t=>{ctx.clearRect(0,0,W,H);ctx.fillStyle=color;const m=mouse.current;
+      for(const p of parts){if(!reduce){p.y+=p.vy;p.x+=p.vx+Math.sin(t/1500+p.ph)*.12;const dx=p.x-m.x,dy=p.y-m.y,d2=dx*dx+dy*dy;
+        if(d2<8100){const d=Math.sqrt(d2)||1,f=(8100-d2)/8100*1.4;p.x+=dx/d*f;p.y+=dy/d*f}
+        if(p.y>H+4||p.x<-6||p.x>W+6)Object.assign(p,mk(false))}
+        ctx.globalAlpha=p.a;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill()}ctx.globalAlpha=1};
+    const loop=t=>{if(on.current)draw(t);raf=requestAnimationFrame(loop)};
+    const ro=new ResizeObserver(()=>{size();draw(0)});ro.observe(cv);
+    if(!reduce)raf=requestAnimationFrame(loop);
+    return()=>{cancelAnimationFrame(raf);ro.disconnect()};
+  },[]);
+  return <canvas ref={ref} aria-hidden="true"/>;
+}
+/* ───────── components/aceternity/spotlight.tsx ───────── */
+function Spotlight({x,y}){
+  const bg=useMotionTemplate`radial-gradient(circle var(--r) at ${x}% ${y}%, rgba(2,14,19,0) 0%, rgba(2,14,19,.45) 50%, rgba(2,14,19,.9) 100%)`;
+  return <motion.div className="dark" style={{background:bg}} aria-hidden="true"/>;
+}
+
+/* ───────── components/sections/nav.tsx ───────── */
+function Nav(){
+  return <header className="nav">
+    <a className="logo" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="#46f0d2" strokeWidth="2"/><circle cx="13" cy="13" r="4" fill="#ff6b57"/></svg>ABYSS</a>
+    <nav aria-label="หลัก"><ScrambleLink href="#zones">โซนความลึก</ScrambleLink><ScrambleLink href="#sub">เรือดำน้ำ</ScrambleLink><ScrambleLink href="#life">สัตว์ทะเลลึก</ScrambleLink><ScrambleLink href="#book">แพ็กเกจ</ScrambleLink></nav>
+    <Magnetic><a className="btn" href="#book">จองที่นั่ง</a></Magnetic>
+  </header>;
+}
+/* ───────── components/sections/depth-gauge.tsx ───────── */
+function DepthGauge(){
+  const {scrollYProgress}=useScroll();const [d,setD]=useState(0);
+  useEffect(()=>scrollYProgress.on('change',v=>setD(Math.round(Math.min(1,Math.max(0,v))*MAX))),[]);
+  const zone=ZONES.find(z=>d<=z.to)||ZONES[4];
+  return <aside className="gauge" aria-label="มาตรวัดความลึกตามการเลื่อนหน้า">
+    <small>ความลึก</small><div className="track"><motion.div className="fill" style={{scaleY:scrollYProgress}}/></div>
+    <SlidingNumber value={d}/><small>เมตร</small><span className="zname">{zone.th}</span>
+  </aside>;
+}
+/* ───────── components/sections/hero.tsx ───────── */
+function Hero(){
+  const ref=useRef(null);const inView=useInView(ref);const reduce=useReducedMotion();
+  const mouse=useRef({x:-999,y:-999}),last=useRef(-1e9);
+  const tx=useMotionValue(62),ty=useMotionValue(42);
+  const sx=useSpring(tx,{stiffness:50,damping:16}),sy=useSpring(ty,{stiffness:50,damping:16});
+  useAnimationFrame(t=>{if(!inView||reduce||performance.now()-last.current<2500)return;tx.set(60+20*Math.sin(t/2300));ty.set(42+16*Math.sin(t/1700+1))});
+  const move=e=>{const r=ref.current.getBoundingClientRect();tx.set((e.clientX-r.left)/r.width*100);ty.set((e.clientY-r.top)/r.height*100);mouse.current={x:e.clientX-r.left,y:e.clientY-r.top};last.current=performance.now()};
+  const fade=d=>({initial:{opacity:0,y:16},animate:{opacity:1,y:0},transition:{delay:d,duration:.8,ease:EASE}});
+  return <section className="hero" id="top" ref={ref} onPointerMove={move} onPointerLeave={()=>{mouse.current={x:-999,y:-999}}}>
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="1440" height="900" fill="#0a3442"/><path d="M0 0h1440v900H0Z" fill="url(#gB)" opacity=".15"/>
+      <path d="M0 790c120-40 220-20 330-50s200-10 300 20 250-30 380-40 280 30 430 10V900H0Z" fill="#05232c"/>
+      <path d="M0 830c160-30 320 0 470-20s300 20 480 0 330-10 490 10V900H0Z" fill="#031920"/>
+      <g className="bob"><use href="#jelly" x="560" y="110" width="250" height="325"/></g>
+      <use href="#angler" x="820" y="400" width="480" height="320"/>
+      <use href="#dumbo" x="1150" y="130" width="200" height="182"/>
+      <use href="#jelly" x="150" y="90" width="120" height="156" opacity=".75"/>
+    </svg>
+    <Spotlight x={sx} y={sy}/>
+    <svg className="glow" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <circle cx="1220" cy="448" r="46" fill="url(#halo)"/><circle cx="1220" cy="448" r="7" fill="#c9fff4"/>
+      {[610,635,660,685,710,735,760].map((x,i)=><circle key={x} cx={x} cy={235+[0,5,8,9,8,5,0][i]} r="5" fill="#5ab8ff"/>)}
+      {[176,198,222,244].map((x,i)=><circle key={x} cx={x} cy={150+[0,3,3,0][i]} r="3" fill="#5ab8ff"/>)}
+    </svg>
+    <Particles mouse={mouse} active={inView}/>
+    <div className="hcopy">
+      <motion.span className="tag" {...fade(.1)}>Spotlight · Aceternity UI + Particles · Magic UI</motion.span>
+      <TextEffect as="h1" segments={['ดำดิ่งสู่','ที่ที่แสงอาทิตย์','\n','ไม่เคย','ไปถึง']} delay={.2}/>
+      <motion.div {...fade(.95)}><TextShimmer>ลงไปลึก 10,935 เมตร กับเรือดำน้ำ ABYSS-1</TextShimmer></motion.div>
+      <motion.div className="cta" {...fade(1.1)}><Magnetic><a className="btn" href="#book">จองการดำดิ่ง</a></Magnetic><a className="ghost" href="#zones">ดูโซนความลึก</a></motion.div>
+    </div>
+    <span className="hint">ขยับเมาส์เพื่อส่องไฟ</span>
+  </section>;
+}
+/* ───────── components/sections/zone-marquee.tsx ───────── */
+function ZoneMarquee(){
+  return <div className="marq" aria-label="โซนความลึกของมหาสมุทร">
+    <InfiniteSlider>{ZONES.map(z=><span key={z.en}>{z.en}<em>{fmt(z.from)}–{fmt(z.to)} ม.</em></span>)}</InfiniteSlider>
+    <span className="tag">Infinite Slider · Motion Primitives (ชี้เมาส์เพื่อหยุด)</span>
+  </div>;
+}
+/* ───────── components/sections/zones.tsx  (GSAP ScrollTrigger pin) ───────── */
+const Zones=memo(function Zones(){
+  const sec=useRef(null),track=useRef(null),wrap=useRef(null);const reduce=useReducedMotion();
+  useEffect(()=>{
+    if(!gsap||!ScrollTrigger||reduce)return;
+    const mm=gsap.matchMedia();
+    mm.add('(min-width: 900px)',()=>{const s=sec.current,t=track.current;s.classList.add('pinned');
+      const dist=()=>Math.max(0,t.scrollWidth-s.clientWidth);
+      gsap.timeline({scrollTrigger:{trigger:s,start:'top top',end:()=>'+='+dist(),pin:true,scrub:1,invalidateOnRefresh:true}})
+        .to(t,{x:()=>-dist(),ease:'none'},0).to(s,{backgroundColor:'#010709',ease:'none'},0);
+      return()=>s.classList.remove('pinned')});
+    const refresh=()=>ScrollTrigger.refresh();const id=setTimeout(refresh,800);addEventListener('load',refresh);
+    return()=>{mm.revert();clearTimeout(id);removeEventListener('load',refresh)};
+  },[reduce]);
+  const step=d=>{const c=track.current.firstElementChild;wrap.current.scrollBy({left:d*(c.offsetWidth+20),behavior:reduce?'auto':'smooth'})};
+  return <div><section className="zones" id="zones" ref={sec}>
+    <div className="head">
+      <span className="tag">Pinned horizontal scroll · GSAP ScrollTrigger + Lenis</span>
+      <h2>ห้าชั้นของความมืด</h2>
+      <p className="lead" style={{color:'#cfe6e2'}}>เลื่อนลงเพื่อดำผ่านทีละโซน ส่วนนี้ถูกตรึงไว้กับจอ แล้วการ์ดจะเลื่อนไปทางขวาแทน สีพื้นหลังจะมืดลงตามความลึก</p>
+      <div className="znav"><button type="button" aria-label="โซนก่อนหน้า" onClick={()=>step(-1)}>‹</button><button type="button" aria-label="โซนถัดไป" onClick={()=>step(1)}>›</button></div>
+    </div>
+    <div className="zwrap" ref={wrap} tabIndex={0} aria-label="การ์ดโซนความลึก" onKeyDown={e=>{if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}}}>
+      <div className="ztrack" ref={track}>{ZONES.map(z=><article key={z.en} className="zc" style={{background:`linear-gradient(160deg,${z.c},#020e13 130%)`}}>
+        <div className="rng">{fmt(z.from)}–{fmt(z.to)} <small>ม.</small></div>
+        <div className="dbar" aria-hidden="true"><i style={{left:z.from/MAX*100+'%',width:Math.max(2,(z.to-z.from)/MAX*100)+'%'}}/></div>
+        <h3>โซน{z.th}<span>{z.en}</span></h3>
+        <dl><dt>แสง</dt><dd>{z.light}</dd><dt>อุณหภูมิ</dt><dd>{z.temp}</dd><dt>แรงดัน</dt><dd>{z.pres}</dd><dt>พบ</dt><dd>{z.life}</dd></dl>
+      </article>)}</div>
+    </div>
+  </section></div>;
+});
+/* ───────── components/sections/stats.tsx ───────── */
+function Stats(){
+  const rows=[[10935,'ม.','จุดลึกที่สุดที่รู้จัก Challenger Deep ร่องลึกมาเรียนา (ค่าโดยประมาณ)'],[1100,'เท่า','แรงดันที่ก้นร่องลึก เทียบกับที่ผิวน้ำ'],[76,'%','ของสัตว์ในมวลน้ำที่สำรวจพบ เรืองแสงได้ (Martini & Haddock, 2017)'],[4,'°C','อุณหภูมิโดยประมาณของน้ำทะเลลึกส่วนใหญ่ ตลอดทั้งปี']];
+  return <section className="band"><div className="wrap">
+    <InView className="head"><span className="tag">Animated Number · Motion Primitives</span><h2>ตัวเลขจากก้นมหาสมุทร</h2></InView>
+    <InView className="stats">{rows.map(([v,u,t])=><div className="st" key={t}><b><AnimatedNumber value={v}/><small>{u}</small></b><p>{t}</p></div>)}</InView>
+  </div></section>;
+}
+/* ───────── components/sections/sonar-card.tsx ───────── */
+const hex=()=>(Math.random()*255|0).toString(16).toUpperCase().padStart(2,'0');
+const sonarText=()=>Array.from({length:3},()=>`TGT-${hex()} · ${String(Math.random()*10900|0).padStart(4,'0')} m · BRG ${String(Math.random()*360|0).padStart(3,'0')}°`).join('\n');
+function SonarReadout(){
+  const ref=useRef(null);const inView=useInView(ref);const reduce=useReducedMotion();
+  const [text,setText]=useState('TGT-4F · 0312 m · BRG 047°\nTGT-A2 · 1180 m · BRG 212°\nTGT-9C · 0874 m · BRG 301°');
+  useEffect(()=>{if(!inView||reduce)return;const id=setInterval(()=>setText(sonarText()),2800);return()=>clearInterval(id)},[inView]);
+  return <div ref={ref}><TextScramble as="div" className="ro" text={text} duration={900}/></div>;
+}
+/* ───────── components/sections/submarine.tsx ───────── */
+function Submarine(){
+  return <section className="band" id="sub" style={{paddingTop:0}}><div className="wrap">
+    <InView className="head"><span className="tag">Bento Grid + Magic Card · Magic UI · Tilt · Motion Primitives</span><h2>ABYSS-1 เรือที่สร้างมาเพื่อความมืด</h2><p className="lead">ชี้เมาส์บนการ์ดเพื่อดูแสงที่ตามเคอร์เซอร์และการเอียงแบบ 3D</p></InView>
+    <div className="bento">
+      <Card className="big" {...reveal}><span className="chip">Tilt + Magic Card</span>
+        <svg viewBox="0 0 480 300" role="img" aria-label="ภาพวาดเรือดำน้ำ ABYSS-1">
+          <path d="M380 140 480 80v130Z" fill="url(#gB)"/>
+          <path d="M120 226 104 252M330 226l16 26M90 252h280" stroke="#8fb3ae" strokeWidth="5" strokeLinecap="round"/>
+          <rect x="60" y="120" width="40" height="40" rx="8" fill="#2c4247"/><rect x="200" y="44" width="70" height="30" rx="8" fill="#2c4247"/>
+          <rect x="90" y="66" width="300" height="164" rx="70" fill="url(#gH)"/>
+          <path d="M90 160h300c0 40-31 70-70 70H160c-39 0-70-30-70-70Z" fill="#8f2a1e" opacity=".55"/>
+          <path d="M120 92h220" stroke="#ffc2b5" strokeWidth="5" strokeLinecap="round" opacity=".7"/>
+          <circle cx="306" cy="142" r="38" fill="#e4f3f0"/><circle cx="306" cy="142" r="30" fill="#0b2a33"/>
+          <path d="M290 126a22 22 0 0 1 26-6" stroke="#9fe" strokeWidth="4" fill="none" strokeLinecap="round" opacity=".7"/>
+          <circle cx="384" cy="140" r="9" fill="#c9fff4"/><circle cx="384" cy="140" r="26" fill="url(#halo)"/>
+          <text x="140" y="190" fill="#fff" fontFamily="Chakra Petch, sans-serif" fontSize="22" fontWeight="600">ABYSS-1</text>
+        </svg>
+        <div><h3>ห้องโดยสารทรงกลมไทเทเนียม</h3><p>ออกแบบให้รับแรงดันได้ถึงราว 1,100 atm ซึ่งเท่ากับแรงดันที่ก้นร่องลึกมาเรียนา</p></div>
+      </Card>
+      <Card className="wide" {...reveal}>
+        <div className="radar" aria-hidden="true"><div className="sweep"/><i className="blip" style={{left:'62%',top:'30%'}}/><i className="blip" style={{left:'28%',top:'64%',animationDelay:'-1s'}}/><i className="blip" style={{left:'70%',top:'72%',animationDelay:'-2s'}}/></div>
+        <div><span className="chip" style={{position:'static'}}>Text Scramble · Motion Primitives</span><h3 style={{marginTop:8}}>โซนาร์ 360° แบบสด</h3><SonarReadout/></div>
+      </Card>
+      <Card {...reveal}><div className="num"><AnimatedNumber value={3}/><small>+1</small></div><h3>ที่นั่ง</h3><p>ผู้โดยสาร 3 คน และนักบินผู้เชี่ยวชาญ 1 คน</p></Card>
+      <Card {...reveal}><div className="num"><AnimatedNumber value={12}/><small>ชม.</small></div><h3>ต่อการดำ</h3><p>ลงถึงก้นร่องลึกราว 4 ชม. ขึ้นอีกราว 4 ชม.</p></Card>
+    </div>
+  </div></section>;
+}
+/* ───────── components/motion-primitives/morphing-dialog.tsx ───────── */
+const morph={type:'spring',bounce:.12,duration:.6};
+function CreatureCard({c,i,onOpen}){
+  return <Card as="button" type="button" tilt={false} className="cc" layoutId={'card-'+i} style={{borderRadius:24}} transition={morph} onClick={e=>onOpen(i,e.currentTarget)} aria-haspopup="dialog">
+    <motion.svg layoutId={'art-'+i} viewBox={c.vb} aria-hidden="true"><use href={'#'+c.sym}/></motion.svg>
+    <span className="dep">{c.depth}</span><motion.h3 layoutId={'title-'+i}>{c.th}</motion.h3><p>{c.en} · คลิกเพื่อดูรายละเอียด</p>
+  </Card>;
+}
+function CreatureDialog({i,onClose}){
+  const c=CREATURES[i];const closeRef=useRef(null);
+  useEffect(()=>{closeRef.current&&closeRef.current.focus();const k=e=>{if(e.key==='Escape')onClose()};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[]);
+  const fadeIn=d=>({initial:{opacity:0,y:12},animate:{opacity:1,y:0,transition:{delay:d,duration:.4}},exit:{opacity:0,transition:{duration:.1}}});
+  return <div className="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-title" data-lenis-prevent="">
+    <motion.div className="dback" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={onClose}/>
+    <motion.div className="dpanel" layoutId={'card-'+i} style={{borderRadius:28}} transition={morph}>
+      <button ref={closeRef} className="dclose" type="button" aria-label="ปิด" onClick={onClose}>✕</button>
+      <motion.svg layoutId={'art-'+i} viewBox={c.vb} aria-hidden="true"><use href={'#'+c.sym}/></motion.svg>
+      <div className="dbody">
+        <motion.span className="tag" {...fadeIn(.2)}>{c.en} · {c.depth}</motion.span>
+        <motion.h3 id="dlg-title" layoutId={'title-'+i}>{c.th}</motion.h3>
+        <motion.p style={{color:'var(--mute)'}} {...fadeIn(.26)}>{c.body}</motion.p>
+        <motion.p className="fact" {...fadeIn(.32)}>{c.fact}</motion.p>
+      </div>
+    </motion.div>
+  </div>;
+}
+/* ───────── components/sections/creatures.tsx ───────── */
+function Creatures({onOpen}){
+  return <section className="band" id="life" style={{paddingTop:0}}><div className="wrap">
+    <InView className="head"><span className="tag">Morphing Dialog · Motion Primitives</span><h2>คนที่คุณจะได้เจอข้างล่าง</h2><p className="lead">คลิกการ์ด แล้วการ์ดจะขยายตัวกลายเป็นหน้าต่างรายละเอียด ด้วย layoutId ของ Motion</p></InView>
+    <div className="cgrid">{CREATURES.map((c,i)=><InView key={c.sym}><CreatureCard c={c} i={i} onOpen={onOpen}/></InView>)}</div>
+  </div></section>;
+}
+/* ───────── components/sections/pricing.tsx ───────── */
+function Pricing(){
+  return <section className="band" id="book" style={{paddingTop:0}}><div className="wrap">
+    <InView className="head"><span className="tag">Border Beam · Magic UI + Magnetic · Motion Primitives</span><h2>เลือกความลึกของคุณ</h2></InView>
+    <div className="plans">{PLANS.map(p=><Card key={p.name} className="plan" {...reveal}>
+      {p.best&&<BorderBeam/>}{p.best&&<span className="best">แนะนำ</span>}
+      <h3>{p.name}</h3><div className="price">{p.price}</div>
+      <ul>{p.items.map(t=><li key={t}>{t}</li>)}</ul>
+      {p.best?<Magnetic><a className="btn" href="#book">{p.cta}</a></Magnetic>:<a className="ghost" href="#book">{p.cta}</a>}
+    </Card>)}</div>
+    <p className="note">ABYSS เป็นแบรนด์สมมติ ข้อมูลเรือและราคาเป็นตัวอย่างสำหรับโชว์เอฟเฟกต์ ส่วนข้อมูลโซนและสัตว์ทะเลเป็นข้อมูลจริงโดยประมาณ</p>
+  </div></section>;
+}
+/* ───────── components/sections/effects-table.tsx ───────── */
+function EffectsTable(){
+  const H=['เอฟเฟกต์','ใช้ตรงไหน','Library','ไฟล์ใน Next.js'];
+  return <section className="band" style={{paddingTop:0}}><div className="wrap">
+    <InView className="head"><h2>เอฟเฟกต์ไหน มาจาก Library ไหน</h2><p className="lead">หน้านี้เขียนด้วย React + Motion + GSAP + Lenis โดยแบ่งโค้ดเป็นคอมโพเนนต์ตามโครงสร้างโปรเจกต์ Next.js คอลัมน์สุดท้ายคือไฟล์ที่แต่ละคอมโพเนนต์จะไปอยู่</p></InView>
+    <InView className="scroll"><table className="stack"><thead><tr>{H.map(h=><th key={h}>{h}</th>)}</tr></thead>
+      <tbody>{FX.map(r=><tr key={r[0]}>{r.map((v,j)=><td key={j} data-l={H[j]} className={j===2?'lib':undefined}>{j===3?<code>{v}</code>:v}</td>)}</tr>)}</tbody></table></InView>
+  </div></section>;
+}
+function Footer(){
+  return <footer className="band" style={{paddingBottom:24}}><div className="wrap">
+    <div className="fgrid"><span>ติดต่อ (ตัวอย่าง): hello@abyss.example · 02 555 0199</span><span>Combo 3: Next.js + Tailwind + Magic UI / Aceternity UI + Motion Primitives + Motion + Lenis + GSAP</span></div>
+    <div className="huge" aria-hidden="true">ABYSS</div>
+  </div></footer>;
+}
+
+/* ───────── app/page.tsx ───────── */
+function App(){
+  const reduce=useReducedMotion();const lenis=useLenis(reduce);useAnchorScroll(lenis);
+  const [open,setOpen]=useState(null);const opener=useRef(null);
+  const onOpen=useCallback((i,el)=>{opener.current=el;setOpen(i)},[]);
+  const onClose=useCallback(()=>setOpen(null),[]);
+  useEffect(()=>{const l=lenis.current;if(l)open!==null?l.stop():l.start();if(open===null&&opener.current){const el=opener.current;setTimeout(()=>el.focus({preventScroll:true}),650)}},[open]);
+  return <MotionConfig reducedMotion="user">
+    <ScrollProgress/><Nav/><DepthGauge/>
+    <main><Hero/><ZoneMarquee/><Zones/><Stats/><Submarine/><Creatures onOpen={onOpen}/><Pricing/><EffectsTable/></main>
+    <Footer/>
+    <AnimatePresence>{open!==null&&<CreatureDialog key="dlg" i={open} onClose={onClose}/>}</AnimatePresence>
+  </MotionConfig>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

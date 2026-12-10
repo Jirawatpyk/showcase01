@@ -1,0 +1,112 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { setScrollLocked } from "@/hooks/use-lenis";
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+
+/** Give an opener `data-focus-key="x"` so focus can find its replacement if the opener re-mounts while the dialog is open. */
+function resolveOpener(opener: HTMLElement | null): HTMLElement | null {
+  if (!opener) return null;
+  if (opener.isConnected) return opener;
+  const key = opener.dataset.focusKey;
+  return key ? document.querySelector<HTMLElement>(`[data-focus-key="${CSS.escape(key)}"]`) : null;
+}
+
+/**
+ * Accessible modal behaviour for a custom dialog element:
+ * focus moves in and is trapped, Esc closes, page scroll is locked (ref-counted, so stacked dialogs are safe),
+ * focus returns to the opener, and the Android/browser Back button closes it
+ * (a history entry is pushed while open).
+ *
+ * StrictMode-safe: in development React mounts → cleans up → mounts effects again. The history entry is
+ * pushed once per dialog instance and only removed when the dialog has really unmounted.
+ */
+export function useDialog(open: boolean, onClose: () => void, opts: { historyUrl?: string; returnFocus?: HTMLElement | null } = {}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  const returnFocusRef = useRef(opts.returnFocus);
+  const pushedRef = useRef(false);
+  const mountedRef = useRef(false);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+    returnFocusRef.current = opts.returnFocus;
+  });
+
+  useEffect(() => {
+    if (!open) return;
+    mountedRef.current = true;
+    const active = document.activeElement as HTMLElement | null;
+    const opener = returnFocusRef.current ?? (active && active !== document.body ? active : null);
+    const node = ref.current;
+    setScrollLocked(true);
+
+    if (opts.historyUrl && !pushedRef.current) {
+      try {
+        history.pushState({ ltDialog: true }, "", opts.historyUrl);
+        pushedRef.current = true;
+      } catch {
+        /* sandboxed frames may refuse pushState — the dialog still works, just without a URL */
+      }
+    }
+    const onPop = () => {
+      // Back button: the browser already removed our entry.
+      pushedRef.current = false;
+      onCloseRef.current();
+    };
+    // Only a dialog that owns a history entry reacts to Back. Otherwise another dialog removing
+    // its own entry (room dialog → booking sheet) would close this one too.
+    const listensToBack = pushedRef.current;
+    if (listensToBack) window.addEventListener("popstate", onPop);
+
+    const focusFirst = window.setTimeout(() => {
+      const first = node?.querySelector<HTMLElement>("[data-autofocus]") ?? node?.querySelector<HTMLElement>(FOCUSABLE);
+      first?.focus();
+    }, 60);
+
+    const onKey = (e: KeyboardEvent) => {
+      // When dialogs overlap (room dialog closing while the booking sheet opens), only the one holding focus reacts.
+      const owner = document.activeElement?.closest('[role="dialog"]');
+      if (owner && owner !== node) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onCloseRef.current();
+      } else if (e.key === "Tab" && node) {
+        const items = [...node.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent !== null);
+        if (items.length === 0) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", onKey);
+
+    return () => {
+      mountedRef.current = false;
+      window.clearTimeout(focusFirst);
+      document.removeEventListener("keydown", onKey);
+      if (listensToBack) window.removeEventListener("popstate", onPop);
+      setScrollLocked(false);
+      window.setTimeout(() => {
+        if (mountedRef.current) return; // StrictMode re-mount: the dialog is still open
+        // Closed by button/Esc: remove the history entry we added.
+        if (pushedRef.current) {
+          pushedRef.current = false;
+          history.back();
+        }
+        // Don't steal focus from another dialog that opened meanwhile (e.g. room → booking sheet).
+        const current = document.activeElement;
+        if (current && current !== document.body && !node?.contains(current) && current.closest('[role="dialog"]')) return;
+        resolveOpener(opener)?.focus({ preventScroll: true });
+      }, 30);
+    };
+  }, [open, opts.historyUrl]);
+
+  return ref;
+}

@@ -1,0 +1,223 @@
+@import "tailwindcss";
+
+/* ───────────────────────────────────────────────
+   BRAND TOKENS — change these to rebrand the template.
+   Contrast-checked (WCAG AA) pairs are noted.
+   ─────────────────────────────────────────────── */
+@theme {
+  --color-sand: #f6f1e8;        /* page background */
+  --color-sand-2: #ece4d6;      /* alt section background */
+  --color-ink: #0f2a33;         /* text on sand 13.3:1 */
+  --color-ink-70: #546669;      /* secondary text on sand 5.4:1 */
+  --color-ink-55: #778484;      /* form borders 3.5:1 */
+  --color-line: #dad9d2;        /* decorative dividers only */
+  --color-sea: #246f75;         /* links/icons on sand 5.2:1, white on sea 5.8:1 */
+  --color-sea-light: #6cc0c6;   /* sea accent on ink 7.1:1 */
+  --color-cta: #b25126;         /* white text 5.1:1 — primary button on light bg */
+  --color-cta-hover: #9a4521;
+  --color-sunset: #d9774b;      /* accent on ink 4.8:1 (dark sections only) */
+
+  --font-display: var(--font-fraunces), var(--font-serif-thai), ui-serif, Georgia, serif;
+  --font-sans: var(--font-plex-thai), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-sand);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem; /* anchors land below the sticky header */
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1.0625rem; /* 17px — Thai needs a bit more size */
+    line-height: 1.7;
+    /* Thai has no spaces: let the browser's Thai dictionary find word breaks. Never break-all. */
+    word-break: normal;
+    overflow-wrap: break-word;
+    /* safety net against sideways scrolling on phones; clip (not hidden) keeps position: sticky working */
+    overflow-x: clip;
+  }
+  :lang(en) body,
+  body:lang(en) {
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    line-height: 1.35; /* Thai headings need room for upper/lower vowels */
+    font-weight: 500;
+  }
+  :lang(en) h1,
+  :lang(en) h2,
+  :lang(en) h3 {
+    line-height: 1.1;
+  }
+  /* Thai h1 sizing (Noto Serif Thai is optically larger than Fraunces) is done per heading with
+     the [&:lang(th)]: variant, because utility classes would override a base-layer rule here. */
+  ::selection {
+    background: var(--color-sea);
+    color: white;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-sand);
+  }
+}
+
+@layer components {
+  .eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-sea);
+  }
+  .eyebrow:lang(en) {
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .btn-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0 1.5rem;
+    border-radius: 999px;
+    background: var(--color-cta);
+    color: #fff;
+    font-weight: 600;
+    transition: background-color 0.2s var(--ease-out-soft), transform 0.2s var(--ease-out-soft);
+  }
+  .btn-cta:hover {
+    background: var(--color-cta-hover);
+  }
+  .btn-cta:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--color-sand);
+  }
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1.25rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-ink-55);
+    font-weight: 500;
+    transition: background-color 0.2s;
+  }
+  .btn-ghost:hover {
+    background: color-mix(in oklab, var(--color-ink) 6%, transparent);
+  }
+  .container-x {
+    width: min(100% - 2.5rem, 1200px);
+    margin-inline: auto;
+  }
+  .section-y {
+    padding-block: clamp(4rem, 9vw, 7.5rem);
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+}
+
+/* Hero image: one slow, subtle zoom (no loop) */
+@keyframes kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+.kenburns {
+  animation: kenburns 20s var(--ease-out-soft) forwards;
+}
+
+/* Infinite review marquee — pure CSS so it costs no JS per frame */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee 60s linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track,
+.marquee[data-paused="true"] .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Day story: reserve the pinned scroll length before JS loads (must match PIN_QUERY in day-story.tsx) */
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .day-wrap {
+    height: 250vh;
+  }
+}
+
+/* Border beam (components/motion-primitives/border-beam.tsx) */
+@property --beam-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.border-beam {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: conic-gradient(from var(--beam-a), transparent 0 70%, var(--color-sunset) 85%, var(--color-sea-light) 93%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: beam-spin var(--beam-d, 6s) linear infinite;
+}
+@keyframes beam-spin {
+  to {
+    --beam-a: 360deg;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kenburns,
+  .marquee-track {
+    animation: none;
+  }
+  .border-beam {
+    animation: none;
+    --beam-a: 200deg;
+  }
+  /* Review strip becomes a normal swipeable list */
+  .marquee {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  .marquee-dup,
+  .marquee-toggle {
+    display: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

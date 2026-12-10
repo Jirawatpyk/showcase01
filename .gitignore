@@ -1,0 +1,16 @@
+# dependencies & build output
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# local tooling / settings
+.claude/
+.playwright-mcp/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# secrets
+.env*
