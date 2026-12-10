@@ -6,7 +6,8 @@ import type { Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
 import { Photo } from "@/components/ui/photo";
 import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
-
+import { Button } from "@/components/ui/button";
+import { surfaceClass } from "@/components/ui/surface";
 const IMAGES = ["/images/yoga.webp", "/images/longtail.webp", "/images/sunset-bar.webp", "/images/dinner.webp"];
 
 /** Pre-built sky gradients, cross-faded by opacity (cheap for the GPU, no background interpolation). */
@@ -74,7 +75,7 @@ function Panel({
         if (e.currentTarget.matches(":focus-visible")) onFocus?.();
       }}
       aria-label={`${m.time} ${m.title}`}
-      className="group relative w-[min(80vw,420px)] shrink-0 snap-center overflow-hidden rounded-panel bg-paper text-ink shadow-card outline-offset-4"
+      className={`group relative w-[min(80vw,420px)] shrink-0 snap-center overflow-hidden outline-offset-4 ${surfaceClass({ elevation: "card", padding: "none" })}`}
     >
       <div className="overflow-hidden">
         {/* oversized horizontally when drifting, so the slide never shows an edge */}
@@ -250,9 +251,9 @@ function Pinned({ dict }: { dict: DayDict }) {
                 </motion.span>
               </AnimatePresence>
             </motion.p>
-            <a href="#experiences" className="btn-quiet bg-paper/70 text-ink backdrop-blur">
+            <Button href="#experiences" variant="glass">
               {dict.skip}
-            </a>
+            </Button>
           </div>
         </div>
 

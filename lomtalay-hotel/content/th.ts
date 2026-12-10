@@ -175,6 +175,13 @@ const th: Dictionary = {
     decline: "ไม่ยอมรับ",
   },
   chat: { label: "แชตกับโรงแรม" },
+  toast: {
+    region: "การแจ้งเตือน",
+    close: "ปิดการแจ้งเตือน",
+    popupBlocked: "เบราว์เซอร์บล็อกหน้าต่างจองใหม่",
+    popupBlockedBody: "เปิดหน้าจองในแท็บนี้แทนได้ วันที่ที่เลือกไว้ยังอยู่ครบ",
+    openHere: "เปิดหน้าจองในแท็บนี้",
+  },
 };
 
 export default th;

@@ -13,7 +13,7 @@ export function GlowCard({ className = "", children, glow = "rgba(217,119,75,.18
 
   return (
     <div
-      className={`group relative overflow-hidden ${className}`}
+      className={`group relative overflow-clip ${className}`}
       onPointerMove={(e) => {
         if (e.pointerType !== "mouse") return;
         const r = e.currentTarget.getBoundingClientRect();

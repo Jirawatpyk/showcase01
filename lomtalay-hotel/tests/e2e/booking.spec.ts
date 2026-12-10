@@ -16,7 +16,8 @@ test("booking bar: one date only → the empty field is marked invalid and tied 
   await checkout.fill("");
   await form.locator('button[type="submit"]').click();
 
-  const message = form.locator('p[aria-live="polite"]');
+  // the form's message line (the one live region with an id: the fields point at it)
+  const message = form.locator('[aria-live="polite"][id]');
   await expect(message).toHaveText(/check-?out|dates?/i);
   await expect(checkout).toHaveAttribute("aria-invalid", "true");
   await expect(checkout).toHaveAttribute("aria-describedby", (await message.getAttribute("id"))!);

@@ -5,7 +5,8 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { BorderBeam } from "@/components/motion-primitives/border-beam";
 import { BookButton } from "@/components/booking/book-button";
 import { IconCheck } from "@/components/ui/icons";
-
+import { Badge } from "@/components/ui/badge";
+import { surfaceClass } from "@/components/ui/surface";
 /**
  * Packages as a resort "menu" on a deep band — long rows you can compare at a glance
  * (what it is · what's included · price) instead of three identical cards.
@@ -21,8 +22,9 @@ export function Offers({ locale }: { locale: Locale }) {
           {offers.map((offer) => (
             <li
               key={offer.id}
-              className={`group relative grid grid-cols-1 gap-6 rounded-panel p-6 transition-colors [&>*]:min-w-0 duration-500 md:grid-cols-12 md:items-center md:gap-8 md:p-8 ${
-                offer.featured ? "bg-canvas/[0.07]" : "hover:bg-canvas/[0.04]"
+              // featured = a tint surface; the others are bare rows that lift faintly on hover
+              className={`group relative grid grid-cols-1 gap-6 transition-colors [&>*]:min-w-0 duration-500 md:grid-cols-12 md:items-center md:gap-8 md:p-8 ${
+                offer.featured ? surfaceClass({ tone: "tint" }) : "rounded-panel p-6 hover:bg-canvas/[0.04]"
               }`}
             >
               {offer.featured ? (
@@ -35,7 +37,11 @@ export function Offers({ locale }: { locale: Locale }) {
               )}
 
               <div className="md:col-span-4">
-                {offer.featured && <p className="mb-2 inline-block rounded-full bg-foam px-3 py-0.5 text-xs font-semibold text-deep">{dict.badge}</p>}
+                {offer.featured && (
+                  <Badge as="p" tone="highlight" size="sm" className="mb-2">
+                    {dict.badge}
+                  </Badge>
+                )}
                 <h3 className="text-h4 text-paper">{offer.title[locale]}</h3>
                 <p className="mt-1 text-canvas/70">{offer.body[locale]}</p>
               </div>
@@ -44,10 +50,16 @@ export function Offers({ locale }: { locale: Locale }) {
                 <p className="sr-only">{dict.includes}</p>
                 <ul className="flex flex-wrap gap-2">
                   {offer.includes[locale].map((inc) => (
-                    <li key={inc} className="flex items-center gap-1.5 rounded-full border border-canvas/15 px-3 py-1 text-sm text-canvas/85 transition-colors duration-500 group-hover:border-canvas/30">
-                      <IconCheck size={14} className="text-foam" />
+                    <Badge
+                      key={inc}
+                      as="li"
+                      tone="outline"
+                      size="md"
+                      icon={<IconCheck size={14} className="text-foam" />}
+                      className="group-hover:[--badge-ring:color-mix(in_srgb,var(--color-canvas)_30%,transparent)]"
+                    >
                       {inc}
-                    </li>
+                    </Badge>
                   ))}
                 </ul>
               </div>
@@ -57,7 +69,7 @@ export function Offers({ locale }: { locale: Locale }) {
                   <strong className="font-display text-price font-light tabular-nums text-paper">{formatPrice(offer.price, locale)}</strong>
                   <span className="text-sm text-canvas/70">{offer.unit[locale]}</span>
                 </p>
-                <BookButton promo={offer.promo} source={`offer:${offer.id}`} offerId={offer.id} className={offer.featured ? "btn-pearl" : "btn-quiet !border-canvas/30 text-canvas"}>
+                <BookButton promo={offer.promo} source={`offer:${offer.id}`} offerId={offer.id} variant={offer.featured ? "pearl" : "quiet"}>
                   {dict.cta}
                 </BookButton>
               </div>

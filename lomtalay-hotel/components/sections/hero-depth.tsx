@@ -4,7 +4,7 @@ import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTran
 import { useEffect, useRef } from "react";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { Photo } from "@/components/ui/photo";
-
+import { SPRING } from "@/lib/motion";
 /**
  * Hero depth: the photo is the far plane, a band of sea haze sits in the middle, and a dark karst
  * silhouette frames the bottom-left corner as the near plane. Scrolling moves each plane at a different
@@ -54,7 +54,7 @@ function usePointerDepth(enabled: boolean) {
       document.documentElement.removeEventListener("pointerleave", reset);
     };
   }, [enabled, x, y]);
-  const spring = { stiffness: 60, damping: 20, mass: 0.8 };
+  const spring = SPRING.drift;
   return { x: useSpring(x, spring), y: useSpring(y, spring) };
 }
 

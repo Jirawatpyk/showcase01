@@ -8,12 +8,13 @@ import { rooms } from "@/content/catalog";
 import { bookingMessage, lineUrl, whatsappUrl } from "@/lib/booking";
 import { OPEN_BOOKING, type OpenBookingDetail } from "@/lib/booking-events";
 import { readConsent, writeConsent, type Consent } from "@/lib/analytics";
-import { useDialog } from "@/hooks/use-dialog";
 import { BookingForm } from "./booking-form";
-import { IconChat, IconClose } from "@/components/ui/icons";
+import { IconChat } from "@/components/ui/icons";
+import { Dialog, DialogBody, DialogHeader } from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
-import { DURATION } from "@/lib/motion";
-
+import { Button } from "@/components/ui/button";
+import { surfaceClass } from "@/components/ui/surface";
+import { SPRING } from "@/lib/motion";
 const lowestPrice = Math.min(...rooms.map((r) => r.priceFrom));
 
 /**
@@ -75,8 +76,8 @@ export function BookingDock({ locale }: { locale: Locale }) {
             initial={{ y: "110%" }}
             animate={{ y: 0 }}
             exit={{ y: "110%" }}
-            transition={{ type: "spring", stiffness: 260, damping: 30 }}
-            className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-full border border-paper/60 bg-paper/85 shadow-float backdrop-blur-xl backdrop-saturate-150 md:hidden"
+            transition={SPRING.glide}
+            className={`fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-(--z-dock) md:hidden ${surfaceClass({ tone: "glass", elevation: "float", padding: "none", radius: "pill" })}`}
           >
             <div className="flex h-16 items-center gap-2 pl-5 pr-2">
               <p className="min-w-0 flex-1 leading-tight">
@@ -88,9 +89,9 @@ export function BookingDock({ locale }: { locale: Locale }) {
                 <IconChat />
               </IconButton>
               {/* data-focus-key: the bar re-mounts after the sheet closes, so focus returns to the new button */}
-              <button type="button" className="btn-primary !min-h-12 !px-5" data-focus-key="mobile-bar-book" onClick={() => setSheet({ source: "mobile-bar" })}>
+              <Button size="md" compact data-focus-key="mobile-bar-book" onClick={() => setSheet({ source: "mobile-bar" })}>
                 {dict.booking.mobileCta}
-              </button>
+              </Button>
             </div>
           </motion.div>
         )}
@@ -107,30 +108,31 @@ export function BookingDock({ locale }: { locale: Locale }) {
             initial={{ y: "110%" }}
             animate={{ y: 0 }}
             exit={{ y: "110%" }}
-            className="fixed inset-x-0 bottom-0 z-30 border-t border-rule bg-paper p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl md:inset-x-auto md:bottom-4 md:right-4 md:max-w-md md:rounded-panel md:border"
+            className={`fixed inset-x-0 bottom-0 z-(--z-dock) pb-[calc(1rem+env(safe-area-inset-bottom))] md:inset-x-auto md:bottom-4 md:right-4 md:max-w-md md:rounded-panel ${surfaceClass({ elevation: "float", padding: "sm", radius: "none" })}`}
           >
             <p className="text-sm">{dict.consent.text}</p>
             <div className="mt-3 flex gap-2">
-              <button
-                type="button"
-                className="btn-primary !min-h-11 flex-1"
+              {/* same size as Decline: flex-1 shares the row after padding, so unequal padding = unequal widths */}
+              <Button
+                size="md"
+                className="flex-1"
                 onClick={() => {
                   writeConsent("granted");
                   setConsent("granted");
                 }}
               >
                 {dict.consent.accept}
-              </button>
-              <button
-                type="button"
-                className="btn-quiet flex-1"
+              </Button>
+              <Button
+                variant="quiet"
+                className="flex-1"
                 onClick={() => {
                   writeConsent("denied");
                   setConsent("denied");
                 }}
               >
                 {dict.consent.decline}
-              </button>
+              </Button>
             </div>
           </motion.div>
         )}
@@ -141,43 +143,13 @@ export function BookingDock({ locale }: { locale: Locale }) {
 
 function BookingSheet({ locale, detail, onClose }: { locale: Locale; detail: OpenBookingDetail; onClose: () => void }) {
   const dict = getDictionary(locale);
-  const ref = useDialog(true, onClose, { returnFocus: detail.returnFocus });
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6">
-      <motion.div
-        aria-hidden="true"
-        className="absolute inset-0 bg-deep/60 backdrop-blur-[6px]"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: DURATION.fast }}
-        onClick={onClose}
-      />
-      <motion.div
-        ref={ref}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="booking-sheet-title"
-        initial={{ y: "100%", scale: 0.98 }}
-        animate={{ y: 0, scale: 1 }}
-        exit={{ y: "100%", scale: 0.98 }}
-        transition={{ type: "spring", stiffness: 240, damping: 30, mass: 0.9 }}
-        className="relative max-h-[92dvh] w-full overflow-y-auto rounded-t-frame bg-canvas p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-sheet md:max-w-lg md:rounded-frame md:p-8"
-        data-lenis-prevent
-      >
-        {/* grab handle (visual cue on phones) */}
-        <span aria-hidden="true" className="mx-auto mb-4 block h-1 w-10 rounded-full bg-rule-strong/40 md:hidden" />
-        <div className="mb-5 flex items-center justify-between">
-          <h2 id="booking-sheet-title" className="text-3xl">
-            {dict.booking.title}
-          </h2>
-          <IconButton label={dict.nav.close} spin onClick={onClose}>
-            <IconClose />
-          </IconButton>
-        </div>
+    <Dialog onClose={onClose} presentation="sheet" size="sm" labelledBy="booking-sheet-title" returnFocus={detail.returnFocus}>
+      <DialogBody className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:p-8">
+        <DialogHeader id="booking-sheet-title" title={dict.booking.title} closeLabel={dict.nav.close} />
         <BookingForm locale={locale} variant="sheet" source={detail.source} promo={detail.promo} />
-      </motion.div>
-    </div>
+      </DialogBody>
+    </Dialog>
   );
 }
 

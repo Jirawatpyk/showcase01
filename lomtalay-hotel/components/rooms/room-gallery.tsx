@@ -5,9 +5,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
-import { useDialog } from "@/hooks/use-dialog";
 import { Photo } from "@/components/ui/photo";
-import { IconChevron, IconClose } from "@/components/ui/icons";
+import { IconChevron } from "@/components/ui/icons";
+import { Dialog, DialogClose } from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
 import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
 
@@ -99,8 +99,6 @@ function Viewer({
 }) {
   const dict = getDictionary(locale).rooms.gallery;
   const pathname = usePathname();
-  // its own history entry on the same page, so the phone's Back button closes the viewer
-  const ref = useDialog(true, onClose, { historyUrl: `${pathname}#photos`, returnFocus: opener });
   const total = images.length;
   const [dir, setDir] = useState(1);
   const go = (step: number) => {
@@ -136,80 +134,65 @@ function Viewer({
 
   const label = dict.position(index + 1, total);
   return (
-    <div className="fixed inset-0 z-50">
-      <motion.div aria-hidden="true" className="absolute inset-0 bg-deep" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: DURATION.fast }} />
-      <motion.div
-        ref={ref}
-        role="dialog"
-        aria-modal="true"
-        aria-label={`${dict.title}: ${name}`}
-        className="on-dark absolute inset-0 flex flex-col text-paper"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: DURATION.fast }}
-        data-lenis-prevent
-      >
-        <div className="flex items-center justify-between gap-4 p-4 sm:p-6">
-          <p aria-live="polite" className="text-sm tabular-nums text-paper/80">
-            {label}
-          </p>
-          <IconButton label={dict.close} tone="glass-dark" spin onClick={onClose} data-autofocus>
-            <IconClose />
+    // its own history entry on the same page, so the phone's Back button closes the viewer
+    <Dialog onClose={onClose} presentation="fullscreen" tone="dark" label={`${dict.title}: ${name}`} historyUrl={`${pathname}#photos`} returnFocus={opener}>
+      <div className="flex items-center justify-between gap-4 p-4 sm:p-6">
+        <p aria-live="polite" className="text-sm tabular-nums text-paper/80">
+          {label}
+        </p>
+        <DialogClose label={dict.close} tone="glass-dark" />
+      </div>
+
+      <div className="relative min-h-0 flex-1 touch-pan-y select-none" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => (start.current = null)}>
+        <AnimatePresence initial={false} custom={dir} mode="popLayout">
+          <motion.div
+            key={images[index]}
+            custom={dir}
+            className="absolute inset-0 flex items-center justify-center px-4 py-2 sm:px-20"
+            variants={{
+              enter: (d: number) => ({ opacity: 0, x: d * 48 }),
+              center: { opacity: 1, x: 0 },
+              exit: (d: number) => ({ opacity: 0, x: d * -48 }),
+            }}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ duration: DURATION.base, ease: EASE }}
+          >
+            <Photo src={images[index]} alt={`${name} ${label}`} sizes="100vw" loading="eager" className="h-auto max-h-full w-auto max-w-full rounded-panel object-contain" />
+          </motion.div>
+        </AnimatePresence>
+
+        <div className="absolute left-3 top-1/2 hidden -translate-y-1/2 sm:block">
+          <IconButton label={dict.prev} size="lg" tone="glass-dark" onClick={() => go(-1)}>
+            <IconChevron dir="left" />
           </IconButton>
         </div>
-
-        <div className="relative min-h-0 flex-1 touch-pan-y select-none" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => (start.current = null)}>
-          <AnimatePresence initial={false} custom={dir} mode="popLayout">
-            <motion.div
-              key={images[index]}
-              custom={dir}
-              className="absolute inset-0 flex items-center justify-center px-4 py-2 sm:px-20"
-              variants={{
-                enter: (d: number) => ({ opacity: 0, x: d * 48 }),
-                center: { opacity: 1, x: 0 },
-                exit: (d: number) => ({ opacity: 0, x: d * -48 }),
-              }}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: DURATION.base, ease: EASE }}
-            >
-              <Photo src={images[index]} alt={`${name} ${label}`} sizes="100vw" loading="eager" className="h-auto max-h-full w-auto max-w-full rounded-panel object-contain" />
-            </motion.div>
-          </AnimatePresence>
-
-          <div className="absolute left-3 top-1/2 hidden -translate-y-1/2 sm:block">
-            <IconButton label={dict.prev} size="lg" tone="glass-dark" onClick={() => go(-1)}>
-              <IconChevron dir="left" />
-            </IconButton>
-          </div>
-          <div className="absolute right-3 top-1/2 hidden -translate-y-1/2 sm:block">
-            <IconButton label={dict.next} size="lg" tone="glass-dark" onClick={() => go(1)}>
-              <IconChevron dir="right" />
-            </IconButton>
-          </div>
+        <div className="absolute right-3 top-1/2 hidden -translate-y-1/2 sm:block">
+          <IconButton label={dict.next} size="lg" tone="glass-dark" onClick={() => go(1)}>
+            <IconChevron dir="right" />
+          </IconButton>
         </div>
+      </div>
 
-        {/* phones: big prev/next under the photo (thumb-reachable), dots show position */}
-        <div className="flex items-center justify-between gap-4 p-4 sm:justify-center sm:p-6">
-          <div className="sm:hidden">
-            <IconButton label={dict.prev} size="lg" tone="glass-dark" onClick={() => go(-1)}>
-              <IconChevron dir="left" />
-            </IconButton>
-          </div>
-          <div aria-hidden="true" className="flex gap-1.5">
-            {images.map((src, i) => (
-              <span key={src} className={`h-1.5 rounded-full transition-all duration-500 ${i === index ? "w-6 bg-paper" : "w-1.5 bg-paper/35"}`} />
-            ))}
-          </div>
-          <div className="sm:hidden">
-            <IconButton label={dict.next} size="lg" tone="glass-dark" onClick={() => go(1)}>
-              <IconChevron dir="right" />
-            </IconButton>
-          </div>
+      {/* phones: big prev/next under the photo (thumb-reachable), dots show position */}
+      <div className="flex items-center justify-between gap-4 p-4 sm:justify-center sm:p-6">
+        <div className="sm:hidden">
+          <IconButton label={dict.prev} size="lg" tone="glass-dark" onClick={() => go(-1)}>
+            <IconChevron dir="left" />
+          </IconButton>
         </div>
-      </motion.div>
-    </div>
+        <div aria-hidden="true" className="flex gap-1.5">
+          {images.map((src, i) => (
+            <span key={src} className={`h-1.5 rounded-full transition-all duration-500 ${i === index ? "w-6 bg-paper" : "w-1.5 bg-paper/35"}`} />
+          ))}
+        </div>
+        <div className="sm:hidden">
+          <IconButton label={dict.next} size="lg" tone="glass-dark" onClick={() => go(1)}>
+            <IconChevron dir="right" />
+          </IconButton>
+        </div>
+      </div>
+    </Dialog>
   );
 }

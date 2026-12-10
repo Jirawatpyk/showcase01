@@ -1,0 +1,131 @@
+/** Copy for the styleguide sample form (shared by the server page and the client form). */
+export const FORM_SHOWCASE_COPY = {
+  th: {
+    title: "ฟอร์มสอบถาม (ตัวอย่างระบบฟอร์ม)",
+    lede: "ตัวอย่างทุกช่องกรอกใน design system ใช้ทดสอบและให้ลูกค้าดู ไม่ได้ส่งข้อมูลจริง",
+    name: "ชื่อ–นามสกุล",
+    email: "อีเมล",
+    emailHint: "เราจะส่งใบเสนอราคาไปที่อีเมลนี้",
+    phone: "เบอร์โทร",
+    optional: "ไม่บังคับ",
+    date: "วันที่เข้าพัก",
+    room: "ประเภทห้อง",
+    roomPlaceholder: "เลือกห้อง",
+    guests: "จำนวนผู้เข้าพัก",
+    dec: "ลด",
+    inc: "เพิ่ม",
+    branch: "สาขาภูเก็ต",
+    branchHint: "เปิดให้จองปี 2027",
+    message: "ข้อความถึงโรงแรม",
+    consent: "ยินยอมให้โรงแรมเก็บข้อมูลเพื่อติดต่อกลับ ตามนโยบายความเป็นส่วนตัว",
+    submit: "ส่งคำขอ",
+    sent: "ส่งคำขอแล้ว (เดโม ไม่ได้ส่งข้อมูลจริง)",
+    errors: { name: "กรุณากรอกชื่อ", email: "กรุณากรอกอีเมลให้ถูกต้อง", consent: "กรุณายินยอมก่อนส่ง" },
+  },
+  en: {
+    title: "Enquiry form (form system sample)",
+    lede: "Every form control in the design system, for testing and for buyers to see. Nothing is sent.",
+    name: "Full name",
+    email: "Email",
+    emailHint: "We'll send the quote to this address",
+    phone: "Phone",
+    optional: "optional",
+    date: "Arrival date",
+    room: "Room type",
+    roomPlaceholder: "Choose a room",
+    guests: "Guests",
+    dec: "Decrease",
+    inc: "Increase",
+    branch: "Phuket branch",
+    branchHint: "Opens for booking in 2027",
+    message: "Message to the hotel",
+    consent: "I agree the hotel may keep these details to reply, per the privacy policy",
+    submit: "Send enquiry",
+    sent: "Enquiry sent (demo — nothing was sent)",
+    errors: { name: "Please enter your name", email: "Please enter a valid email", consent: "Please agree before sending" },
+  },
+} as const;
+
+/** Copy for the styleguide notifications demo. */
+export const FEEDBACK_SHOWCASE_COPY = {
+  th: {
+    title: "การแจ้งผล",
+    lede: "ข้อความที่ผูกกับฟอร์มใช้ StatusMessage ส่วนผลที่ไม่มีที่บนจอใช้ toast",
+    success: "แจ้งสำเร็จ",
+    info: "แจ้งให้ทราบ",
+    error: "แจ้งข้อผิดพลาด",
+    dialog: "เปิด dialog",
+    inDialog: "แสดงแจ้งเตือนจากใน dialog",
+    dialogTitle: "Toast ทำงานเหนือ dialog",
+    close: "ปิด",
+    toasts: {
+      success: { title: "บันทึกห้องที่ชอบแล้ว", description: "ดูได้ที่หน้าห้องพัก" },
+      info: { title: "ราคาอัปเดตตามฤดูกาล", description: "ราคาเริ่มต้นเปลี่ยนทุกเดือนพฤศจิกายน" },
+      error: { title: "ส่งคำขอไม่สำเร็จ", description: "ลองอีกครั้ง หรือทักไลน์โรงแรม", action: "ลองอีกครั้ง" },
+    },
+  },
+  en: {
+    title: "Feedback",
+    lede: "Messages tied to a form use StatusMessage; results with no place on screen use a toast.",
+    success: "Success toast",
+    info: "Info toast",
+    error: "Error toast",
+    dialog: "Open a dialog",
+    inDialog: "Show a toast from the dialog",
+    dialogTitle: "Toasts work over a dialog",
+    close: "Close",
+    toasts: {
+      success: { title: "Room saved to favourites", description: "Find it on the rooms page" },
+      info: { title: "Prices follow the season", description: "Lead-in prices change every November" },
+      error: { title: "Your enquiry wasn't sent", description: "Try again, or message the hotel on LINE", action: "Try again" },
+    },
+  },
+} as const;
+
+/** Copy for the styleguide button demo. */
+export const BUTTON_SHOWCASE_COPY = {
+  th: {
+    title: "ปุ่ม",
+    lede: "ใช้ Button หรือ buttonClass() เสมอ ห้ามเขียนคลาส .btn-* เอง ขนาด sm 44 / md 48 / lg 52 / xl 56px",
+    variants: { primary: "จองตรง", pearl: "ดูห้องพัก", quiet: "ทักไลน์", glass: "ข้ามเรื่องราว" },
+    onDark: "บนพื้นเข้ม",
+    states: "สถานะ",
+    disabled: "ยังจองไม่ได้",
+    loading: "กดเพื่อดูการโหลด",
+    prev: "ก่อนหน้า",
+    next: "ถัดไป",
+  },
+  en: {
+    title: "Buttons",
+    lede: "Always use Button or buttonClass() — never the .btn-* classes by hand. Sizes: sm 44 / md 48 / lg 52 / xl 56px.",
+    variants: { primary: "Book direct", pearl: "See rooms", quiet: "Message on LINE", glass: "Skip the story" },
+    onDark: "On a dark surface",
+    states: "States",
+    disabled: "Not bookable yet",
+    loading: "Press to see loading",
+    prev: "Previous",
+    next: "Next",
+  },
+} as const;
+
+/** Copy for the styleguide surface demo. */
+export const SURFACE_SHOWCASE_COPY = {
+  th: {
+    title: "พื้นผิว",
+    lede: "tone บอกว่าทำจากอะไร elevation บอกว่าลอยสูงแค่ไหน ส่วน modal และ sheet เป็นของ Dialog",
+    elevations: { flat: "flat — อยู่ในเนื้อหา", float: "float — ลอยเหนือหน้า", card: "card — การ์ดบนแถบสี", panel: "panel — แผงหลักบน hero" },
+    glass: "glass — กระจกฝ้าบนรูป (สูตรเดียว)",
+    deep: "deep — พื้นเข้ม ใส่ .on-dark ให้เอง",
+    tint: "tint — ยกขึ้นเล็กน้อยบนพื้นเข้ม",
+    focus: "ลองกด Tab มาที่นี่",
+  },
+  en: {
+    title: "Surfaces",
+    lede: "Tone is what a panel is made of, elevation is how high it floats. Modal and sheet belong to Dialog.",
+    elevations: { flat: "flat — in the flow", float: "float — over the page", card: "card — on a band", panel: "panel — the hero panel" },
+    glass: "glass — frosted over a photo (one recipe)",
+    deep: "deep — dark, sets .on-dark",
+    tint: "tint — a faint lift on dark",
+    focus: "Tab to me",
+  },
+} as const;

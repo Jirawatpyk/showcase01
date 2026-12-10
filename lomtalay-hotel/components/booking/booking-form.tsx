@@ -4,14 +4,17 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { site, type Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
-import { addDays, buildBookingUrl, nightsBetween, parseISODate, toISODate, validateBooking, type BookingError, type BookingQuery } from "@/lib/booking";
+import { addDays, buildBookingUrl, openInNewTab, nightsBetween, parseISODate, toISODate, validateBooking, type BookingError, type BookingQuery } from "@/lib/booking";
 import { setSearch, useSearch, type SearchState } from "@/lib/search-store";
 import { track } from "@/lib/analytics";
-import { SlidingNumber } from "@/components/motion-primitives/sliding-number";
-import { IconCheck, IconMinus, IconPlus, IconShield } from "@/components/ui/icons";
-import { IconButton } from "@/components/ui/icon-button";
-import { EASE_OUT_SOFT as EASE, EASE_OUT_SOFT_CSS, DURATION } from "@/lib/motion";
-
+import { IconCheck, IconShield } from "@/components/ui/icons";
+import { badgeClass } from "@/components/ui/badge";
+import { StatusMessage } from "@/components/ui/status-message";
+import { useToast } from "@/components/ui/toast";
+import { DateInput, Field, Stepper, TextInput } from "@/components/ui/form";
+import { Button } from "@/components/ui/button";
+import { surfaceClass } from "@/components/ui/surface";
+import { EASE_OUT_SOFT_CSS, SPRING } from "@/lib/motion";
 
 interface BookingFormProps {
   locale: Locale;
@@ -25,6 +28,7 @@ interface BookingFormProps {
 export function BookingForm({ locale, variant = "hero", source, promo: promoProp }: BookingFormProps) {
   const dict = getDictionary(locale).booking;
   const id = useId();
+  const { toast } = useToast();
   const cfg = site.booking;
   const isHero = variant === "hero";
   // Dates + guests are shared by every form on the page; the promo code is local and never persisted.
@@ -33,6 +37,23 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
   const [message, setMessage] = useState<{ kind: "error" | "info"; text: string } | null>(null);
   const [today, setToday] = useState("");
   const [demoUrl, setDemoUrl] = useState<string | null>(null);
+  // handing the guest to the booking engine: the button shows it until the new page takes over
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => {
+    if (!leaving) return;
+    const reset = () => setLeaving(false);
+    const backstop = window.setTimeout(reset, 8000); // navigation never happened (blocked, 204, offline)
+    const onShow = (e: PageTransitionEvent) => e.persisted && reset(); // Back from the engine (bfcache)
+    // LINE / WhatsApp links open an app and this page never unloads: clear it when the guest comes back
+    const onVisible = () => document.visibilityState === "visible" && reset();
+    window.addEventListener("pageshow", onShow);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearTimeout(backstop);
+      window.removeEventListener("pageshow", onShow);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [leaving]);
   /** Which date field the last error is about — marked aria-invalid and tied to the message. */
   const [invalid, setInvalid] = useState<"checkin" | "checkout" | null>(null);
   /** The fields' wrapper — given a small sideways "nudge" when a submit fails (no re-mount, focus stays put). */
@@ -129,12 +150,16 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
       setDemoUrl(url);
       return;
     }
-    if (cfg.openInNewTab) window.open(url, "_blank", "noopener,noreferrer");
-    else window.location.assign(url);
+    if (!cfg.openInNewTab) {
+      setLeaving(true);
+      return window.location.assign(url);
+    }
+    // a blocked pop-up used to fail silently: offer the same tab instead
+    if (!openInNewTab(url)) {
+      const t = getDictionary(locale).toast;
+      toast({ tone: "error", title: t.popupBlocked, description: t.popupBlockedBody, action: { label: t.openHere, onClick: () => window.location.assign(url) } });
+    }
   }
-
-  // 16px minimum on phones (no iOS zoom-on-focus); a little larger where there's room
-  const input = "w-full min-w-0 min-h-8 bg-transparent text-base text-ink outline-none [color-scheme:light] sm:text-[1.05rem]";
 
   return (
     <form
@@ -143,29 +168,20 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
       aria-label={dict.title}
       className={
         isHero
-          ? "on-light rounded-panel border border-paper/40 bg-paper/80 p-3 shadow-panel backdrop-blur-2xl backdrop-saturate-150 sm:p-4"
+          ? `${surfaceClass({ tone: "glass", elevation: "panel", padding: "none" })} p-3 sm:p-4`
           : ""
       }
     >
       <div ref={fieldsRef} className="grid grid-cols-2 gap-2.5">
-        <label className="field">
-          <span className="field-label">{dict.checkin}</span>
-          <input
-            type="date"
-            className={input}
-            value={state.checkin}
-            min={today || undefined}
-            max={maxDate}
-            onChange={(e) => update({ checkin: e.target.value })}
-            aria-invalid={invalid === "checkin" || undefined}
-            aria-describedby={invalid === "checkin" ? `${id}-msg` : undefined}
-            lang="en-CA" /* keeps the ISO, Gregorian (ค.ศ.) date format engines expect */
-          />
-        </label>
-        <label className="field">
-          {/* relative: popLayout positions the exiting chip absolutely against this label */}
-          <span className="field-label relative flex items-center justify-between gap-2">
-            {dict.checkout}
+        <Field label={dict.checkin} invalid={invalid === "checkin"} describedBy={invalid === "checkin" ? `${id}-msg` : undefined}>
+          <DateInput value={state.checkin} min={today || undefined} max={maxDate} onChange={(checkin) => update({ checkin })} />
+        </Field>
+        <Field
+          label={dict.checkout}
+          invalid={invalid === "checkout"}
+          describedBy={invalid === "checkout" ? `${id}-msg` : undefined}
+          trailing={
+            // popLayout positions the exiting chip absolutely against the (relative) label row
             <AnimatePresence mode="popLayout">
               {nights > 0 && (
                 <motion.span
@@ -173,80 +189,66 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
                   initial={{ opacity: 0, scale: 0.6, y: 4 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.6 }}
-                  transition={{ type: "spring", stiffness: 500, damping: 28 }}
-                  className="rounded-full bg-tide px-2 py-px text-[0.72rem] font-semibold text-paper"
+                  transition={SPRING.pop}
+                  className={badgeClass({ tone: "solid", size: "xs" })}
                 >
                   {dict.nights(nights)}
                 </motion.span>
               )}
             </AnimatePresence>
-          </span>
-          <input
-            type="date"
-            className={input}
+          }
+        >
+          <DateInput
             value={state.checkout}
             min={state.checkin ? toISODate(addDays(parseISODate(state.checkin)!, 1)) : today || undefined}
             max={maxDate}
-            onChange={(e) => update({ checkout: e.target.value })}
-            aria-invalid={invalid === "checkout" || undefined}
-            aria-describedby={invalid === "checkout" ? `${id}-msg` : undefined}
-            lang="en-CA"
+            onChange={(checkout) => update({ checkout })}
           />
-        </label>
+        </Field>
 
-        <Stepper label={dict.adults} value={state.adults} min={1} max={cfg.maxAdults} onChange={(adults) => update({ adults })} dec={dict.decrease} inc={dict.increase} />
-        <Stepper label={dict.children} value={state.children} min={0} max={cfg.maxChildren} onChange={(children) => update({ children })} dec={dict.decrease} inc={dict.increase} />
+        <Stepper label={dict.adults} value={state.adults} min={1} max={cfg.maxAdults} onChange={(adults) => update({ adults })} decLabel={dict.decrease} incLabel={dict.increase} />
+        <Stepper label={dict.children} value={state.children} min={0} max={cfg.maxChildren} onChange={(children) => update({ children })} decLabel={dict.decrease} incLabel={dict.increase} />
 
         {!isHero && (
-          <label className="field col-span-2">
-            <span className="field-label">{dict.promo}</span>
-            <input
-              type="text"
+          <Field label={dict.promo} className="col-span-2">
+            <TextInput
               inputMode="text"
               autoCapitalize="characters"
               autoComplete="off"
               maxLength={24}
               placeholder={dict.promoPlaceholder}
-              className={`${input} uppercase placeholder:normal-case placeholder:text-ink-soft`}
+              transform="uppercase"
               value={promo}
               onChange={(e) => {
                 setPromo(e.target.value);
                 setDemoUrl(null);
               }}
             />
-          </label>
+          </Field>
         )}
 
-        <button type="submit" className="btn-primary col-span-2 min-h-14 text-[1.05rem]">
+        <Button type="submit" size="xl" loading={leaving} className="col-span-2">
           {dict.submit}
-        </button>
+        </Button>
       </div>
 
-      <p id={`${id}-msg`} aria-live="polite" className={`px-2 text-sm ${message ? "mt-3" : "sr-only"} ${message?.kind === "error" ? "font-semibold text-danger" : "text-ink-soft"}`}>
-        {message?.text ?? ""}
-      </p>
+      <StatusMessage id={`${id}-msg`} tone={message?.kind ?? "info"} className="mt-3 px-2 text-sm">
+        {message?.text}
+      </StatusMessage>
 
-      <AnimatePresence initial={false}>
+      {/* demo build: where the guest *would* go — the region stays mounted so the result is announced */}
+      <StatusMessage tone="success" variant="panel" reveal className="mt-3">
         {demoUrl && (
-          <motion.div
-            role="status"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: DURATION.base, ease: EASE }}
-            className="overflow-hidden"
-          >
-            <div className="mt-3 rounded-panel bg-deep p-4 text-sm text-canvas">
-              <p className="font-semibold text-foam">{dict.demoTitle}</p>
-              <p className="mt-1 text-canvas/80">{dict.demoBody}</p>
-              <code className="mt-2 block break-all rounded-lg bg-canvas/10 p-2 text-xs">{demoUrl}</code>
-            </div>
-          </motion.div>
+          <>
+            <p className="font-semibold text-foam">{dict.demoTitle}</p>
+            <p className="mt-1 text-canvas/80">{dict.demoBody}</p>
+            <code className="mt-2 block break-all rounded-lg bg-canvas/10 p-2 text-xs">{demoUrl}</code>
+          </>
         )}
-      </AnimatePresence>
+      </StatusMessage>
 
       {isHero ? (
-        // solid paper strip: the panel itself is 80% translucent, which left this small text at ~4.1:1 over dark photos
+        // solid paper strip: the panel itself is glass (15% see-through), too little margin for this small text over dark photos
         <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 rounded-field bg-paper px-3 py-2 text-[0.8rem] text-ink-soft">
           {dict.assurances.map((a) => (
             <li key={a} className="flex items-center gap-1.5">
@@ -262,24 +264,5 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
         </p>
       )}
     </form>
-  );
-}
-
-function Stepper({ label, value, min, max, onChange, dec, inc }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void; dec: string; inc: string }) {
-  return (
-    <div className="field" role="group" aria-label={label}>
-      <span className="field-label">{label}</span>
-      <div className="flex items-center justify-between gap-2">
-        <IconButton label={`${dec} ${label}`} fillOnHover className="text-ink" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min}>
-          <IconMinus size={15} />
-        </IconButton>
-        <output className="text-lg font-semibold" aria-live="polite">
-          <SlidingNumber value={value} />
-        </output>
-        <IconButton label={`${inc} ${label}`} fillOnHover className="text-ink" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max}>
-          <IconPlus size={15} />
-        </IconButton>
-      </div>
-    </div>
   );
 }

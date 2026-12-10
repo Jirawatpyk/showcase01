@@ -17,6 +17,7 @@
   --color-deep: #082a2b;        /* dark bands */
   --color-foam: #8fd8cc;        /* accent on deep only · 9.3:1 */
   --color-gold: #c9a35a;        /* review stars on deep only · 6.4:1 */
+  --color-success: var(--color-tide); /* semantic alias: confirmations ("sent", "opened") */
   --color-danger: #8a2f1d;      /* errors: message text + invalid field ring · 7.4:1 on paper */
   /* chat-channel brand colours — small dots/badges only, never text */
   --color-line: #06c755;
@@ -43,6 +44,8 @@
   --radius-field: 1rem;
 
   /* elevation — soft, long, lagoon-tinted shadows (utilities: shadow-float … shadow-sheet) */
+  /* elevation: float/card/panel are picked through <Surface> (components/ui/surface.tsx);
+     modal/sheet belong to <Dialog> */
   --shadow-float: 0 16px 40px -16px color-mix(in srgb, var(--color-deep) 65%, transparent); /* pills, cursor label, dock bar */
   --shadow-card: 0 30px 60px -30px color-mix(in srgb, var(--color-deep) 55%, transparent); /* cards resting on a band */
   --shadow-panel: 0 40px 80px -40px color-mix(in srgb, var(--color-deep) 70%, transparent); /* the hero booking panel */
@@ -70,9 +73,30 @@
   --fs-wordmark: clamp(4.5rem, 19vw, 17rem); /* footer brand */
   --fs-price: 2rem; /* package prices: fixed, so price + button wrap the same at every width */
   --fs-meta: 0.95rem; /* small UI text: place line, nav, perk bodies */
+  --fs-input: 1rem; /* form controls: never below 16px on phones (iOS zooms into smaller inputs) */
+  --fs-label: 0.8rem; /* field labels, hints, errors */
+
+  /* control heights: buttons (components/ui/button-class.ts); 44px is the touch-target floor */
+  --btn-h-sm: 44px;
+  --btn-h-md: 48px;
+  --btn-h-lg: 52px;
+  --btn-h-xl: 56px;
 
   /* motion — pairs with lib/motion.ts (JS) */
   --duration-photo: 1.4s; /* slow photo push-in on hover */
+
+  /* layers (use as z-(--z-dialog)); local stacking inside a component stays z-10/z-20 */
+  --z-dock: 30; /* mobile booking bar */
+  --z-menu: 35; /* phone menu panel, below the header it hangs from */
+  --z-header: 40;
+  --z-dialog: 50; /* every modal (components/ui/dialog.tsx) */
+  --z-toast: 55; /* notifications stay readable above an open dialog */
+  --z-cursor: 60; /* the "view room" label that follows the mouse */
+}
+@media (min-width: 640px) {
+  :root {
+    --fs-input: 1.05rem;
+  }
 }
 :lang(th) {
   --fs-display: clamp(2.7rem, 7.4vw, 6.6rem);
@@ -104,6 +128,9 @@
 }
 @utility text-price {
   font-size: var(--fs-price);
+}
+@utility text-input {
+  font-size: var(--fs-input);
 }
 @utility text-meta {
   font-size: var(--fs-meta);
@@ -188,10 +215,13 @@
     white-space: nowrap;
   }
 
-  /* ── Buttons: a pearl-round pill; mother-of-pearl light sweeps across on hover/focus ── */
+  /* ── Buttons: a pearl-round pill; mother-of-pearl light sweeps across on hover/focus ──
+     Use <Button> / buttonClass() (components/ui/button*.tsx), never these classes directly: size
+     (height + padding) comes from there, via the --btn-h-* tokens. */
   .btn-primary,
   .btn-pearl,
-  .btn-quiet {
+  .btn-quiet,
+  .btn-glass {
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -199,8 +229,6 @@
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
-    min-height: 52px;
-    padding: 0 1.75rem;
     border-radius: 999px;
     font-weight: 500;
     white-space: nowrap;
@@ -212,7 +240,8 @@
   }
   .btn-primary::after,
   .btn-pearl::after,
-  .btn-quiet::after {
+  .btn-quiet::after,
+  .btn-glass::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -227,12 +256,15 @@
   .btn-pearl:hover::after,
   .btn-pearl:focus-visible::after,
   .btn-quiet:hover::after,
-  .btn-quiet:focus-visible::after {
+  .btn-quiet:focus-visible::after,
+  .btn-glass:hover::after,
+  .btn-glass:focus-visible::after {
     transform: translateX(110%);
   }
   .btn-primary:active,
   .btn-pearl:active,
-  .btn-quiet:active {
+  .btn-quiet:active,
+  .btn-glass:active {
     transform: scale(0.97);
   }
   .btn-primary {
@@ -257,19 +289,70 @@
   .btn-pearl:hover {
     box-shadow: 0 10px 34px -14px rgb(143 216 204 / 0.6);
   }
+  /* hairline follows the surface (--btn-ring, set by :root/.on-light/.on-dark) */
   .btn-quiet {
-    min-height: 48px;
-    border: 1px solid var(--color-rule-strong);
+    border: 1px solid var(--btn-ring);
     color: inherit;
   }
   .btn-quiet:hover {
     background: color-mix(in oklab, currentColor 6%, transparent);
   }
+  /* over photos: frosted paper, a fixed light hairline whatever the section around it */
+  .btn-glass {
+    border: 1px solid var(--color-rule-strong);
+    background: color-mix(in oklab, var(--color-paper) 70%, transparent);
+    color: var(--color-ink);
+    backdrop-filter: blur(8px);
+  }
   .btn-primary:focus-visible,
   .btn-pearl:focus-visible,
-  .btn-quiet:focus-visible {
+  .btn-quiet:focus-visible,
+  .btn-glass:focus-visible {
     outline-offset: 4px;
     border-radius: 999px;
+  }
+  /* aria-disabled (not disabled) keeps the button focusable; <Button> swallows the click */
+  :is(.btn-primary, .btn-pearl, .btn-quiet, .btn-glass)[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  :is(.btn-primary, .btn-pearl, .btn-quiet, .btn-glass)[aria-disabled="true"]:active {
+    transform: none;
+  }
+  :is(.btn-primary, .btn-pearl, .btn-quiet, .btn-glass)[aria-disabled="true"]::after {
+    display: none;
+  }
+  :is(.btn-primary, .btn-pearl, .btn-quiet, .btn-glass)[aria-busy="true"] {
+    opacity: 1;
+    cursor: progress;
+  }
+  .btn-spinner {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 1.1em;
+    height: 1.1em;
+    border-radius: 999px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    animation: btn-spin 0.8s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn-spinner {
+      border-right-color: currentColor;
+      animation: btn-breathe 1.6s ease-in-out infinite;
+    }
+  }
+  @keyframes btn-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @keyframes btn-breathe {
+    50% {
+      opacity: 0.35;
+    }
   }
 
   /* ── Links: underline draws in from the left, leaves to the right ── */
@@ -318,9 +401,65 @@
       0 0 0 6px color-mix(in oklab, var(--color-danger) 14%, transparent);
   }
   .field-label {
-    font-size: 0.8rem;
+    font-size: var(--fs-label);
     font-weight: 600;
     color: var(--color-ink-soft);
+  }
+  /* disabled: dimmed, no hover/focus emphasis (the control itself, not e.g. a disabled placeholder <option>) */
+  .field:has(:is(input, select, textarea):disabled) {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-rule-strong) 55%, transparent);
+  }
+  .field:has(:is(input, select, textarea):disabled) * {
+    cursor: not-allowed;
+  }
+  .field-hint,
+  .field-error {
+    padding-inline: 0.5rem;
+    font-size: var(--fs-label);
+    line-height: 1.45;
+  }
+  .field-hint {
+    color: var(--color-ink-soft);
+  }
+  .field-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.3rem;
+    font-weight: 600;
+    color: var(--color-danger);
+  }
+
+  /* ── Checkbox: native box in tide, a 44px row, the field's focus halo ── */
+  .checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding-block: 0.6rem;
+    cursor: pointer;
+  }
+  .checkbox input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin-top: 0.15rem;
+    accent-color: var(--color-tide);
+    border-radius: 6px;
+  }
+  .checkbox input:focus-visible {
+    outline: 1.5px solid var(--color-tide);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-foam) 35%, transparent);
+  }
+  .checkbox input[aria-invalid="true"] {
+    outline: 1.5px solid var(--color-danger);
+    outline-offset: 2px;
+  }
+  .checkbox:has(input:disabled) {
+    opacity: 0.55;
+    cursor: not-allowed;
   }
 
   /* ── Scrims: deep-lagoon gradients that keep white type readable over photos ── */
@@ -342,6 +481,38 @@
       color-mix(in srgb, var(--color-deep) 28%, transparent) 55%,
       transparent 75%
     );
+  }
+
+  /* ── Badge (components/ui/badge.tsx): outline ring + text follow the surface, like the focus ring ── */
+  :root,
+  :root,
+  .on-light {
+    --btn-ring: var(--color-rule-strong);
+  }
+  .on-dark {
+    --btn-ring: color-mix(in oklab, var(--color-canvas) 30%, transparent);
+  }
+  .on-light {
+    --badge-ring: color-mix(in srgb, var(--color-rule-strong) 45%, transparent);
+    --badge-ink: var(--color-ink-soft);
+  }
+  .on-dark {
+    --badge-ring: color-mix(in srgb, var(--color-canvas) 15%, transparent);
+    --badge-ink: color-mix(in srgb, var(--color-canvas) 85%, transparent);
+  }
+  .badge-outline {
+    border: 1px solid var(--badge-ring);
+    color: var(--badge-ink);
+    transition: border-color 0.5s var(--ease-out-soft);
+  }
+  .badge-pearl {
+    background: var(--pearl);
+  }
+
+  /* ── Dialog backdrop: dims and softens the page behind a modal ── */
+  .backdrop-veil {
+    background: color-mix(in srgb, var(--color-deep) 62%, transparent);
+    backdrop-filter: blur(6px);
   }
 
   /* ── Smooth accordion (native <details>) ── */
@@ -446,6 +617,71 @@
   }
 }
 
+/* ── Scroll-driven motion (CSS scroll timelines: no JS while scrolling) ──
+   The parallax animates transform (compositor); the tide animates background-position (a repaint
+   of one element), both driven by the browser, not by script.
+   Browsers without them get Motion fallbacks (ParallaxImage) or a still frame (tide).
+   view() follows the NEAREST scroll container: every ancestor of an animated element must clip with
+   overflow: clip, never overflow: hidden (hidden is a scroll container, so the timeline would track
+   that box, which never scrolls, and the animation would freeze). */
+
+/* image-in-frame parallax (components/motion-primitives/parallax-image.tsx):
+   cover = Motion's ["start end","end start"], exit-crossing = ["start start","end start"] */
+@supports (animation-timeline: view()) {
+  /* measured on the FRAME, like Motion's target (view() alone would measure the oversized layer) */
+  .parallax-frame {
+    view-timeline: --parallax-frame block;
+    /* the real viewport edges: the default (auto) would subtract html's scroll-padding-top (header) */
+    view-timeline-inset: 0;
+  }
+  .parallax-layer {
+    animation: parallax-drift linear both;
+    animation-timeline: --parallax-frame;
+    animation-range: cover 0% cover 100%;
+  }
+  .parallax-layer[data-anchor="top"] {
+    animation-range: exit-crossing 0% exit-crossing 100%;
+  }
+}
+@keyframes parallax-drift {
+  from {
+    transform: translateY(var(--parallax-from));
+  }
+  to {
+    transform: translateY(var(--parallax-to));
+  }
+}
+
+/* footer wordmark: the tide rises through the outlined letters as the page reaches its end.
+   One wave tile (240px wide, 200% tall): clear above the swell, foam water below it
+   (#8fd8cc = --color-foam: a data URI cannot read CSS variables, keep the two in step). */
+.tide-text {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 200' preserveAspectRatio='none'%3E%3Cpath d='M0 100 C 40 92 80 92 120 100 S 200 108 240 100 V 200 H 0 Z' fill='%238fd8cc' fill-opacity='0.28'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 240px 200%;
+  background-position: 0 55%; /* still frame: reduced motion, or no scroll timelines */
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tide-text {
+      animation: tide-rise linear both;
+      animation-timeline: view();
+      /* full before the page ends at any height: at the bottom the wordmark sits >= 118px above the edge */
+      animation-range: entry 0% contain 100px;
+    }
+  }
+}
+@keyframes tide-rise {
+  from {
+    background-position: 0 0%;
+  }
+  to {
+    background-position: -480px 100%;
+  }
+}
+
 /* Cross-document page transitions (Chromium/Safari): a soft crossfade between pages */
 @view-transition {
   navigation: auto;
@@ -489,6 +725,11 @@ html.lenis body {
   }
   .border-beam {
     --beam-a: 200deg;
+  }
+  /* scroll-driven: no drift at all (the blanket 0.01ms above isn't meaningful on a scroll timeline) */
+  .parallax-layer {
+    animation: none !important;
+    transform: none;
   }
   html {
     scroll-behavior: auto;

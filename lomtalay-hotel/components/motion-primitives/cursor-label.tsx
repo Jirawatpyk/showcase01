@@ -2,7 +2,8 @@
 
 import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
 import { useEffect, useState } from "react";
-
+import { badgeClass } from "@/components/ui/badge";
+import { SPRING } from "@/lib/motion";
 /**
  * A small pearl label that follows the mouse over anything marked `data-cursor="…"`
  * (e.g. room photos → "ดูห้อง"). Purely decorative: the real control keeps its own accessible name.
@@ -13,8 +14,8 @@ export function CursorLabel() {
   const [enabled, setEnabled] = useState(false);
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
-  const sx = useSpring(x, { stiffness: 500, damping: 40, mass: 0.4 });
-  const sy = useSpring(y, { stiffness: 500, damping: 40, mass: 0.4 });
+  const sx = useSpring(x, SPRING.follow);
+  const sy = useSpring(y, SPRING.follow);
 
   useEffect(() => {
     const mq = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
@@ -43,7 +44,7 @@ export function CursorLabel() {
 
   if (!enabled) return null;
   return (
-    <motion.div aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-[60]" style={{ x: sx, y: sy }}>
+    <motion.div aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-(--z-cursor)" style={{ x: sx, y: sy }}>
       <AnimatePresence>
         {label && (
           <motion.span
@@ -51,9 +52,9 @@ export function CursorLabel() {
             initial={{ scale: 0.4, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.4, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 380, damping: 26 }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-ink shadow-float"
-            style={{ background: "var(--pearl)", left: 28, top: 28 }}
+            transition={SPRING.pop}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 ${badgeClass({ tone: "pearl", size: "lg" })}`}
+            style={{ left: 28, top: 28 }}
           >
             {label}
           </motion.span>

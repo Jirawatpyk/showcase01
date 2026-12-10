@@ -8,14 +8,15 @@ import { rooms } from "@/content/catalog";
 import type { Room } from "@/content/types";
 import { track } from "@/lib/analytics";
 import { openBooking } from "@/lib/booking-events";
-import { useDialog } from "@/hooks/use-dialog";
 import { useMediaQuery, usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { IconCheck, IconClose } from "@/components/ui/icons";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconCheck } from "@/components/ui/icons";
+import { Dialog, DialogBody, DialogClose } from "@/components/ui/dialog";
 import { Photo } from "@/components/ui/photo";
+import { Badge } from "@/components/ui/badge";
 import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
-
+import { Button } from "@/components/ui/button";
+import { Surface } from "@/components/ui/surface";
 const WIDE = "(min-width: 1024px)";
 
 /**
@@ -96,9 +97,9 @@ export function Rooms({ locale }: { locale: Locale }) {
                   </motion.p>
                 </AnimatePresence>
                 {/* always-visible cue that the photo opens the room (the cursor label only helps mouse users) */}
-                <span className="shrink-0 rounded-full bg-paper/90 px-4 py-2 text-sm font-medium text-ink shadow-lg backdrop-blur transition-transform duration-500 ease-out-soft group-hover:-translate-y-1">
+                <Badge tone="glass" size="lg" className="shrink-0 transition-transform duration-500 ease-out-soft group-hover:-translate-y-1">
                   {dict.details}
-                </span>
+                </Badge>
               </div>
             </button>
           </div>
@@ -192,119 +193,92 @@ function RoomDialog({
   onClose: () => void;
 }) {
   const dict = getDictionary(locale).rooms;
-  const ref = useDialog(true, onClose, { historyUrl: `/${locale}/rooms/${room.slug}/`, returnFocus: opener });
   const titleId = `room-dialog-${room.slug}`;
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-end sm:place-items-center sm:p-6">
-      <motion.div
-        aria-hidden="true"
-        className="absolute inset-0 bg-deep/65 backdrop-blur-[6px]"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: DURATION.base }}
-        onClick={onClose}
-      />
-      <motion.div
-        ref={ref}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        initial={wide ? { opacity: 0, scale: 0.97 } : { y: "100%" }}
-        animate={wide ? { opacity: 1, scale: 1 } : { y: 0 }}
-        exit={wide ? { opacity: 0, scale: 0.97 } : { y: "100%" }}
-        transition={wide ? { duration: DURATION.base, ease: EASE } : { type: "spring", stiffness: 240, damping: 30 }}
-        className="relative flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-frame bg-canvas shadow-modal sm:max-h-[90dvh] sm:rounded-frame"
-        data-lenis-prevent
-      >
-        <div className="absolute right-4 top-4 z-10">
-          <IconButton label={dict.close} tone="glass-light" spin onClick={onClose} data-autofocus>
-            <IconClose />
-          </IconButton>
-        </div>
-        <div className="overflow-y-auto overscroll-contain">
-          {/* view-transition-name: same name as the room page's hero photo, so "open the full room page"
-              carries this photo across the page change (Chromium/Safari; others just navigate) */}
-          <motion.div
-            layoutId={wide ? `room-img-${room.slug}` : undefined}
-            transition={{ duration: DURATION.morph, ease: EASE }}
-            className="relative aspect-[16/9] overflow-hidden"
-            style={{ viewTransitionName: "room-photo" }}
-          >
-            {/* same oversized wrapper as the preview: starts at the preview's offset, settles to centre with the morph */}
-            <motion.div className="absolute -inset-y-[5%] inset-x-0" initial={{ y: photoFrom }} animate={{ y: "0%" }} transition={{ duration: DURATION.morph, ease: EASE }}>
-              <Photo src={room.images[0]} alt={room.name[locale]} sizes="(min-width: 1024px) 64rem, 100vw" loading="eager" className="size-full object-cover" />
-            </motion.div>
+    <Dialog onClose={onClose} presentation="adaptive" size="lg" labelledBy={titleId} historyUrl={`/${locale}/rooms/${room.slug}/`} returnFocus={opener}>
+      <DialogClose label={dict.close} tone="glass-light" floating />
+      <DialogBody>
+        {/* view-transition-name: same name as the room page's hero photo, so "open the full room page"
+            carries this photo across the page change (Chromium/Safari; others just navigate) */}
+        <motion.div
+          layoutId={wide ? `room-img-${room.slug}` : undefined}
+          transition={{ duration: DURATION.morph, ease: EASE }}
+          className="relative aspect-[16/9] overflow-hidden"
+          style={{ viewTransitionName: "room-photo" }}
+        >
+          {/* same oversized wrapper as the preview: starts at the preview's offset, settles to centre with the morph */}
+          <motion.div className="absolute -inset-y-[5%] inset-x-0" initial={{ y: photoFrom }} animate={{ y: "0%" }} transition={{ duration: DURATION.morph, ease: EASE }}>
+            <Photo src={room.images[0]} alt={room.name[locale]} sizes="(min-width: 1024px) 64rem, 100vw" loading="eager" className="size-full object-cover" />
           </motion.div>
-          <motion.div
-            className="grid gap-10 p-6 md:grid-cols-[1.5fr_1fr] md:p-10"
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0, transition: { delay: 0.25, duration: DURATION.base, ease: EASE } }}
-            exit={{ opacity: 0, transition: { duration: DURATION.instant } }}
-          >
-            <div>
-              <h3 id={titleId} className="text-h3">
-                {room.name[locale]}
-              </h3>
-              <p className="mt-2 text-lg text-ink-soft">{room.tagline[locale]}</p>
-              <p className="mt-5">{room.description[locale]}</p>
-              <h4 className="mt-8 text-sm font-semibold text-ink-soft">{dict.amenities}</h4>
-              <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2.5">
-                {room.amenities[locale].map((a, i) => (
-                  <motion.li
-                    key={a}
-                    initial={{ opacity: 0, x: -8 }}
-                    animate={{ opacity: 1, x: 0, transition: { delay: 0.35 + i * 0.04, duration: DURATION.fast } }}
-                    className="flex items-center gap-2"
-                  >
-                    <IconCheck size={16} className="shrink-0 text-tide" />
-                    {a}
-                  </motion.li>
-                ))}
-              </ul>
-              {room.images[1] && (
-                <Photo src={room.images[1]} sizes="(min-width: 1024px) 40rem, 100vw" className="mt-8 aspect-[16/9] w-full rounded-panel object-cover" />
-              )}
-            </div>
-            <aside className="h-fit rounded-panel bg-paper p-6 ring-1 ring-rule md:sticky md:top-4">
-              <dl className="grid gap-3 text-sm">
-                {[
-                  [dict.size, `${room.sizeSqm} m²`],
-                  [dict.guests, String(room.maxGuests)],
-                  [dict.bed, room.bed[locale]],
-                  [dict.view, room.view[locale]],
-                ].map(([k, v]) => (
-                  <div key={k} className="flex justify-between gap-4 border-b border-rule pb-2.5">
-                    <dt className="text-ink-soft">{k}</dt>
-                    <dd className="text-right font-semibold">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="mt-5">
-                <span className="text-sm text-ink-soft">{dict.from} </span>
-                <strong className="font-display text-4xl font-light tabular-nums">{formatPrice(room.priceFrom, locale)}</strong>
-                <span className="text-sm text-ink-soft">{dict.perNight}</span>
-              </p>
-              <p className="mt-2 text-xs text-ink-soft">{dict.seasonNote}</p>
-              <button
-                type="button"
-                className="btn-primary mt-5 w-full"
-                onClick={() => {
-                  onClose();
-                  // This button disappears with the dialog, so the sheet hands focus back to the room row.
-                  window.setTimeout(() => openBooking({ source: `room:${room.slug}`, returnFocus: opener }), 350);
-                }}
-              >
-                {dict.bookRoom}
-              </button>
-              <a href={`/${locale}/rooms/${room.slug}/`} className="mt-3 flex min-h-11 items-center justify-center text-sm font-medium text-tide">
-                <span className="link-draw">{dict.fullPage}</span>
-              </a>
-            </aside>
-          </motion.div>
-        </div>
-      </motion.div>
-    </div>
+        </motion.div>
+        <motion.div
+          className="grid gap-10 p-6 md:grid-cols-[1.5fr_1fr] md:p-10"
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0, transition: { delay: 0.25, duration: DURATION.base, ease: EASE } }}
+          exit={{ opacity: 0, transition: { duration: DURATION.instant } }}
+        >
+          <div>
+            <h3 id={titleId} className="text-h3">
+              {room.name[locale]}
+            </h3>
+            <p className="mt-2 text-lg text-ink-soft">{room.tagline[locale]}</p>
+            <p className="mt-5">{room.description[locale]}</p>
+            <h4 className="mt-8 text-sm font-semibold text-ink-soft">{dict.amenities}</h4>
+            <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2.5">
+              {room.amenities[locale].map((a, i) => (
+                <motion.li
+                  key={a}
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0, transition: { delay: 0.35 + i * 0.04, duration: DURATION.fast } }}
+                  className="flex items-center gap-2"
+                >
+                  <IconCheck size={16} className="shrink-0 text-tide" />
+                  {a}
+                </motion.li>
+              ))}
+            </ul>
+            {room.images[1] && (
+              <Photo src={room.images[1]} sizes="(min-width: 1024px) 40rem, 100vw" className="mt-8 aspect-[16/9] w-full rounded-panel object-cover" />
+            )}
+          </div>
+          <Surface as="aside" className="h-fit md:sticky md:top-4">
+            <dl className="grid gap-3 text-sm">
+              {[
+                [dict.size, `${room.sizeSqm} m²`],
+                [dict.guests, String(room.maxGuests)],
+                [dict.bed, room.bed[locale]],
+                [dict.view, room.view[locale]],
+              ].map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-4 border-b border-rule pb-2.5">
+                  <dt className="text-ink-soft">{k}</dt>
+                  <dd className="text-right font-semibold">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-5">
+              <span className="text-sm text-ink-soft">{dict.from} </span>
+              <strong className="font-display text-4xl font-light tabular-nums">{formatPrice(room.priceFrom, locale)}</strong>
+              <span className="text-sm text-ink-soft">{dict.perNight}</span>
+            </p>
+            <p className="mt-2 text-xs text-ink-soft">{dict.seasonNote}</p>
+            <Button
+              block
+              className="mt-5"
+              onClick={() => {
+                onClose();
+                // This button disappears with the dialog, so the sheet hands focus back to the room row.
+                window.setTimeout(() => openBooking({ source: `room:${room.slug}`, returnFocus: opener }), 350);
+              }}
+            >
+              {dict.bookRoom}
+            </Button>
+            <a href={`/${locale}/rooms/${room.slug}/`} className="mt-3 flex min-h-11 items-center justify-center text-sm font-medium text-tide">
+              <span className="link-draw">{dict.fullPage}</span>
+            </a>
+          </Surface>
+        </motion.div>
+      </DialogBody>
+    </Dialog>
   );
 }

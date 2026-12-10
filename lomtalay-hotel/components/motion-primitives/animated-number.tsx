@@ -2,7 +2,7 @@
 
 import { motion, useInView, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { useEffect, useRef } from "react";
-
+import { SPRING } from "@/lib/motion";
 interface AnimatedNumberProps {
   value: number;
   decimals?: number;
@@ -19,7 +19,7 @@ export function AnimatedNumber({ value, decimals = 0, locale = "en-US", classNam
   const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
   const reduce = useReducedMotion();
   const fmt = new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
-  const mv = useSpring(0, { stiffness: 40, damping: 18 });
+  const mv = useSpring(0, SPRING.drift);
   const text = useTransform(mv, (v) => fmt.format(v));
 
   useEffect(() => {

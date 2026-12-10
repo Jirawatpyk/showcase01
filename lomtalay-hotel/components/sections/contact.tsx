@@ -4,6 +4,7 @@ import { bookingMessage, lineUrl, whatsappUrl } from "@/lib/booking";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { CopyButton } from "@/components/ui/copy-button";
 import { IconChat, IconCheck, IconMail, IconPhone } from "@/components/ui/icons";
+import { Badge } from "@/components/ui/badge";
 
 interface Channel {
   key: "line" | "whatsapp" | "phone" | "email";
@@ -57,10 +58,10 @@ export function Contact({ locale }: { locale: Locale }) {
                   <span className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
                     <span className="break-all">{c.value}</span>
                     {c.key === "line" && site.contact.lineVerified && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-paper px-2 py-px text-xs text-tide ring-1 ring-rule">
-                        <IconCheck size={12} />
+                      // a trust mark: keeps paper + tide (stronger than the default outline text) on the light band
+                      <Badge tone="outline" size="xs" icon={<IconCheck size={12} />} className="bg-paper text-tide [--badge-ring:var(--color-rule)]">
                         {dict.verified}
-                      </span>
+                      </Badge>
                     )}
                   </span>
                 </span>

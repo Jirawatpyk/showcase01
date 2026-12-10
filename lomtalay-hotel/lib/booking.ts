@@ -137,6 +137,22 @@ function assertSafeUrl(url: string): string {
   return parsed.toString();
 }
 
+/**
+ * Open the booking engine in a new tab. Returns false when the browser blocked the window, so the
+ * caller can offer the same tab instead. Do NOT pass "noopener" to window.open: with it the call
+ * always returns null and a block is indistinguishable from success — cut the opener by hand instead.
+ */
+export function openInNewTab(url: string, open: (url: string, target: string) => Window | null = (u, t) => window.open(u, t)): boolean {
+  const win = open(url, "_blank");
+  if (!win) return false;
+  try {
+    win.opener = null;
+  } catch {
+    /* cross-origin already: nothing to cut */
+  }
+  return true;
+}
+
 export function buildBookingUrl(
   q: BookingQuery,
   cfg: BookingEngineConfig,
