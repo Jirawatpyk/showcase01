@@ -8,7 +8,7 @@ import type { PlaceId } from "@/content/types";
 import { IconPin } from "@/components/ui/icons";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
+import { EASE_OUT_SOFT as EASE, DURATION, SPRING } from "@/lib/motion";
 
 import { Button } from "@/components/ui/button";
 /**
@@ -133,7 +133,7 @@ export function Location({ locale }: { locale: Locale }) {
                     onClick={() => setActive(it.id)}
                     className="cursor-default"
                   >
-                    <motion.circle cx={p.x} cy={p.y} initial={false} animate={{ r: on ? 9 : 5 }} transition={{ type: "spring", stiffness: 400, damping: 22 }} style={{ fill: on ? FOAM : MAP_SHADES.pinIdle }} />
+                    <motion.circle cx={p.x} cy={p.y} initial={false} animate={{ r: on ? 9 : 5 }} transition={SPRING.pop} style={{ fill: on ? FOAM : MAP_SHADES.pinIdle }} />
                     <motion.circle cx={p.x} cy={p.y} initial={false} animate={{ r: on ? 20 : 5, opacity: on ? 0.25 : 0 }} transition={{ duration: DURATION.base, ease: EASE }} style={{ fill: FOAM }} />
                     <motion.text
                       x={p.labelLeft ? p.x - 14 : p.x + 14}

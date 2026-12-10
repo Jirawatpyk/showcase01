@@ -10,7 +10,7 @@ import { setScrollLocked } from "@/hooks/use-lenis";
 import { useInertOutside } from "@/hooks/use-inert-outside";
 import { useScrollDirection } from "@/hooks/use-scroll-direction";
 import { Magnetic } from "@/components/motion-primitives/magnetic";
-import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
+import { EASE_OUT_SOFT as EASE, DURATION, SPRING } from "@/lib/motion";
 import { IconButton } from "@/components/ui/icon-button";
 
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,7 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
   const { scrolled, hidden } = useScrollDirection();
   const [open, setOpen] = useState(false);
   const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
+  const progress = useSpring(scrollYProgress, SPRING.follow);
   const home = `/${locale}/`;
   const links = [
     { href: `${home}#rooms`, label: dict.rooms },
@@ -159,7 +159,7 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
             initial={{ opacity: 0, y: -16, scale: 0.92 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -16, scale: 0.92 }}
-            transition={{ type: "spring", stiffness: 320, damping: 26 }}
+            transition={SPRING.glide}
             className="fixed right-[max(1.25rem,calc((100vw-1280px)/2))] top-[calc(1rem+env(safe-area-inset-top))] z-(--z-header) hidden md:block"
           >
             {/* floats over light and dark sections alike: elevated gives the two-tone focus ring */}

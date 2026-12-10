@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { IconCheck, IconCopy } from "./icons";
-import { DURATION } from "@/lib/motion";
+import { DURATION, SPRING } from "@/lib/motion";
 
 /**
  * Copies a value (phone, email, LINE id) and confirms in place: the icon turns into a tick and
@@ -35,7 +35,7 @@ export function CopyButton({ value, label, copiedLabel, className = "" }: { valu
       <span className="relative grid size-5 place-items-center">
         <AnimatePresence initial={false} mode="popLayout">
           {copied ? (
-            <motion.span key="ok" initial={{ scale: 0.3, rotate: -30, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} exit={{ scale: 0.3, opacity: 0 }} transition={{ type: "spring", stiffness: 500, damping: 26 }} className="text-tide">
+            <motion.span key="ok" initial={{ scale: 0.3, rotate: -30, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} exit={{ scale: 0.3, opacity: 0 }} transition={SPRING.pop} className="text-tide">
               <IconCheck size={18} />
             </motion.span>
           ) : (

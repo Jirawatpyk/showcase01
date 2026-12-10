@@ -1,12 +1,13 @@
 import { site, type Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
 
-/** Deep footer closing on the wordmark set edge to edge — the type itself is the ornament. */
+/** Deep footer closing on the wordmark set edge to edge — the type itself is the ornament; the tide
+ *  rises through it as the page ends (.tide-text, scroll-driven, globals.css). */
 export function Footer({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
   const year = new Date().getFullYear();
   return (
-    <footer className="on-dark overflow-hidden bg-deep pb-28 pt-20 text-canvas/80 md:pb-12">
+    <footer className="on-dark overflow-clip bg-deep pb-28 pt-20 text-canvas/80 md:pb-12">
       <div className="container-x grid gap-10 md:grid-cols-12">
         <div className="md:col-span-6">
           <p className="max-w-sm text-sm">
@@ -36,7 +37,7 @@ export function Footer({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <p aria-hidden="true" className="container-x mt-16 select-none pb-[0.14em] font-display text-wordmark font-light leading-[0.9] tracking-[-0.03em] text-transparent [-webkit-text-stroke:1px_color-mix(in_srgb,var(--color-foam)_35%,transparent)] transition-colors duration-[1.2s] hover:text-canvas/[0.06]">
+      <p aria-hidden="true" className="tide-text container-x mt-16 select-none pb-[0.14em] font-display text-wordmark font-light leading-[0.9] tracking-[-0.03em] text-transparent [-webkit-text-stroke:1px_color-mix(in_srgb,var(--color-foam)_35%,transparent)] transition-colors duration-[1.2s] hover:text-canvas/[0.06]">
         {site.shortName}
       </p>
 

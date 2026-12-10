@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "motion/react";
-import { useRef } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { Photo } from "@/components/ui/photo";
 
@@ -30,9 +30,15 @@ interface ParallaxImageProps {
   sizes: string;
 }
 
+const SCROLL_TIMELINES = "(animation-timeline: view())";
+
 /**
  * Image-in-frame parallax: the photo drifts a little slower than its frame while the page scrolls,
- * like looking through a window. Transform-only (no layout work), off for reduced motion.
+ * like looking through a window. Transform-only, off for reduced motion.
+ *
+ * Driven by a CSS scroll timeline (.parallax-layer in globals.css): it runs on the compositor, so
+ * scrolling costs no JavaScript. Browsers without scroll-driven animations get the same drift from
+ * Motion (ParallaxFallback), mounted after hydration only when CSS can't do it.
  */
 export function ParallaxImage({
   src,
@@ -48,18 +54,46 @@ export function ParallaxImage({
   sizes,
 }: ParallaxImageProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = usePrefersReducedMotion();
+  const [fallback, setFallback] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- feature test needs the browser
+    if (typeof CSS !== "undefined" && !CSS.supports(SCROLL_TIMELINES)) setFallback(true);
+  }, []);
+
   const top = anchor === "top";
-  const { scrollYProgress } = useScroll({ target: ref, offset: top ? ["start start", "end start"] : ["start end", "end start"] });
-  const range = reduce ? ["0%", "0%"] : top ? ["0%", `${amount}%`] : [`${-amount}%`, `${amount}%`];
-  const y = useTransform(scrollYProgress, [0, 1], range);
+  const layer = {
+    inset: `-${amount + 2}% 0`,
+    "--parallax-from": top ? "0%" : `${-amount}%`,
+    "--parallax-to": `${amount}%`,
+  } as React.CSSProperties;
+  const photo = <Photo src={src} alt={alt} sizes={sizes} loading={loading} fetchPriority={fetchPriority} decoding={decoding} className={`size-full object-cover ${imgClassName}`} />;
 
   return (
-    <div ref={ref} className={`overflow-hidden ${className}`} style={style}>
-      {/* oversized so the drift never reveals an edge */}
-      <motion.div className="absolute" style={{ y, inset: `-${amount + 2}% 0` }}>
-        <Photo src={src} alt={alt} sizes={sizes} loading={loading} fetchPriority={fetchPriority} decoding={decoding} className={`size-full object-cover ${imgClassName}`} />
-      </motion.div>
+    <div ref={ref} className={`parallax-frame overflow-clip ${className}`} style={style}>
+      {/* oversized so the drift never reveals an edge. overflow-clip, not hidden: hidden makes a scroll
+          container, and the CSS view() timeline would track this frame instead of the page */}
+      {fallback ? (
+        <ParallaxFallback target={ref} amount={amount} top={top} style={layer}>
+          {photo}
+        </ParallaxFallback>
+      ) : (
+        <div className="parallax-layer absolute" data-anchor={anchor} style={layer}>
+          {photo}
+        </div>
+      )}
     </div>
+  );
+}
+
+/** Motion-driven drift for browsers without CSS scroll timelines (same offsets, same linear range). */
+function ParallaxFallback({ target, amount, top, style, children }: { target: RefObject<HTMLDivElement | null>; amount: number; top: boolean; style: React.CSSProperties; children: React.ReactNode }) {
+  const reduce = usePrefersReducedMotion();
+  const { scrollYProgress } = useScroll({ target, offset: top ? ["start start", "end start"] : ["start end", "end start"] });
+  const range = reduce ? ["0%", "0%"] : top ? ["0%", `${amount}%`] : [`${-amount}%`, `${amount}%`];
+  const y = useTransform(scrollYProgress, [0, 1], range);
+  return (
+    <motion.div className="absolute" style={{ ...style, y }}>
+      {children}
+    </motion.div>
   );
 }

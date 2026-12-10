@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react
 import { useEffect, useState } from "react";
 import { badgeClass } from "@/components/ui/badge";
 
+import { SPRING } from "@/lib/motion";
 /**
  * A small pearl label that follows the mouse over anything marked `data-cursor="…"`
  * (e.g. room photos → "ดูห้อง"). Purely decorative: the real control keeps its own accessible name.
@@ -14,8 +15,8 @@ export function CursorLabel() {
   const [enabled, setEnabled] = useState(false);
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
-  const sx = useSpring(x, { stiffness: 500, damping: 40, mass: 0.4 });
-  const sy = useSpring(y, { stiffness: 500, damping: 40, mass: 0.4 });
+  const sx = useSpring(x, SPRING.follow);
+  const sy = useSpring(y, SPRING.follow);
 
   useEffect(() => {
     const mq = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
@@ -52,7 +53,7 @@ export function CursorLabel() {
             initial={{ scale: 0.4, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.4, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 380, damping: 26 }}
+            transition={SPRING.pop}
             className={`absolute -translate-x-1/2 -translate-y-1/2 ${badgeClass({ tone: "pearl", size: "lg" })}`}
             style={{ left: 28, top: 28 }}
           >

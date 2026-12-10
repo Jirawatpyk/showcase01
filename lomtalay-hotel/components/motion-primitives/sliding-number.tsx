@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 
+import { SPRING } from "@/lib/motion";
 /**
  * A number that rolls up or down when it changes (like a counter wheel) — used by the guest steppers.
  * During the roll the old and new digits are both on screen, so the animated digits are aria-hidden and a
@@ -33,7 +34,7 @@ export function SlidingNumber({ value, className = "" }: { value: number; classN
           initial="enter"
           animate="center"
           exit="exit"
-          transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.6 }}
+          transition={SPRING.follow}
           className="block leading-[1.4em]"
         >
           {value}

@@ -617,6 +617,71 @@
   }
 }
 
+/* ── Scroll-driven motion (CSS scroll timelines: no JS while scrolling) ──
+   The parallax animates transform (compositor); the tide animates background-position (a repaint
+   of one element), both driven by the browser, not by script.
+   Browsers without them get Motion fallbacks (ParallaxImage) or a still frame (tide).
+   view() follows the NEAREST scroll container: every ancestor of an animated element must clip with
+   overflow: clip, never overflow: hidden (hidden is a scroll container, so the timeline would track
+   that box, which never scrolls, and the animation would freeze). */
+
+/* image-in-frame parallax (components/motion-primitives/parallax-image.tsx):
+   cover = Motion's ["start end","end start"], exit-crossing = ["start start","end start"] */
+@supports (animation-timeline: view()) {
+  /* measured on the FRAME, like Motion's target (view() alone would measure the oversized layer) */
+  .parallax-frame {
+    view-timeline: --parallax-frame block;
+    /* the real viewport edges: the default (auto) would subtract html's scroll-padding-top (header) */
+    view-timeline-inset: 0;
+  }
+  .parallax-layer {
+    animation: parallax-drift linear both;
+    animation-timeline: --parallax-frame;
+    animation-range: cover 0% cover 100%;
+  }
+  .parallax-layer[data-anchor="top"] {
+    animation-range: exit-crossing 0% exit-crossing 100%;
+  }
+}
+@keyframes parallax-drift {
+  from {
+    transform: translateY(var(--parallax-from));
+  }
+  to {
+    transform: translateY(var(--parallax-to));
+  }
+}
+
+/* footer wordmark: the tide rises through the outlined letters as the page reaches its end.
+   One wave tile (240px wide, 200% tall): clear above the swell, foam water below it
+   (#8fd8cc = --color-foam: a data URI cannot read CSS variables, keep the two in step). */
+.tide-text {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 200' preserveAspectRatio='none'%3E%3Cpath d='M0 100 C 40 92 80 92 120 100 S 200 108 240 100 V 200 H 0 Z' fill='%238fd8cc' fill-opacity='0.28'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 240px 200%;
+  background-position: 0 55%; /* still frame: reduced motion, or no scroll timelines */
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tide-text {
+      animation: tide-rise linear both;
+      animation-timeline: view();
+      /* full before the page ends at any height: at the bottom the wordmark sits >= 118px above the edge */
+      animation-range: entry 0% contain 100px;
+    }
+  }
+}
+@keyframes tide-rise {
+  from {
+    background-position: 0 0%;
+  }
+  to {
+    background-position: -480px 100%;
+  }
+}
+
 /* Cross-document page transitions (Chromium/Safari): a soft crossfade between pages */
 @view-transition {
   navigation: auto;
@@ -660,6 +725,11 @@ html.lenis body {
   }
   .border-beam {
     --beam-a: 200deg;
+  }
+  /* scroll-driven: no drift at all (the blanket 0.01ms above isn't meaningful on a scroll timeline) */
+  .parallax-layer {
+    animation: none !important;
+    transform: none;
   }
   html {
     scroll-behavior: auto;

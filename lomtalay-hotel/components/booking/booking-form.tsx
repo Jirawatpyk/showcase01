@@ -12,7 +12,7 @@ import { badgeClass } from "@/components/ui/badge";
 import { StatusMessage } from "@/components/ui/status-message";
 import { useToast } from "@/components/ui/toast";
 import { DateInput, Field, Stepper, TextInput } from "@/components/ui/form";
-import { EASE_OUT_SOFT_CSS } from "@/lib/motion";
+import { EASE_OUT_SOFT_CSS, SPRING } from "@/lib/motion";
 
 
 import { Button } from "@/components/ui/button";
@@ -38,6 +38,23 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
   const [message, setMessage] = useState<{ kind: "error" | "info"; text: string } | null>(null);
   const [today, setToday] = useState("");
   const [demoUrl, setDemoUrl] = useState<string | null>(null);
+  // handing the guest to the booking engine: the button shows it until the new page takes over
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => {
+    if (!leaving) return;
+    const reset = () => setLeaving(false);
+    const backstop = window.setTimeout(reset, 8000); // navigation never happened (blocked, 204, offline)
+    const onShow = (e: PageTransitionEvent) => e.persisted && reset(); // Back from the engine (bfcache)
+    // LINE / WhatsApp links open an app and this page never unloads: clear it when the guest comes back
+    const onVisible = () => document.visibilityState === "visible" && reset();
+    window.addEventListener("pageshow", onShow);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearTimeout(backstop);
+      window.removeEventListener("pageshow", onShow);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [leaving]);
   /** Which date field the last error is about — marked aria-invalid and tied to the message. */
   const [invalid, setInvalid] = useState<"checkin" | "checkout" | null>(null);
   /** The fields' wrapper — given a small sideways "nudge" when a submit fails (no re-mount, focus stays put). */
@@ -134,7 +151,10 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
       setDemoUrl(url);
       return;
     }
-    if (!cfg.openInNewTab) return window.location.assign(url);
+    if (!cfg.openInNewTab) {
+      setLeaving(true);
+      return window.location.assign(url);
+    }
     // a blocked pop-up used to fail silently: offer the same tab instead
     if (!openInNewTab(url)) {
       const t = getDictionary(locale).toast;
@@ -170,7 +190,7 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
                   initial={{ opacity: 0, scale: 0.6, y: 4 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.6 }}
-                  transition={{ type: "spring", stiffness: 500, damping: 28 }}
+                  transition={SPRING.pop}
                   className={badgeClass({ tone: "solid", size: "xs" })}
                 >
                   {dict.nights(nights)}
@@ -208,7 +228,7 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
           </Field>
         )}
 
-        <Button type="submit" size="xl" className="col-span-2">
+        <Button type="submit" size="xl" loading={leaving} className="col-span-2">
           {dict.submit}
         </Button>
       </div>

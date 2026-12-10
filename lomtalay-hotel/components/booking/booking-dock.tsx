@@ -15,6 +15,7 @@ import { IconButton } from "@/components/ui/icon-button";
 
 import { Button } from "@/components/ui/button";
 import { surfaceClass } from "@/components/ui/surface";
+import { SPRING } from "@/lib/motion";
 const lowestPrice = Math.min(...rooms.map((r) => r.priceFrom));
 
 /**
@@ -76,7 +77,7 @@ export function BookingDock({ locale }: { locale: Locale }) {
             initial={{ y: "110%" }}
             animate={{ y: 0 }}
             exit={{ y: "110%" }}
-            transition={{ type: "spring", stiffness: 260, damping: 30 }}
+            transition={SPRING.glide}
             className={`fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-(--z-dock) md:hidden ${surfaceClass({ tone: "glass", elevation: "float", padding: "none", radius: "pill" })}`}
           >
             <div className="flex h-16 items-center gap-2 pl-5 pr-2">
