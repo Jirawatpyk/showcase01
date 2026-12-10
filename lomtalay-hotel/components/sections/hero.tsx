@@ -22,11 +22,11 @@ export function Hero({ locale }: { locale: Locale }) {
 
       <div className="container-x grid gap-10 pb-8 pt-36 md:pb-14 lg:grid-cols-12 lg:items-end lg:gap-8">
         <HeroCopyDepth className="lg:col-span-7">
-          <p className="float-up flex items-center gap-2 text-[0.95rem] text-paper/85" style={{ "--d": "0.2s" } as React.CSSProperties}>
+          <p className="float-up flex items-center gap-2 text-meta text-paper/85" style={{ "--d": "0.2s" } as React.CSSProperties}>
             <IconPin size={16} />
             {dict.hero.place}
           </p>
-          <h1 className="mt-4 text-[clamp(2.9rem,6.6vw,6rem)] [&:lang(th)]:text-[clamp(2.7rem,7.4vw,6.6rem)]">
+          <h1 className="mt-4 text-display">
             {lines.map((line, i) => (
               <span key={line} className="line-mask">
                 <span style={{ "--d": `${0.25 + i * 0.14}s` } as React.CSSProperties}>{line}</span>

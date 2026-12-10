@@ -27,7 +27,7 @@ export function Perks({ locale }: { locale: Locale }) {
                 {dict.memberBody}
               </p>
               <a href={lineUrl(site.contact.lineOa, memberText)} target="_blank" rel="noopener noreferrer" className="btn-quiet shrink-0" data-track="line|perks-member">
-                <span aria-hidden="true" className="size-2.5 rounded-full bg-[#06c755]" />
+                <span aria-hidden="true" className="size-2.5 rounded-full bg-line" />
                 {dict.memberCta}
               </a>
             </div>
@@ -44,7 +44,7 @@ export function Perks({ locale }: { locale: Locale }) {
                 </span>
                 <span>
                   <strong className="block font-display text-xl font-normal">{item.title}</strong>
-                  <span className="mt-1 block text-[0.95rem] text-ink-soft">{item.body}</span>
+                  <span className="mt-1 block text-meta text-ink-soft">{item.body}</span>
                 </span>
               </li>
             );

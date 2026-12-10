@@ -9,6 +9,8 @@ import { openBooking } from "@/lib/booking-events";
 import { setScrollLocked } from "@/hooks/use-lenis";
 import { useScrollDirection } from "@/hooks/use-scroll-direction";
 import { Magnetic } from "@/components/motion-primitives/magnetic";
+import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
+import { IconButton } from "@/components/ui/icon-button";
 
 interface HeaderProps {
   locale: Locale;
@@ -18,7 +20,6 @@ interface HeaderProps {
   overlay?: boolean;
 }
 
-const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
  * Transparent over the hero, frosted limestone once scrolled, tucks away while reading down and
@@ -96,7 +97,7 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
           <span aria-hidden="true" className="pearl-line absolute -bottom-1.5 left-0 h-px w-full origin-left scale-x-0 transition-transform duration-700 ease-out-soft group-hover:scale-x-100" />
         </a>
 
-        <nav aria-label={dict.menu} className="hidden items-center gap-8 text-[0.95rem] lg:flex">
+        <nav aria-label={dict.menu} className="hidden items-center gap-8 text-meta lg:flex">
           {links.map((l) => (
             <a key={l.href} href={l.href} className="link-draw">
               {l.label}
@@ -124,19 +125,21 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
               </button>
             </Magnetic>
           </span>
-          <button
+          <div className="lg:hidden">
+          <IconButton
             ref={menuButtonRef}
-            type="button"
-            className="relative grid size-11 place-items-center rounded-full lg:hidden"
+            tone="plain"
+            className="relative"
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
-            aria-label={menuOpen ? dict.close : dict.menu}
+            label={menuOpen ? dict.close : dict.menu}
             onClick={() => setOpen(!menuOpen)}
           >
             {/* two lines that cross into an X */}
-            <motion.span aria-hidden="true" className="absolute h-[1.5px] w-5 rounded bg-current" animate={menuOpen ? { rotate: 45, y: 0 } : { rotate: 0, y: -4 }} transition={{ duration: 0.35, ease: EASE }} />
-            <motion.span aria-hidden="true" className="absolute h-[1.5px] w-5 rounded bg-current" animate={menuOpen ? { rotate: -45, y: 0 } : { rotate: 0, y: 4 }} transition={{ duration: 0.35, ease: EASE }} />
-          </button>
+            <motion.span aria-hidden="true" className="absolute h-[1.5px] w-5 rounded bg-current" animate={menuOpen ? { rotate: 45, y: 0 } : { rotate: 0, y: -4 }} transition={{ duration: DURATION.fast, ease: EASE }} />
+            <motion.span aria-hidden="true" className="absolute h-[1.5px] w-5 rounded bg-current" animate={menuOpen ? { rotate: -45, y: 0 } : { rotate: 0, y: 4 }} transition={{ duration: DURATION.fast, ease: EASE }} />
+          </IconButton>
+          </div>
         </div>
       </div>
 
@@ -159,7 +162,7 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
             {/* floats over light and dark sections alike, so its focus ring is two-tone (paper inside, ink outside) */}
             <button
               type="button"
-              className="btn-primary shadow-[0_16px_40px_-16px_rgb(8_42_43/0.7)] focus-visible:shadow-[0_0_0_3px_var(--color-paper),0_0_0_5px_var(--color-ink)] focus-visible:outline-none"
+              className="btn-primary shadow-float focus-visible:shadow-[0_0_0_3px_var(--color-paper),0_0_0_5px_var(--color-ink)] focus-visible:outline-none"
               onClick={() => openBooking({ source: "floating-cta" })}
             >
               {dict.book}
@@ -177,12 +180,12 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
             initial={{ clipPath: "inset(0 0 100% 0)" }}
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}
-            transition={{ duration: 0.6, ease: EASE }}
+            transition={{ duration: DURATION.base, ease: EASE }}
             className="on-dark fixed inset-x-0 bottom-0 top-[calc(4.5rem+env(safe-area-inset-top))] z-[35] overflow-y-auto bg-deep text-canvas lg:hidden"
           >
             <ul className="container-x grid gap-1 pt-8">
               {[...links, { href: `${home}#faq`, label: dict.faq }].map((l, i) => (
-                <motion.li key={l.href} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.15 + i * 0.05, duration: 0.5, ease: EASE } }}>
+                <motion.li key={l.href} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.15 + i * 0.05, duration: DURATION.base, ease: EASE } }}>
                   <a href={l.href} onClick={() => setOpen(false)} className="flex min-h-14 items-center border-b border-canvas/10 font-display text-3xl font-light">
                     {l.label}
                   </a>

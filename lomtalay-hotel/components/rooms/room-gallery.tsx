@@ -8,8 +8,9 @@ import { getDictionary } from "@/lib/i18n";
 import { useDialog } from "@/hooks/use-dialog";
 import { Photo } from "@/components/ui/photo";
 import { IconChevron, IconClose } from "@/components/ui/icons";
+import { IconButton } from "@/components/ui/icon-button";
+import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
 /** Thumbnails shown on the page; the rest are reached in the viewer ("+N" on the last tile). */
 const MAX_TILES = 4;
 
@@ -57,7 +58,7 @@ export function RoomGallery({ images, name, locale }: { images: string[]; name: 
                 <Photo
                   src={src}
                   sizes={t === 0 ? "(min-width: 768px) 40rem, 100vw" : "(min-width: 768px) 20rem, 50vw"}
-                  className={`${t === 0 ? "aspect-[16/9]" : "aspect-[4/3]"} w-full object-cover transition-transform duration-[1.2s] ease-out-soft group-hover:scale-[1.04]`}
+                  className={`${t === 0 ? "aspect-[16/9]" : "aspect-[4/3]"} w-full object-cover transition-transform duration-(--duration-photo) ease-out-soft group-hover:scale-[1.04]`}
                 />
                 {last && (
                   <span aria-hidden="true" className="absolute inset-0 grid place-items-center bg-deep/55 font-display text-3xl font-light text-paper">
@@ -136,7 +137,7 @@ function Viewer({
   const label = dict.position(index + 1, total);
   return (
     <div className="fixed inset-0 z-50">
-      <motion.div aria-hidden="true" className="absolute inset-0 bg-deep" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }} />
+      <motion.div aria-hidden="true" className="absolute inset-0 bg-deep" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: DURATION.fast }} />
       <motion.div
         ref={ref}
         role="dialog"
@@ -146,22 +147,16 @@ function Viewer({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.35 }}
+        transition={{ duration: DURATION.fast }}
         data-lenis-prevent
       >
         <div className="flex items-center justify-between gap-4 p-4 sm:p-6">
           <p aria-live="polite" className="text-sm tabular-nums text-paper/80">
             {label}
           </p>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={dict.close}
-            data-autofocus
-            className="grid size-11 place-items-center rounded-full bg-paper/10 transition-transform duration-300 hover:rotate-90 active:scale-90"
-          >
+          <IconButton label={dict.close} tone="glass-dark" spin onClick={onClose} data-autofocus>
             <IconClose />
-          </button>
+          </IconButton>
         </div>
 
         <div className="relative min-h-0 flex-1 touch-pan-y select-none" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => (start.current = null)}>
@@ -178,43 +173,41 @@ function Viewer({
               initial="enter"
               animate="center"
               exit="exit"
-              transition={{ duration: 0.45, ease: EASE }}
+              transition={{ duration: DURATION.base, ease: EASE }}
             >
               <Photo src={images[index]} alt={`${name} ${label}`} sizes="100vw" loading="eager" className="h-auto max-h-full w-auto max-w-full rounded-panel object-contain" />
             </motion.div>
           </AnimatePresence>
 
-          <button
-            type="button"
-            onClick={() => go(-1)}
-            aria-label={dict.prev}
-            className="absolute left-3 top-1/2 hidden size-12 -translate-y-1/2 place-items-center rounded-full bg-paper/10 transition-colors hover:bg-paper/20 sm:grid"
-          >
-            <IconChevron dir="left" />
-          </button>
-          <button
-            type="button"
-            onClick={() => go(1)}
-            aria-label={dict.next}
-            className="absolute right-3 top-1/2 hidden size-12 -translate-y-1/2 place-items-center rounded-full bg-paper/10 transition-colors hover:bg-paper/20 sm:grid"
-          >
-            <IconChevron dir="right" />
-          </button>
+          <div className="absolute left-3 top-1/2 hidden -translate-y-1/2 sm:block">
+            <IconButton label={dict.prev} size="lg" tone="glass-dark" onClick={() => go(-1)}>
+              <IconChevron dir="left" />
+            </IconButton>
+          </div>
+          <div className="absolute right-3 top-1/2 hidden -translate-y-1/2 sm:block">
+            <IconButton label={dict.next} size="lg" tone="glass-dark" onClick={() => go(1)}>
+              <IconChevron dir="right" />
+            </IconButton>
+          </div>
         </div>
 
         {/* phones: big prev/next under the photo (thumb-reachable), dots show position */}
         <div className="flex items-center justify-between gap-4 p-4 sm:justify-center sm:p-6">
-          <button type="button" onClick={() => go(-1)} aria-label={dict.prev} className="grid size-12 place-items-center rounded-full bg-paper/10 sm:hidden">
-            <IconChevron dir="left" />
-          </button>
+          <div className="sm:hidden">
+            <IconButton label={dict.prev} size="lg" tone="glass-dark" onClick={() => go(-1)}>
+              <IconChevron dir="left" />
+            </IconButton>
+          </div>
           <div aria-hidden="true" className="flex gap-1.5">
             {images.map((src, i) => (
               <span key={src} className={`h-1.5 rounded-full transition-all duration-500 ${i === index ? "w-6 bg-paper" : "w-1.5 bg-paper/35"}`} />
             ))}
           </div>
-          <button type="button" onClick={() => go(1)} aria-label={dict.next} className="grid size-12 place-items-center rounded-full bg-paper/10 sm:hidden">
-            <IconChevron dir="right" />
-          </button>
+          <div className="sm:hidden">
+            <IconButton label={dict.next} size="lg" tone="glass-dark" onClick={() => go(1)}>
+              <IconChevron dir="right" />
+            </IconButton>
+          </div>
         </div>
       </motion.div>
     </div>

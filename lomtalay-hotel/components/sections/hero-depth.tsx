@@ -96,11 +96,11 @@ export function HeroBackdrop() {
 
       {/* middle: a soft band of sea haze between the cliffs and the viewer */}
       <motion.div className="absolute inset-x-[-10%] top-[42%] h-[34%]" style={{ x: hazeMx, y: hazeMy }}>
-        <motion.div className="size-full bg-[radial-gradient(ellipse_at_center,rgb(237_241_238/0.22),transparent_70%)] blur-2xl" style={{ y: hazeSy }} />
+        <motion.div className="size-full bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--color-canvas)_22%,transparent),transparent_70%)] blur-2xl" style={{ y: hazeSy }} />
       </motion.div>
 
       {/* scrim: deep lagoon from the bottom so type and the booking panel always read */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_top,rgb(8_42_43/0.92)_0%,rgb(8_42_43/0.55)_38%,rgb(8_42_43/0.1)_70%,rgb(8_42_43/0.35)_100%)]" />
+      <div className="scrim-hero absolute inset-0" />
 
       {/* near: karst silhouettes framing the bottom corners, fading into the scrim */}
       <motion.div className="absolute inset-x-[-4%] bottom-[-6%] h-[46%]" style={{ x: nearMx, y: nearMy }}>
@@ -108,9 +108,9 @@ export function HeroBackdrop() {
         <svg viewBox="0 0 1440 400" preserveAspectRatio="none" className="size-full">
           <defs>
             <linearGradient id="near-karst" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#082a2b" stopOpacity="0.55" />
-              <stop offset="0.55" stopColor="#082a2b" stopOpacity="0.9" />
-              <stop offset="1" stopColor="#082a2b" stopOpacity="1" />
+              <stop offset="0" stopOpacity="0.55" style={{ stopColor: "var(--color-deep)" }} />
+              <stop offset="0.55" stopOpacity="0.9" style={{ stopColor: "var(--color-deep)" }} />
+              <stop offset="1" stopOpacity="1" style={{ stopColor: "var(--color-deep)" }} />
             </linearGradient>
           </defs>
           {/* left only: a tall tower karst with an overhang. The right corner sits behind the booking

@@ -5,9 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
 import { Photo } from "@/components/ui/photo";
+import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
 
 const IMAGES = ["/images/yoga.webp", "/images/longtail.webp", "/images/sunset-bar.webp", "/images/dinner.webp"];
-const EASE = [0.22, 1, 0.36, 1] as const;
 
 /** Pre-built sky gradients, cross-faded by opacity (cheap for the GPU, no background interpolation). */
 const SKIES = [
@@ -74,12 +74,12 @@ function Panel({
         if (e.currentTarget.matches(":focus-visible")) onFocus?.();
       }}
       aria-label={`${m.time} ${m.title}`}
-      className="group relative w-[min(80vw,420px)] shrink-0 snap-center overflow-hidden rounded-panel bg-paper text-ink shadow-[0_30px_60px_-30px_rgb(8_42_43/0.55)] outline-offset-4"
+      className="group relative w-[min(80vw,420px)] shrink-0 snap-center overflow-hidden rounded-panel bg-paper text-ink shadow-card outline-offset-4"
     >
       <div className="overflow-hidden">
         {/* oversized horizontally when drifting, so the slide never shows an edge */}
         <motion.div style={drift ? { x: drift, scale: 1.1 } : undefined}>
-          <Photo src={img} sizes="min(80vw, 420px)" className="aspect-[4/3] max-h-[32svh] w-full object-cover transition-transform duration-[1.4s] ease-out-soft group-hover:scale-105" />
+          <Photo src={img} sizes="min(80vw, 420px)" className="aspect-[4/3] max-h-[32svh] w-full object-cover transition-transform duration-(--duration-photo) ease-out-soft group-hover:scale-105" />
         </motion.div>
       </div>
       <div className="p-6">
@@ -109,7 +109,7 @@ function Heading({ dict, color }: { dict: DayDict; color?: MotionValue<string> |
   return (
     // colour switches in one step (with a short CSS fade) — see titleColor in <Pinned>
     <motion.div style={{ color }} className="transition-colors duration-500">
-      <h2 id="day-title" className="text-[clamp(2.1rem,4.6vw,3.6rem)] [&:lang(th)]:text-[clamp(1.95rem,4.2vw,3.25rem)]">
+      <h2 id="day-title" className="text-h2">
         {dict.title}
       </h2>
       <p className="mt-2 max-w-md">{dict.lede}</p>
@@ -179,7 +179,7 @@ function Pinned({ dict }: { dict: DayDict }) {
   // Ink while the sky is light (dawn → full sunset: ≥5:1), paper once night starts covering it.
   // A single switch point instead of a colour blend — a blend passes through a grey that's unreadable
   // on any sky (measured ~1.2:1). At 0.765 both colours still clear 3:1 for this large heading.
-  const titleColor = useTransform<number, string>(scrollYProgress, (p) => (p < 0.765 ? "#0c3334" : "#f8fbf9"));
+  const titleColor = useTransform<number, string>(scrollYProgress, (p) => (p < 0.765 ? "var(--color-ink)" : "var(--color-paper)"));
   const sky1 = useTransform(scrollYProgress, [0.12, 0.32], [0, 1]);
   const sky2 = useTransform(scrollYProgress, [0.48, 0.66], [0, 1]);
   const sky3 = useTransform(scrollYProgress, [0.74, 0.9], [0, 1]);
@@ -245,7 +245,7 @@ function Pinned({ dict }: { dict: DayDict }) {
             {/* current time of day */}
             <motion.p style={{ color: titleColor }} className="hidden font-display transition-colors duration-500 text-4xl font-light tabular-nums md:block" aria-hidden="true">
               <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span key={moment} initial={{ y: "60%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: "-60%", opacity: 0 }} transition={{ duration: 0.45, ease: EASE }} className="inline-block">
+                <motion.span key={moment} initial={{ y: "60%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: "-60%", opacity: 0 }} transition={{ duration: DURATION.base, ease: EASE }} className="inline-block">
                   {dict.moments[moment].time}
                 </motion.span>
               </AnimatePresence>

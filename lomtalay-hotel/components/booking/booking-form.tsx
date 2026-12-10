@@ -9,8 +9,9 @@ import { setSearch, useSearch, type SearchState } from "@/lib/search-store";
 import { track } from "@/lib/analytics";
 import { SlidingNumber } from "@/components/motion-primitives/sliding-number";
 import { IconCheck, IconMinus, IconPlus, IconShield } from "@/components/ui/icons";
+import { IconButton } from "@/components/ui/icon-button";
+import { EASE_OUT_SOFT as EASE, EASE_OUT_SOFT_CSS, DURATION } from "@/lib/motion";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
 
 interface BookingFormProps {
   locale: Locale;
@@ -32,6 +33,8 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
   const [message, setMessage] = useState<{ kind: "error" | "info"; text: string } | null>(null);
   const [today, setToday] = useState("");
   const [demoUrl, setDemoUrl] = useState<string | null>(null);
+  /** Which date field the last error is about — marked aria-invalid and tied to the message. */
+  const [invalid, setInvalid] = useState<"checkin" | "checkout" | null>(null);
   /** The fields' wrapper — given a small sideways "nudge" when a submit fails (no re-mount, focus stays put). */
   const fieldsRef = useRef<HTMLDivElement>(null);
 
@@ -67,15 +70,33 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
     }
     setSearch(next);
     setMessage(msg);
+    setInvalid(null);
     setDemoUrl(null);
+  }
+
+  /** The field a guest has to change to fix this error (guests errors live in the steppers). */
+  function fieldFor(err: BookingError): "checkin" | "checkout" | null {
+    switch (err) {
+      case "missingDates":
+        return state.checkin ? "checkout" : "checkin";
+      case "pastDate":
+      case "tooFar":
+        return "checkin";
+      case "checkoutBeforeCheckin":
+      case "tooLong":
+        return "checkout";
+      default:
+        return null;
+    }
   }
 
   function fail(err: BookingError) {
     setMessage({ kind: "error", text: errorText(err) });
+    setInvalid(fieldFor(err));
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       fieldsRef.current?.animate(
         [{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(5px)" }, { transform: "translateX(-3px)" }, { transform: "translateX(0)" }],
-        { duration: 450, easing: "cubic-bezier(0.22, 1, 0.36, 1)" /* = --ease-out-soft */ },
+        { duration: 450 /* ms: WAAPI, a short "no" nudge */, easing: EASE_OUT_SOFT_CSS },
       );
     }
     track({ name: "booking_error", reason: err });
@@ -122,7 +143,7 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
       aria-label={dict.title}
       className={
         isHero
-          ? "on-light rounded-panel border border-paper/40 bg-paper/80 p-3 shadow-[0_40px_80px_-40px_rgb(8_42_43/0.7)] backdrop-blur-2xl backdrop-saturate-150 sm:p-4"
+          ? "on-light rounded-panel border border-paper/40 bg-paper/80 p-3 shadow-panel backdrop-blur-2xl backdrop-saturate-150 sm:p-4"
           : ""
       }
     >
@@ -136,6 +157,8 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
             min={today || undefined}
             max={maxDate}
             onChange={(e) => update({ checkin: e.target.value })}
+            aria-invalid={invalid === "checkin" || undefined}
+            aria-describedby={invalid === "checkin" ? `${id}-msg` : undefined}
             lang="en-CA" /* keeps the ISO, Gregorian (ค.ศ.) date format engines expect */
           />
         </label>
@@ -165,6 +188,8 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
             min={state.checkin ? toISODate(addDays(parseISODate(state.checkin)!, 1)) : today || undefined}
             max={maxDate}
             onChange={(e) => update({ checkout: e.target.value })}
+            aria-invalid={invalid === "checkout" || undefined}
+            aria-describedby={invalid === "checkout" ? `${id}-msg` : undefined}
             lang="en-CA"
           />
         </label>
@@ -197,7 +222,7 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
         </button>
       </div>
 
-      <p id={`${id}-msg`} aria-live="polite" className={`px-2 text-sm ${message ? "mt-3" : "sr-only"} ${message?.kind === "error" ? "font-semibold text-[#8a2f1d]" : "text-ink-soft"}`}>
+      <p id={`${id}-msg`} aria-live="polite" className={`px-2 text-sm ${message ? "mt-3" : "sr-only"} ${message?.kind === "error" ? "font-semibold text-danger" : "text-ink-soft"}`}>
         {message?.text ?? ""}
       </p>
 
@@ -208,7 +233,7 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.5, ease: EASE }}
+            transition={{ duration: DURATION.base, ease: EASE }}
             className="overflow-hidden"
           >
             <div className="mt-3 rounded-panel bg-deep p-4 text-sm text-canvas">
@@ -241,21 +266,19 @@ export function BookingForm({ locale, variant = "hero", source, promo: promoProp
 }
 
 function Stepper({ label, value, min, max, onChange, dec, inc }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void; dec: string; inc: string }) {
-  const btn =
-    "grid size-11 place-items-center rounded-full text-ink ring-1 ring-rule-strong/60 transition-[transform,background-color,opacity] duration-200 hover:bg-ink hover:text-paper active:scale-90 disabled:pointer-events-none disabled:opacity-30";
   return (
     <div className="field" role="group" aria-label={label}>
       <span className="field-label">{label}</span>
       <div className="flex items-center justify-between gap-2">
-        <button type="button" className={btn} onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} aria-label={`${dec} ${label}`}>
+        <IconButton label={`${dec} ${label}`} fillOnHover className="text-ink" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min}>
           <IconMinus size={15} />
-        </button>
+        </IconButton>
         <output className="text-lg font-semibold" aria-live="polite">
           <SlidingNumber value={value} />
         </output>
-        <button type="button" className={btn} onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} aria-label={`${inc} ${label}`}>
+        <IconButton label={`${inc} ${label}`} fillOnHover className="text-ink" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max}>
           <IconPlus size={15} />
-        </button>
+        </IconButton>
       </div>
     </div>
   );

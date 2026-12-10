@@ -11,6 +11,8 @@ import { readConsent, writeConsent, type Consent } from "@/lib/analytics";
 import { useDialog } from "@/hooks/use-dialog";
 import { BookingForm } from "./booking-form";
 import { IconChat, IconClose } from "@/components/ui/icons";
+import { IconButton } from "@/components/ui/icon-button";
+import { DURATION } from "@/lib/motion";
 
 const lowestPrice = Math.min(...rooms.map((r) => r.priceFrom));
 
@@ -74,7 +76,7 @@ export function BookingDock({ locale }: { locale: Locale }) {
             animate={{ y: 0 }}
             exit={{ y: "110%" }}
             transition={{ type: "spring", stiffness: 260, damping: 30 }}
-            className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-full border border-paper/60 bg-paper/85 shadow-[0_20px_50px_-20px_rgb(8_42_43/0.6)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
+            className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-full border border-paper/60 bg-paper/85 shadow-float backdrop-blur-xl backdrop-saturate-150 md:hidden"
           >
             <div className="flex h-16 items-center gap-2 pl-5 pr-2">
               <p className="min-w-0 flex-1 leading-tight">
@@ -82,16 +84,9 @@ export function BookingDock({ locale }: { locale: Locale }) {
                 <strong className="font-semibold tabular-nums">{formatPrice(lowestPrice, locale)}</strong>
                 <span className="text-xs text-ink-soft">{dict.rooms.perNight}</span>
               </p>
-              <a
-                href={chatHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={dict.chat.label}
-                data-track={`${chatChannel}|mobile-bar`}
-                className="grid size-12 place-items-center rounded-full text-tide ring-1 ring-rule-strong/50 transition-transform active:scale-90"
-              >
+              <IconButton href={chatHref} target="_blank" rel="noopener noreferrer" label={dict.chat.label} size="lg" data-track={`${chatChannel}|mobile-bar`} className="text-tide">
                 <IconChat />
-              </a>
+              </IconButton>
               {/* data-focus-key: the bar re-mounts after the sheet closes, so focus returns to the new button */}
               <button type="button" className="btn-primary !min-h-12 !px-5" data-focus-key="mobile-bar-book" onClick={() => setSheet({ source: "mobile-bar" })}>
                 {dict.booking.mobileCta}
@@ -155,7 +150,7 @@ function BookingSheet({ locale, detail, onClose }: { locale: Locale; detail: Ope
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.4 }}
+        transition={{ duration: DURATION.fast }}
         onClick={onClose}
       />
       <motion.div
@@ -167,7 +162,7 @@ function BookingSheet({ locale, detail, onClose }: { locale: Locale; detail: Ope
         animate={{ y: 0, scale: 1 }}
         exit={{ y: "100%", scale: 0.98 }}
         transition={{ type: "spring", stiffness: 240, damping: 30, mass: 0.9 }}
-        className="relative max-h-[92dvh] w-full overflow-y-auto rounded-t-frame bg-canvas p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-30px_80px_-30px_rgb(8_42_43/0.6)] md:max-w-lg md:rounded-frame md:p-8"
+        className="relative max-h-[92dvh] w-full overflow-y-auto rounded-t-frame bg-canvas p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-sheet md:max-w-lg md:rounded-frame md:p-8"
         data-lenis-prevent
       >
         {/* grab handle (visual cue on phones) */}
@@ -176,14 +171,9 @@ function BookingSheet({ locale, detail, onClose }: { locale: Locale; detail: Ope
           <h2 id="booking-sheet-title" className="text-3xl">
             {dict.booking.title}
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={dict.nav.close}
-            className="grid size-11 place-items-center rounded-full ring-1 ring-rule-strong/50 transition-transform duration-300 hover:rotate-90 active:scale-90"
-          >
+          <IconButton label={dict.nav.close} spin onClick={onClose}>
             <IconClose />
-          </button>
+          </IconButton>
         </div>
         <BookingForm locale={locale} variant="sheet" source={detail.source} promo={detail.promo} />
       </motion.div>

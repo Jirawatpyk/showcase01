@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { IconCheck, IconCopy } from "./icons";
+import { DURATION } from "@/lib/motion";
 
 /**
  * Copies a value (phone, email, LINE id) and confirms in place: the icon turns into a tick and
@@ -38,7 +39,7 @@ export function CopyButton({ value, label, copiedLabel, className = "" }: { valu
               <IconCheck size={18} />
             </motion.span>
           ) : (
-            <motion.span key="copy" initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.3, opacity: 0 }} transition={{ duration: 0.18 }}>
+            <motion.span key="copy" initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.3, opacity: 0 }} transition={{ duration: DURATION.instant }}>
               <IconCopy size={18} />
             </motion.span>
           )}

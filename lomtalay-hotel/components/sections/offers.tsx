@@ -36,7 +36,7 @@ export function Offers({ locale }: { locale: Locale }) {
 
               <div className="md:col-span-4">
                 {offer.featured && <p className="mb-2 inline-block rounded-full bg-foam px-3 py-0.5 text-xs font-semibold text-deep">{dict.badge}</p>}
-                <h3 className="text-[clamp(1.7rem,2.6vw,2.2rem)] text-paper">{offer.title[locale]}</h3>
+                <h3 className="text-h4 text-paper">{offer.title[locale]}</h3>
                 <p className="mt-1 text-canvas/70">{offer.body[locale]}</p>
               </div>
 
@@ -54,7 +54,7 @@ export function Offers({ locale }: { locale: Locale }) {
 
               <div className="flex flex-wrap items-center justify-between gap-4 md:col-span-3 md:flex-col md:items-end">
                 <p className="nowrap text-right">
-                  <strong className="font-display text-[2rem] font-light tabular-nums text-paper">{formatPrice(offer.price, locale)}</strong>
+                  <strong className="font-display text-price font-light tabular-nums text-paper">{formatPrice(offer.price, locale)}</strong>
                   <span className="text-sm text-canvas/70">{offer.unit[locale]}</span>
                 </p>
                 <BookButton promo={offer.promo} source={`offer:${offer.id}`} offerId={offer.id} className={offer.featured ? "btn-pearl" : "btn-quiet !border-canvas/30 text-canvas"}>

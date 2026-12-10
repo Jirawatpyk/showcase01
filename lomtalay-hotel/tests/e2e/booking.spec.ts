@@ -7,14 +7,24 @@ const inDays = (n: number) => {
   return iso(d);
 };
 
-test("booking bar: one date only → a clear error in the live region", async ({ page }) => {
+test("booking bar: one date only → the empty field is marked invalid and tied to the message", async ({ page }) => {
   // fill only after hydration, or the inputs change before React is listening
   await page.goto("/en/", { waitUntil: "networkidle" });
   const form = page.locator("#booking form");
+  const checkout = form.getByLabel("Check-out");
   await form.getByLabel("Check-in").fill(inDays(10));
-  await form.getByLabel("Check-out").fill("");
+  await checkout.fill("");
   await form.locator('button[type="submit"]').click();
-  await expect(form.locator('p[aria-live="polite"]')).toHaveText(/check-?out|dates?/i);
+
+  const message = form.locator('p[aria-live="polite"]');
+  await expect(message).toHaveText(/check-?out|dates?/i);
+  await expect(checkout).toHaveAttribute("aria-invalid", "true");
+  await expect(checkout).toHaveAttribute("aria-describedby", (await message.getAttribute("id"))!);
+  await expect(form.getByLabel("Check-in")).not.toHaveAttribute("aria-invalid");
+
+  // fixing the field clears the error state
+  await checkout.fill(inDays(12));
+  await expect(checkout).not.toHaveAttribute("aria-invalid");
 });
 
 test("booking bar: valid stay → hands the search to the booking engine (demo shows the URL)", async ({ page }) => {

@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0f2a33",
+  themeColor: "#082a2b", // = --color-deep (metadata cannot read CSS variables)
   viewportFit: "cover",
 };
 

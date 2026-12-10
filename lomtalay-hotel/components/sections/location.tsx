@@ -8,8 +8,14 @@ import type { PlaceId } from "@/content/types";
 import { IconPin } from "@/components/ui/icons";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+/**
+ * Map illustration palette. Token colours go through `style` (SVG presentation attributes can't
+ * read CSS variables); the sea and land shades below exist only in this illustration.
+ */
+const MAP_SHADES = { frame: "#0b3536", shallows: "#11494a", land: "#174c4b", island: "#1d5a57", pinIdle: "#cfe7e2" } as const;
+const FOAM = "var(--color-foam)";
 
 /** Sketch-map coordinates (viewBox 600×520). Not to scale — it says so under the map. */
 const RESORT = { x: 318, y: 318 };
@@ -73,30 +79,30 @@ export function Location({ locale }: { locale: Locale }) {
         </div>
 
         <figure className="lg:col-span-7">
-          <div className="overflow-hidden rounded-frame bg-[#0b3536] ring-1 ring-canvas/10">
+          <div className="overflow-hidden rounded-frame ring-1 ring-canvas/10" style={{ background: MAP_SHADES.frame }}>
             <svg viewBox="0 0 600 520" role="img" aria-label={dict.mapLabel} className="block h-auto w-full">
               <defs>
                 <radialGradient id="sea" cx="25%" cy="70%" r="80%">
-                  <stop offset="0" stopColor="#11494a" />
-                  <stop offset="1" stopColor="#082a2b" />
+                  <stop offset="0" stopColor={MAP_SHADES.shallows} />
+                  <stop offset="1" style={{ stopColor: "var(--color-deep)" }} />
                 </radialGradient>
                 <pattern id="ripple" width="22" height="10" patternUnits="userSpaceOnUse">
-                  <path d="M0 6 Q 5.5 2 11 6 T 22 6" fill="none" stroke="#8fd8cc" strokeOpacity="0.08" />
+                  <path d="M0 6 Q 5.5 2 11 6 T 22 6" fill="none" style={{ stroke: FOAM }} strokeOpacity="0.08" />
                 </pattern>
                 <linearGradient id="pearlStroke" x1="0" x2="1">
-                  <stop offset="0" stopColor="#dcebec" />
-                  <stop offset="0.5" stopColor="#e8e0ef" />
-                  <stop offset="1" stopColor="#f2e7d8" />
+                  <stop offset="0" style={{ stopColor: "var(--pearl-2)" }} />
+                  <stop offset="0.5" style={{ stopColor: "var(--pearl-3)" }} />
+                  <stop offset="1" style={{ stopColor: "var(--pearl-4)" }} />
                 </linearGradient>
               </defs>
               <rect width="600" height="520" fill="url(#sea)" />
               <rect width="600" height="520" fill="url(#ripple)" />
               {/* mainland */}
-              <path d="M600 0V520H470C430 470 402 430 364 402 322 371 300 334 326 294 352 256 302 214 254 194 204 172 194 124 230 84 258 54 300 22 332 0Z" fill="#174c4b" />
-              <path d="M600 0V520H470C430 470 402 430 364 402 322 371 300 334 326 294 352 256 302 214 254 194 204 172 194 124 230 84 258 54 300 22 332 0Z" fill="none" stroke="#8fd8cc" strokeOpacity="0.25" strokeWidth="1.5" />
+              <path d="M600 0V520H470C430 470 402 430 364 402 322 371 300 334 326 294 352 256 302 214 254 194 204 172 194 124 230 84 258 54 300 22 332 0Z" fill={MAP_SHADES.land} />
+              <path d="M600 0V520H470C430 470 402 430 364 402 322 371 300 334 326 294 352 256 302 214 254 194 204 172 194 124 230 84 258 54 300 22 332 0Z" fill="none" style={{ stroke: FOAM }} strokeOpacity="0.25" strokeWidth="1.5" />
               {/* karst islands */}
               {["M88 352c10-22 30-26 40-10 8 14-4 30-20 30s-26-6-20-20Z", "M150 250c6-14 22-16 28-6 5 9-3 20-14 20s-18-4-14-14Z", "M60 180c8-16 24-18 31-8 6 10-3 22-15 22s-20-5-16-14Z", "M190 420c7-15 24-17 31-6 6 10-3 21-16 21s-19-5-15-15Z"].map((d) => (
-                <path key={d} d={d} fill="#1d5a57" stroke="#8fd8cc" strokeOpacity="0.2" />
+                <path key={d} d={d} fill={MAP_SHADES.island} style={{ stroke: FOAM }} strokeOpacity="0.2" />
               ))}
 
               {/* routes */}
@@ -110,7 +116,7 @@ export function Location({ locale }: { locale: Locale }) {
                   strokeLinecap="round"
                   initial={false}
                   animate={{ pathLength: active === id ? 1 : 0, opacity: active === id ? 1 : 0 }}
-                  transition={{ duration: 0.9, ease: EASE }}
+                  transition={{ duration: DURATION.slow, ease: EASE }}
                 />
               ))}
 
@@ -126,8 +132,8 @@ export function Location({ locale }: { locale: Locale }) {
                     onClick={() => setActive(it.id)}
                     className="cursor-default"
                   >
-                    <motion.circle cx={p.x} cy={p.y} initial={false} animate={{ r: on ? 9 : 5 }} transition={{ type: "spring", stiffness: 400, damping: 22 }} fill={on ? "#8fd8cc" : "#cfe7e2"} />
-                    <motion.circle cx={p.x} cy={p.y} initial={false} animate={{ r: on ? 20 : 5, opacity: on ? 0.25 : 0 }} transition={{ duration: 0.6, ease: EASE }} fill="#8fd8cc" />
+                    <motion.circle cx={p.x} cy={p.y} initial={false} animate={{ r: on ? 9 : 5 }} transition={{ type: "spring", stiffness: 400, damping: 22 }} style={{ fill: on ? FOAM : MAP_SHADES.pinIdle }} />
+                    <motion.circle cx={p.x} cy={p.y} initial={false} animate={{ r: on ? 20 : 5, opacity: on ? 0.25 : 0 }} transition={{ duration: DURATION.base, ease: EASE }} style={{ fill: FOAM }} />
                     <motion.text
                       x={p.labelLeft ? p.x - 14 : p.x + 14}
                       y={p.labelLeft && !p.offMap ? p.y - (compact ? 22 : 14) : p.y + (compact ? 9 : 5)}

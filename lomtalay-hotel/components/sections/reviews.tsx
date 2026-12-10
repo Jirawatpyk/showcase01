@@ -8,8 +8,8 @@ import { reviewSummary, reviews } from "@/content/catalog";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { AnimatedNumber } from "@/components/motion-primitives/animated-number";
 import { IconChevron, IconStar } from "@/components/ui/icons";
+import { EASE_OUT_SOFT as EASE, DURATION } from "@/lib/motion";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
  * One guest's words at a time, set large — calmer and more legible than a ticker.
@@ -30,7 +30,7 @@ export function Reviews({ locale }: { locale: Locale }) {
       <div className="container-x grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-4">
           <SectionHeading id="reviews-title" title={dict.title} className="!mb-8" />
-          <p className="font-display text-[clamp(4.5rem,9vw,7rem)] font-light leading-none tabular-nums">
+          <p className="font-display text-numeral font-light leading-none tabular-nums">
             <AnimatedNumber value={reviewSummary.score} decimals={1} locale={numLocale} />
             <span className="text-[0.35em] text-ink-soft">/{reviewSummary.outOf}</span>
           </p>
@@ -68,7 +68,7 @@ export function Reviews({ locale }: { locale: Locale }) {
                 initial="enter"
                 animate="center"
                 exit="exit"
-                transition={{ duration: 0.6, ease: EASE }}
+                transition={{ duration: DURATION.base, ease: EASE }}
                 drag="x"
                 dragConstraints={{ left: 0, right: 0 }}
                 dragElastic={0.18}
@@ -83,7 +83,7 @@ export function Reviews({ locale }: { locale: Locale }) {
                     <IconStar key={i} size={16} />
                   ))}
                 </div>
-                <blockquote className="mt-5 font-display text-[clamp(1.6rem,3vw,2.5rem)] font-light leading-snug [&:lang(th)]:leading-[1.45]">“{r.text}”</blockquote>
+                <blockquote className="mt-5 font-display text-h4 font-light leading-snug [&:lang(th)]:leading-[1.45]">“{r.text}”</blockquote>
                 <figcaption className="mt-6 text-ink-soft">
                   <strong className="font-semibold text-ink">{r.name}</strong>, {r.from} <span className="text-sm">({r.source})</span>
                 </figcaption>

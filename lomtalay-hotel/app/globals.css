@@ -17,11 +17,20 @@
   --color-deep: #082a2b;        /* dark bands */
   --color-foam: #8fd8cc;        /* accent on deep only · 9.3:1 */
   --color-gold: #c9a35a;        /* review stars on deep only · 6.4:1 */
+  --color-danger: #8a2f1d;      /* errors: message text + invalid field ring · 7.4:1 on paper */
+  /* chat-channel brand colours — small dots/badges only, never text */
+  --color-line: #06c755;
+  --color-whatsapp: #25d366;
 
   /* mother-of-pearl — decoration on interactive things only.
      Re-theme the pearl by editing --pearl-stops: every pearl surface (buttons, progress line, cursor
      label) builds its gradient from these stops; light-catching surfaces only change the angle. */
-  --pearl-stops: #f4f1ec 0%, #dcebec 28%, #e8e0ef 52%, #f2e7d8 76%, #e3f0ea 100%;
+  --pearl-1: #f4f1ec;
+  --pearl-2: #dcebec;
+  --pearl-3: #e8e0ef;
+  --pearl-4: #f2e7d8;
+  --pearl-5: #e3f0ea;
+  --pearl-stops: var(--pearl-1) 0%, var(--pearl-2) 28%, var(--pearl-3) 52%, var(--pearl-4) 76%, var(--pearl-5) 100%;
   --pearl: linear-gradient(115deg, var(--pearl-stops));
   --pearl-sheen: linear-gradient(105deg, transparent 20%, rgb(255 255 255 / 0.55) 42%, rgb(220 235 236 / 0.6) 50%, rgb(232 224 239 / 0.55) 58%, transparent 80%);
 
@@ -33,6 +42,13 @@
   --radius-panel: 1.25rem;
   --radius-field: 1rem;
 
+  /* elevation — soft, long, lagoon-tinted shadows (utilities: shadow-float … shadow-sheet) */
+  --shadow-float: 0 16px 40px -16px color-mix(in srgb, var(--color-deep) 65%, transparent); /* pills, cursor label, dock bar */
+  --shadow-card: 0 30px 60px -30px color-mix(in srgb, var(--color-deep) 55%, transparent); /* cards resting on a band */
+  --shadow-panel: 0 40px 80px -40px color-mix(in srgb, var(--color-deep) 70%, transparent); /* the hero booking panel */
+  --shadow-modal: 0 40px 120px -40px color-mix(in srgb, var(--color-deep) 80%, transparent); /* dialogs */
+  --shadow-sheet: 0 -30px 80px -30px color-mix(in srgb, var(--color-deep) 60%, transparent); /* bottom sheets (casts upward) */
+
   /* `ease-out-soft` utility — the one easing used across the site */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
@@ -41,6 +57,56 @@
 :root {
   /* lets <details> animate to height:auto (Chromium; others just snap) */
   interpolate-size: allow-keywords;
+
+  /* Fluid type scale. Thai sets a step smaller below (taller glyphs + vowels above/below).
+     Kept out of Tailwind's --text-* namespace on purpose: those utilities also set line-height,
+     which would override the heading line-heights in @layer base. */
+  --fs-display: clamp(2.9rem, 6.6vw, 6rem);
+  --fs-h1: clamp(2.6rem, 6vw, 4.6rem);
+  --fs-h2: clamp(2.1rem, 4.6vw, 3.6rem);
+  --fs-h3: clamp(1.9rem, 3.6vw, 2.8rem);
+  --fs-h4: clamp(1.7rem, 2.6vw, 2.3rem);
+  --fs-numeral: clamp(4.5rem, 9vw, 7rem); /* the big review score */
+  --fs-wordmark: clamp(4.5rem, 19vw, 17rem); /* footer brand */
+  --fs-price: 2rem; /* package prices: fixed, so price + button wrap the same at every width */
+  --fs-meta: 0.95rem; /* small UI text: place line, nav, perk bodies */
+
+  /* motion — pairs with lib/motion.ts (JS) */
+  --duration-photo: 1.4s; /* slow photo push-in on hover */
+}
+:lang(th) {
+  --fs-display: clamp(2.7rem, 7.4vw, 6.6rem);
+  --fs-h1: clamp(2.4rem, 5.4vw, 4.1rem);
+  --fs-h2: clamp(1.95rem, 4.2vw, 3.25rem);
+  --fs-h3: clamp(1.8rem, 3.3vw, 2.55rem);
+}
+
+@utility text-display {
+  font-size: var(--fs-display);
+}
+@utility text-h1 {
+  font-size: var(--fs-h1);
+}
+@utility text-h2 {
+  font-size: var(--fs-h2);
+}
+@utility text-h3 {
+  font-size: var(--fs-h3);
+}
+@utility text-h4 {
+  font-size: var(--fs-h4);
+}
+@utility text-numeral {
+  font-size: var(--fs-numeral);
+}
+@utility text-wordmark {
+  font-size: var(--fs-wordmark);
+}
+@utility text-price {
+  font-size: var(--fs-price);
+}
+@utility text-meta {
+  font-size: var(--fs-meta);
 }
 
 @layer base {
@@ -178,7 +244,7 @@
     mix-blend-mode: soft-light;
   }
   .btn-primary:hover {
-    box-shadow: 0 10px 30px -12px rgb(8 42 43 / 0.55);
+    box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--color-deep) 55%, transparent);
   }
   /* Pearl surfaces read their own light (--pa angle, --px/--py glint, --pi strength) from
      hooks/use-pearl-light.ts. The gradient is declared here, on the element, so per-element values apply. */
@@ -245,10 +311,37 @@
       0 0 0 1.5px var(--color-tide),
       0 0 0 6px color-mix(in oklab, var(--color-foam) 35%, transparent);
   }
+  /* invalid: the input carries aria-invalid="true" (and aria-describedby → the message) */
+  .field:has([aria-invalid="true"]) {
+    box-shadow:
+      0 0 0 1.5px var(--color-danger),
+      0 0 0 6px color-mix(in oklab, var(--color-danger) 14%, transparent);
+  }
   .field-label {
     font-size: 0.8rem;
     font-weight: 600;
     color: var(--color-ink-soft);
+  }
+
+  /* ── Scrims: deep-lagoon gradients that keep white type readable over photos ── */
+  .scrim-hero {
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--color-deep) 92%, transparent) 0%,
+      color-mix(in srgb, var(--color-deep) 55%, transparent) 38%,
+      color-mix(in srgb, var(--color-deep) 10%, transparent) 70%,
+      color-mix(in srgb, var(--color-deep) 35%, transparent) 100%
+    );
+  }
+  /* caption band over the bottom ~55% of a photo tile — solid enough even over a bright area */
+  .scrim-caption {
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--color-deep) 90%, transparent) 0%,
+      color-mix(in srgb, var(--color-deep) 72%, transparent) 30%,
+      color-mix(in srgb, var(--color-deep) 28%, transparent) 55%,
+      transparent 75%
+    );
   }
 
   /* ── Smooth accordion (native <details>) ── */
