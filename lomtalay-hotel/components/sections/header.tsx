@@ -82,8 +82,11 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
     <>
     <header
       ref={headerRef}
-      className={`fixed inset-x-0 top-0 z-(--z-header) pt-[env(safe-area-inset-top)] transition-[translate,scale,rotate,background-color,color,box-shadow] duration-500 ease-out-soft ${
+      className={`fixed inset-x-0 top-0 z-(--z-header) pt-[env(safe-area-inset-top)] transition-[translate,scale,rotate,background-color,color,box-shadow] ease-out-soft ${
         tuckedAway ? "-translate-y-full" : "translate-y-0"
+      } ${
+        // keyboard focus brings it back at once, so the focused link is never still off-screen
+        focusInside ? "duration-0" : "duration-500"
       } ${solid ? "bg-canvas/85 text-ink shadow-[0_1px_0_var(--color-rule)] backdrop-blur-xl backdrop-saturate-150" : "on-dark bg-transparent text-paper"}`}
       onFocusCapture={() => setFocusInside(true)}
       onBlurCapture={(e) => {
@@ -155,10 +158,11 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
         {tuckedAway && (
           <motion.div
             key="cta-pill"
+            // Waits for the header to slide mostly out (its translate eases over 500 ms), and leaves
+            // quickly when it slides back, so the two book buttons never sit on top of each other.
             initial={{ opacity: 0, y: -16, scale: 0.92 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -16, scale: 0.92 }}
-            transition={SPRING.glide}
+            animate={{ opacity: 1, y: 0, scale: 1, transition: { ...SPRING.glide, delay: DURATION.instant } }}
+            exit={{ opacity: 0, y: -16, scale: 0.92, transition: { duration: DURATION.instant, ease: EASE } }}
             className="fixed right-[max(1.25rem,calc((100vw-1280px)/2))] top-[calc(1rem+env(safe-area-inset-top))] z-(--z-header) hidden md:block"
           >
             {/* floats over light and dark sections alike: elevated gives the two-tone focus ring */}

@@ -60,3 +60,26 @@ test.describe("reduced motion", () => {
     expect(pos).toBe("0px 55%");
   });
 });
+
+/**
+ * Tailwind 4's translate-*, scale-* and rotate-* set the individual translate/scale/rotate
+ * properties. An element that uses one of them and transitions `transform` but none of those
+ * meant to ease its movement, but it snaps. This reads the computed styles, so it also catches a
+ * transition written in CSS (e.g. `.btn-*`), which the source check in tests/unit can't see.
+ */
+for (const path of ["/en/", "/th/", "/en/rooms/sea-view-suite/", "/en/styleguide/"]) {
+  test(`${path}: movement utilities are covered by the element's transition`, async ({ page }) => {
+    await page.goto(path);
+    const offenders = await page.evaluate(() => {
+      const MOVE = /(^|[\s:])-?(translate|scale|rotate)-/;
+      const INDIVIDUAL = ["translate", "scale", "rotate", "all"];
+      return [...document.querySelectorAll("[class]")].flatMap((el) => {
+        const cls = el.getAttribute("class") ?? "";
+        if (!MOVE.test(cls)) return [];
+        const props = getComputedStyle(el).transitionProperty.split(",").map((p) => p.trim());
+        return props.includes("transform") && !props.some((p) => INDIVIDUAL.includes(p)) ? [`<${el.tagName.toLowerCase()} class="${cls}">`] : [];
+      });
+    });
+    expect(offenders).toEqual([]);
+  });
+}
