@@ -50,38 +50,83 @@ test("photo viewer: fullscreen dialog, header and page behind are inert", async 
   expect(await mainInert(page)).toBe(false);
 });
 
-test("booking sheet closes the way it sits: a fading card from md, a sheet sliding off on phones", async ({ page }, testInfo) => {
+type Frame = { opacity: number; top: number };
+
+/** Opens the booking sheet (through a room) and waits for its entrance to settle. */
+async function openBookingSheet(page: Page) {
   await page.goto("/th/");
   await page.locator('#rooms ul a[href="/th/rooms/sea-view-suite/"]').click();
   await page.getByRole("dialog").getByRole("button", { name: "จองห้องนี้" }).click();
   const sheet = page.getByRole("dialog", { name: "ค้นหาห้องว่าง" });
   await expect(sheet).toBeVisible();
-  await page.waitForTimeout(700); // let the entrance settle
+  await page.waitForTimeout(700);
+  return sheet;
+}
 
-  // Record every frame of the exit, then click the dimmed page to close.
-  const frames = page.evaluate(
+/**
+ * Closes the dialog with a backdrop click and returns every frame of its exit. The recorder is
+ * installed and has taken its first frame before the click is sent, so frame 0 is the resting state.
+ */
+async function closeAndRecord(page: Page): Promise<Frame[]> {
+  await page.evaluate(
     () =>
-      new Promise<{ opacity: number; top: number }[]>((resolve) => {
-        const out: { opacity: number; top: number }[] = [];
-        const tick = () => {
-          const el = document.querySelector<HTMLElement>('[role="dialog"]');
-          if (!el) return resolve(out);
-          out.push({ opacity: +getComputedStyle(el).opacity, top: el.getBoundingClientRect().top });
+      new Promise<void>((started) => {
+        const out: Frame[] = [];
+        const w = window as unknown as { __exit: Promise<Frame[]> };
+        w.__exit = new Promise((done) => {
+          const tick = () => {
+            const el = document.querySelector<HTMLElement>('[role="dialog"]');
+            if (!el) return done(out);
+            out.push({ opacity: +getComputedStyle(el).opacity, top: el.getBoundingClientRect().top });
+            if (out.length === 1) started();
+            requestAnimationFrame(tick);
+          };
           requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
+        });
       }),
   );
   await page.mouse.click(5, 5);
-  const exit = await frames;
-  await expect(sheet).toBeHidden();
+  return page.evaluate(() => (window as unknown as { __exit: Promise<Frame[]> }).__exit);
+}
 
-  const startTop = exit[0].top;
-  const last = exit.at(-1)!;
-  if (testInfo.project.name === "desktop") {
-    expect(Math.min(...exit.map((f) => f.opacity))).toBeLessThan(0.2); // fades out
-    expect(Math.max(...exit.map((f) => f.top - startTop))).toBeLessThan(40); // no slide by its own height
-  } else {
-    expect(last.top).toBeGreaterThan(page.viewportSize()!.height * 0.8); // slid (almost) off the bottom
-  }
+/** Below md the sheet sits at the bottom and slides off; from md (768px) it is a card that fades. */
+const SHEET_CASES = [
+  { width: 1440, closes: "card" },
+  { width: 800, closes: "card" },
+  { width: 700, closes: "sheet" },
+  { width: 390, closes: "sheet" },
+] as const;
+
+for (const { width, closes } of SHEET_CASES) {
+  test(`booking sheet at ${width}px closes as a ${closes === "card" ? "fading card" : "sheet sliding off the bottom"}`, async ({ page }, testInfo) => {
+    // 390 runs on the phone project as it is; the wider ones on the desktop project, resized.
+    test.skip((testInfo.project.name === "mobile") !== (width === 390), "covered by the other project");
+    await page.setViewportSize({ width, height: 900 });
+    const sheet = await openBookingSheet(page);
+    const exit = await closeAndRecord(page);
+    await expect(sheet).toBeHidden();
+
+    expect(exit.length).toBeGreaterThan(1);
+    const startTop = exit[0].top;
+    if (closes === "card") {
+      expect(Math.min(...exit.map((f) => f.opacity))).toBeLessThan(0.2); // fades out
+      expect(Math.max(...exit.map((f) => f.top - startTop))).toBeLessThan(40); // no slide by its own height
+    } else {
+      expect(exit.at(-1)!.top).toBeGreaterThan(900 * 0.8); // slid (almost) off the bottom
+    }
+  });
+}
+
+test.describe("reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("the booking sheet opens and closes without animating", async ({ page }) => {
+    const sheet = await openBookingSheet(page);
+    expect(await sheet.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    const exit = await closeAndRecord(page);
+    await expect(sheet).toBeHidden();
+    // Never part-way through a fade or a slide: fully shown (or already at 0 on its last frame),
+    // never moved. Frame counts aren't asserted: on a busy machine removal can take a few frames.
+    expect(exit.every((f) => (f.opacity === 1 || f.opacity === 0) && f.top === exit[0].top)).toBe(true);
+  });
 });

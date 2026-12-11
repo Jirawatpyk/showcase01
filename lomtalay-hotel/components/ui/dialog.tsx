@@ -5,10 +5,11 @@ import { createContext, useContext, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useDialog } from "@/hooks/use-dialog";
 import { useInertOutside } from "@/hooks/use-inert-outside";
-import { useMediaQuery } from "@/hooks/use-media-query";
+import { useMediaQuery, usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { DURATION, EASE_OUT_SOFT, SPRING } from "@/lib/motion";
 import { IconButton } from "@/components/ui/icon-button";
 import { IconClose } from "@/components/ui/icons";
+import { centredQuery, DIALOG_LAYOUT, type Presentation } from "@/components/ui/dialog-layout";
 
 /**
  * The one modal for the whole site (room details, booking sheet, photo viewer, …).
@@ -26,7 +27,6 @@ import { IconClose } from "@/components/ui/icons";
  *  - "fullscreen" covers the screen on deep (photos and media; use tone "dark")
  * Do not nest one Dialog inside another: open the next one and close the current (stacking is safe).
  */
-type Presentation = "center" | "sheet" | "adaptive" | "fullscreen";
 type Size = "sm" | "md" | "lg";
 type Naming = { labelledBy: string; label?: undefined } | { label: string; labelledBy?: undefined };
 
@@ -47,13 +47,6 @@ type DialogProps = Naming & {
 
 const SIZE: Record<Size, string> = { sm: "max-w-lg", md: "max-w-2xl", lg: "max-w-5xl" };
 
-const CONTAINER: Record<Presentation, string> = {
-  center: "items-center justify-center p-6",
-  sheet: "items-end justify-center md:items-center md:p-6",
-  adaptive: "items-end justify-center sm:items-center sm:p-6",
-  fullscreen: "",
-};
-
 const PANEL: Record<Presentation, string> = {
   center: "max-h-[90dvh] overflow-hidden rounded-frame bg-canvas shadow-modal",
   sheet: "max-h-[92dvh] overflow-hidden rounded-t-frame bg-canvas shadow-sheet md:rounded-frame",
@@ -70,6 +63,8 @@ const CARD: Motion = {
 };
 const SHEET: Motion = { initial: { y: "100%" }, animate: { y: 0 }, exit: { y: "100%" }, transition: SPRING.glide };
 const FADE: Motion = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: DURATION.fast } };
+/** Reduced motion: no animation at all. MotionConfig's "user" mode only drops transforms, so the fades would still run. */
+const INSTANT: Transition = { duration: 0 };
 
 const CloseContext = createContext<() => void>(() => {});
 
@@ -88,24 +83,23 @@ export function Dialog({
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useDialog(true, onClose, { historyUrl, returnFocus });
   useInertOutside(true, rootRef);
-  const fromSm = useMediaQuery("(min-width: 640px)");
-  const fromMd = useMediaQuery("(min-width: 768px)");
-  // Match the motion to where CONTAINER puts the panel: a card wherever it sits centred (sheet from
-  // md, adaptive from sm), so it fades as it closes instead of sliding by its own height and popping.
-  const centred = presentation === "center" || (presentation === "adaptive" && fromSm) || (presentation === "sheet" && fromMd);
+  // The motion follows where the layout puts the panel (one record, dialog-layout.ts): a centred
+  // card fades and scales, a bottom sheet slides off the bottom.
+  const centred = useMediaQuery(centredQuery(presentation));
+  const reduceMotion = usePrefersReducedMotion();
   const motionSet = presentation === "fullscreen" ? FADE : centred ? CARD : SHEET;
 
   if (typeof document === "undefined") return null;
   return createPortal(
     <CloseContext.Provider value={onClose}>
-      <div ref={rootRef} className={`fixed inset-0 z-(--z-dialog) flex ${CONTAINER[presentation]}`}>
+      <div ref={rootRef} className={`fixed inset-0 z-(--z-dialog) flex ${DIALOG_LAYOUT[presentation].container}`}>
         <motion.div
           aria-hidden="true"
           className={`absolute inset-0 ${presentation === "fullscreen" ? "bg-deep" : "backdrop-veil"}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: presentation === "fullscreen" ? DURATION.fast : DURATION.base }}
+          transition={reduceMotion ? INSTANT : { duration: presentation === "fullscreen" ? DURATION.fast : DURATION.base }}
           onClick={dismissOnBackdrop ? onClose : undefined}
         />
         <motion.div
@@ -116,6 +110,7 @@ export function Dialog({
           aria-label={naming.label}
           className={`relative flex w-full flex-col ${presentation === "fullscreen" ? "" : SIZE[size]} ${PANEL[presentation]} ${tone === "dark" ? "on-dark" : ""} ${panelClassName}`}
           {...motionSet}
+          transition={reduceMotion ? INSTANT : motionSet.transition}
           data-lenis-prevent
         >
           {children}
