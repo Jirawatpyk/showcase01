@@ -134,7 +134,7 @@ export function Rooms({ locale }: { locale: Locale }) {
                     </span>
                     <span className="flex items-baseline justify-between gap-6">
                       <span
-                        className={`font-display text-h4 font-light leading-tight transition-[color,transform] duration-500 ease-out-soft ${
+                        className={`font-display text-h4 font-light leading-tight transition-[color,translate] duration-500 ease-out-soft ${
                           isActive ? "text-ink lg:translate-x-3" : "text-ink lg:text-ink-soft"
                         }`}
                       >

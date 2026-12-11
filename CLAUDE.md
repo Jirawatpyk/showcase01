@@ -69,6 +69,7 @@ The full spec is `lomtalay-hotel/docs/design-system.md` (tokens, components, mot
   - `useInertOutside` makes the rest of `<body>` inert (ref-counted); the toast region is `data-inert-exempt`.
 - **Motion** (`lib/motion.ts`):
   - One easing (`EASE_OUT_SOFT`), `DURATION.*`, and springs only from `SPRING.pop / follow / glide / drift` (no inline stiffness/damping).
+  - In a hand-written transition list, name `translate` / `scale` / `rotate`, not `transform`: Tailwind 4's `translate-*` / `scale-*` / `rotate-*` set those properties, so `transition-[color,transform]` makes them snap (`tests/unit/transitions.spec.ts`).
   - Only the hero load and the day story animate on their own; everything else answers the guest or is scroll-linked. Don't add fade-in-on-scroll to sections.
   - Reduced motion must remove all animation.
 - **CSS scroll-driven animation** (`ParallaxImage`, footer `.tide-text`) uses `animation-timeline` with a Motion fallback. Every ancestor of such an element must use `overflow: clip`, never `overflow: hidden`: hidden makes a scroll container and freezes the timeline. `tests/e2e/motion.spec.ts` guards this.

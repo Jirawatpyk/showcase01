@@ -39,7 +39,7 @@ export function Perks({ locale }: { locale: Locale }) {
             const Icon = icons[i % icons.length];
             return (
               <li key={item.title} className="group flex gap-4 lg:flex-col lg:px-8 lg:first:pl-0">
-                <span className="grid size-12 shrink-0 place-items-center rounded-full text-tide ring-1 ring-rule-strong/40 transition-[transform,background-color,color] duration-500 ease-out-soft group-hover:-translate-y-1 group-hover:bg-tide group-hover:text-paper">
+                <span className="grid size-12 shrink-0 place-items-center rounded-full text-tide ring-1 ring-rule-strong/40 transition-[translate,scale,rotate,background-color,color] duration-500 ease-out-soft group-hover:-translate-y-1 group-hover:bg-tide group-hover:text-paper">
                   <Icon size={22} />
                 </span>
                 <span>
