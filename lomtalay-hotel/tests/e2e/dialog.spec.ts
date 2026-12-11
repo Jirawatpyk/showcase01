@@ -49,3 +49,39 @@ test("photo viewer: fullscreen dialog, header and page behind are inert", async 
   await expect(page.getByRole("dialog")).toBeHidden();
   expect(await mainInert(page)).toBe(false);
 });
+
+test("booking sheet closes the way it sits: a fading card from md, a sheet sliding off on phones", async ({ page }, testInfo) => {
+  await page.goto("/th/");
+  await page.locator('#rooms ul a[href="/th/rooms/sea-view-suite/"]').click();
+  await page.getByRole("dialog").getByRole("button", { name: "จองห้องนี้" }).click();
+  const sheet = page.getByRole("dialog", { name: "ค้นหาห้องว่าง" });
+  await expect(sheet).toBeVisible();
+  await page.waitForTimeout(700); // let the entrance settle
+
+  // Record every frame of the exit, then click the dimmed page to close.
+  const frames = page.evaluate(
+    () =>
+      new Promise<{ opacity: number; top: number }[]>((resolve) => {
+        const out: { opacity: number; top: number }[] = [];
+        const tick = () => {
+          const el = document.querySelector<HTMLElement>('[role="dialog"]');
+          if (!el) return resolve(out);
+          out.push({ opacity: +getComputedStyle(el).opacity, top: el.getBoundingClientRect().top });
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+  await page.mouse.click(5, 5);
+  const exit = await frames;
+  await expect(sheet).toBeHidden();
+
+  const startTop = exit[0].top;
+  const last = exit.at(-1)!;
+  if (testInfo.project.name === "desktop") {
+    expect(Math.min(...exit.map((f) => f.opacity))).toBeLessThan(0.2); // fades out
+    expect(Math.max(...exit.map((f) => f.top - startTop))).toBeLessThan(40); // no slide by its own height
+  } else {
+    expect(last.top).toBeGreaterThan(page.viewportSize()!.height * 0.8); // slid (almost) off the bottom
+  }
+});
