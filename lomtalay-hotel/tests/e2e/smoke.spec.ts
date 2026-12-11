@@ -28,3 +28,35 @@ test("phones download small responsive photos, not the originals", async ({ page
   const src = await page.locator("#top img").first().evaluate((img: HTMLImageElement) => img.currentSrc);
   expect(src).toMatch(/\/images\/_r\/hero-sm-\d+\.(avif|webp)$/);
 });
+
+for (const [browserLocale, expected] of [["th-TH", "th"], ["en-US", "en"], ["de-DE", "en"]] as const) {
+  test.describe(`"/" with a ${browserLocale} browser`, () => {
+    test.use({ locale: browserLocale });
+
+    test(`forwards to /${expected}/ before the app's JS loads, and leaves "/" out of history`, async ({ page }) => {
+      // Emptying the bundles "/" asks for proves the redirect runs from the inline <head> script,
+      // not after hydration. The page it lands on loads its JS as usual.
+      await page.route("**/_next/static/**/*.js", (route) => {
+        const from = route.request().headers()["referer"];
+        return from && new URL(from).pathname === "/"
+          ? route.fulfill({ contentType: "text/javascript", body: "" })
+          : route.continue();
+      });
+      await page.goto("/");
+      await expect(page).toHaveURL(new RegExp(`/${expected}/$`));
+      await page.goBack(); // "/" was replaced, so Back goes to what came before (the blank tab)
+      expect(page.url()).toBe("about:blank");
+    });
+  });
+}
+
+test.describe('"/" without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("shows the language picker with working links", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "ภาษาไทย" })).toHaveAttribute("href", "th/");
+    await expect(page.getByRole("link", { name: "English" })).toHaveAttribute("href", "en/");
+    await expect(page.locator("main")).toBeVisible();
+  });
+});
