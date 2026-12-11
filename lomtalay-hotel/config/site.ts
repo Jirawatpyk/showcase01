@@ -16,7 +16,7 @@ export const site = {
   name: { th: "ลมทะเล ไฮด์อะเวย์", en: "Lomtalay Hideaway" },
   shortName: "Lomtalay",
   /** Public URL once deployed — used for canonical/hreflang/schema. */
-  url: "https://lomtalay.example.com",
+  url: "https://lomtalay.dxtspace.com",
   rooms: 24,
   address: {
     street: "99/9 Moo 2, Ao Nang",

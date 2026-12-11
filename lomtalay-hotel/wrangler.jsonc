@@ -10,5 +10,8 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
   },
+  // Custom Domain: Cloudflare creates the DNS record and certificate. The zone must be in the same
+  // account, and the deploy token needs Zone > Workers Routes > Write on that zone only.
+  "routes": [{ "pattern": "lomtalay.dxtspace.com", "custom_domain": true }],
   "observability": { "enabled": true },
 }
