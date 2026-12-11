@@ -104,7 +104,7 @@ Decoration that isn't elevation, such as the hairline under the header, the sun'
   | presentation | Use when | Motion |
   |---|---|---|
   | `center` | Short content | Fade + scale 0.97 → 1 |
-  | `sheet` | Forms the thumb must reach (booking); a centred card from md | Springs up from the bottom (`SPRING.glide`) |
+  | `sheet` | Forms the thumb must reach (booking); a centred card from md | Springs up from the bottom (`SPRING.glide`); from md, the card's fade and scale |
   | `adaptive` | Long content (room details): a sheet on phones, a centred card from sm | Sheet / card by screen size |
   | `fullscreen` | Photos and media, with `tone="dark"` | Fade |
 

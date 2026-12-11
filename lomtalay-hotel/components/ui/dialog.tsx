@@ -89,8 +89,11 @@ export function Dialog({
   const panelRef = useDialog(true, onClose, { historyUrl, returnFocus });
   useInertOutside(true, rootRef);
   const fromSm = useMediaQuery("(min-width: 640px)");
-  const motionSet =
-    presentation === "fullscreen" ? FADE : presentation === "center" || (presentation === "adaptive" && fromSm) ? CARD : SHEET;
+  const fromMd = useMediaQuery("(min-width: 768px)");
+  // Match the motion to where CONTAINER puts the panel: a card wherever it sits centred (sheet from
+  // md, adaptive from sm), so it fades as it closes instead of sliding by its own height and popping.
+  const centred = presentation === "center" || (presentation === "adaptive" && fromSm) || (presentation === "sheet" && fromMd);
+  const motionSet = presentation === "fullscreen" ? FADE : centred ? CARD : SHEET;
 
   if (typeof document === "undefined") return null;
   return createPortal(
