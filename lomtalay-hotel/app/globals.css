@@ -142,6 +142,10 @@
     color: var(--color-ink);
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 5rem;
+    /* Keep the scrollbar's space while a dialog locks scrolling (overflow: hidden), so the page
+       doesn't jump sideways by the scrollbar's width on open and close. No effect with overlay
+       scrollbars (phones, macOS default). */
+    scrollbar-gutter: stable;
   }
   body {
     font-family: var(--font-sans);

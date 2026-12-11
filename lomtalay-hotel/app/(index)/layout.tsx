@@ -5,7 +5,7 @@ import { LanguageRedirect } from "./language-redirect";
 
 export default function IndexLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="th" className={fontVariables}>
+    <html lang="th" className={`${fontVariables} bg-deep`}>
       <head>
         <LanguageRedirect />
         <ViewTransitionGuard />
