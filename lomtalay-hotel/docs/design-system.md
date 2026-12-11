@@ -223,6 +223,8 @@ No small labels above headings, no " · " separators, no "→" in buttons, and n
    | `follow` | Tracks the pointer or the scroll and must keep up; no overshoot (so a rolling digit never flashes its neighbour) | Cursor, magnetic pull, reading progress, SlidingNumber |
    | `glide` | A surface travels into place | Sheets, the mobile booking bar, the floating button |
    | `drift` | Slow, with weight | The hero's depth layers on the mouse, the review score counting up |
+
+   - **CSS transitions:** Tailwind 4's `translate-*`, `scale-*` and `rotate-*` set the individual `translate` / `scale` / `rotate` properties, not `transform`. A hand-written list must name those: `transition-[color,translate]`, never `transition-[color,transform]`, or the movement snaps instead of easing. The built-in `transition-transform` already covers all four. `tests/unit/transitions.spec.ts` guards this
 4. **Depth = looking through a window**, not 3D rotation.
    - The hero has 3 layers: the photo (far), sea mist (middle), the cliff in front (near). Each moves with scroll and the mouse at its own speed; farther layers move less
    - Photos drift a little slower than their frame (`ParallaxImage`, ±4–8%), driven by a **CSS scroll-driven animation** (`animation-timeline: view()`, measured on the frame through a `view-timeline` with inset 0), with no JS while scrolling. Browsers without support get the same drift from Motion (values match to 0.01px), applied to the same element so the photo is never remounted

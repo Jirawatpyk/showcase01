@@ -82,7 +82,7 @@ export function Header({ locale, altHref, overlay = true }: HeaderProps) {
     <>
     <header
       ref={headerRef}
-      className={`fixed inset-x-0 top-0 z-(--z-header) pt-[env(safe-area-inset-top)] transition-[transform,background-color,color,box-shadow] duration-500 ease-out-soft ${
+      className={`fixed inset-x-0 top-0 z-(--z-header) pt-[env(safe-area-inset-top)] transition-[translate,scale,rotate,background-color,color,box-shadow] duration-500 ease-out-soft ${
         tuckedAway ? "-translate-y-full" : "translate-y-0"
       } ${solid ? "bg-canvas/85 text-ink shadow-[0_1px_0_var(--color-rule)] backdrop-blur-xl backdrop-saturate-150" : "on-dark bg-transparent text-paper"}`}
       onFocusCapture={() => setFocusInside(true)}

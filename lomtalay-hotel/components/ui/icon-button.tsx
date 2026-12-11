@@ -19,7 +19,7 @@ type Tone = "outline" | "glass-light" | "glass-dark" | "plain";
 // aria-disabled (not disabled) keeps a button focusable at a limit — e.g. a stepper at its max — so
 // keyboard focus never drops to <body>; the caller ignores the click.
 const BASE =
-  "grid shrink-0 place-items-center rounded-full transition-[transform,background-color,color,box-shadow,opacity] duration-300 ease-out-soft active:scale-90 disabled:pointer-events-none disabled:opacity-30 aria-disabled:cursor-not-allowed aria-disabled:opacity-30 aria-disabled:active:scale-100";
+  "grid shrink-0 place-items-center rounded-full transition-[translate,scale,rotate,background-color,color,box-shadow,opacity] duration-300 ease-out-soft active:scale-90 disabled:pointer-events-none disabled:opacity-30 aria-disabled:cursor-not-allowed aria-disabled:opacity-30 aria-disabled:active:scale-100";
 const SIZE = { md: "size-11", lg: "size-12" } as const;
 const TONE: Record<Tone, string> = {
   outline: "ring-1 ring-rule-strong/55",
