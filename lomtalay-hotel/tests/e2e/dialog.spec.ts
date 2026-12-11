@@ -130,3 +130,14 @@ test.describe("reduced motion", () => {
     expect(exit.every((f) => (f.opacity === 1 || f.opacity === 0) && f.top === exit[0].top)).toBe(true);
   });
 });
+
+test("opening a dialog doesn't shift the page by the scrollbar's width", async ({ page }) => {
+  // Playwright hides scrollbars, so check the mechanism: the root keeps its scrollbar gutter while
+  // the dialog locks scrolling with overflow: hidden.
+  await page.goto("/en/");
+  const root = () => page.evaluate(() => ({ gutter: getComputedStyle(document.documentElement).scrollbarGutter, overflow: document.documentElement.style.overflow }));
+  expect(await root()).toEqual({ gutter: "stable", overflow: "" });
+  await page.locator("#rooms ul a").first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  expect(await root()).toEqual({ gutter: "stable", overflow: "hidden" });
+});

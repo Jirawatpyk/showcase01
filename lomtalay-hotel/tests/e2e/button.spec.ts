@@ -43,6 +43,11 @@ test.describe("buttons (styleguide)", () => {
   });
 
   test("sample form: submit shows loading, then announces the result", async ({ page }) => {
+    // The demo "request" takes 600 ms. Hold the clock so the busy window can't close before the
+    // repeat attempts on a slow machine (that would make a second submit legitimate, and flaky).
+    await page.clock.install();
+    await page.clock.pauseAt(new Date("2027-01-10T10:00:00"));
+    await page.goto("/en/styleguide/", { waitUntil: "networkidle" });
     const form = page.locator("form").first();
     await form.getByLabel("Full name").fill("Somchai");
     await form.getByLabel("Email").fill("somchai@example.com");
@@ -58,6 +63,8 @@ test.describe("buttons (styleguide)", () => {
     await submit.click(anyway);
     await form.getByLabel("Full name").press("Enter");
     expect(await page.evaluate(() => (window as unknown as { submits: number }).submits)).toBe(1);
+    await expect(submit).toHaveAttribute("aria-busy", "true"); // the attempts above really were while busy
+    await page.clock.runFor(700);
     await expect(form.locator('div[role="status"]')).toHaveText(/Enquiry sent/);
     await expect(submit).not.toHaveAttribute("aria-busy");
   });

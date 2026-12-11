@@ -108,6 +108,7 @@ Decoration that isn't elevation, such as the hairline under the header, the sun'
   | `adaptive` | Long content (room details): a sheet on phones, a centred card from sm | Sheet / card by screen size |
   | `fullscreen` | Photos and media, with `tone="dark"` | Fade |
 
+  - **No sideways jump:** opening a dialog locks scrolling with `overflow: hidden` on `<html>`, and `scrollbar-gutter: stable` (globals.css) keeps the scrollbar's space, so the page doesn't shift by its width on open and close
   - **Layout and motion stay in step:** each presentation's position classes and the breakpoint from which it is a centred card live in one record, `components/ui/dialog-layout.ts`. The motion is read from that breakpoint, so a centred card always fades and a bottom sheet always slides off the bottom. `tests/unit/dialog-layout.spec.ts` checks the two agree; `tests/e2e/dialog.spec.ts` checks the booking sheet's exit at 1440/800/700/390px
   - **Size:** `size` sm/md/lg = 32/42/64rem
   - **Name:** pass either `labelledBy` or `label` (enforced by the type)
