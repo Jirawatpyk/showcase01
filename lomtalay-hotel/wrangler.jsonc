@@ -1,0 +1,14 @@
+// Cloudflare Workers Static Assets: serves the static export in out/ — no Worker script, no server.
+// Deployed by .github/workflows/ci.yml after the tests pass on main (see docs/system-design.md §9).
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "lomtalay-hotel",
+  "compatibility_date": "2026-12-11",
+  "assets": {
+    "directory": "./out",
+    // /th/ → th/index.html, and a real 404 status with out/404.html for unknown paths
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+  "observability": { "enabled": true },
+}
