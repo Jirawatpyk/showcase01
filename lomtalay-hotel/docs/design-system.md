@@ -223,6 +223,8 @@ No small labels above headings, no " · " separators, no "→" in buttons, and n
    | `follow` | Tracks the pointer or the scroll and must keep up; no overshoot (so a rolling digit never flashes its neighbour) | Cursor, magnetic pull, reading progress, SlidingNumber |
    | `glide` | A surface travels into place | Sheets, the mobile booking bar, the floating button |
    | `drift` | Slow, with weight | The hero's depth layers on the mouse, the review score counting up |
+
+   - **CSS transitions:** Tailwind 4's `translate-*`, `scale-*` and `rotate-*` set the individual `translate` / `scale` / `rotate` properties, not `transform`. A hand-written list must name those: `transition-[color,translate]`, never `transition-[color,transform]`, or the movement snaps instead of easing. The built-in `transition-transform` already covers all four. `tests/unit/transitions.spec.ts` checks the source, and `tests/e2e/motion.spec.ts` checks the rendered pages (which also catches a CSS-file transition such as `.btn-*` on an element given a movement utility)
 4. **Depth = looking through a window**, not 3D rotation.
    - The hero has 3 layers: the photo (far), sea mist (middle), the cliff in front (near). Each moves with scroll and the mouse at its own speed; farther layers move less
    - Photos drift a little slower than their frame (`ParallaxImage`, ±4–8%), driven by a **CSS scroll-driven animation** (`animation-timeline: view()`, measured on the frame through a `view-timeline` with inset 0), with no JS while scrolling. Browsers without support get the same drift from Motion (values match to 0.01px), applied to the same element so the photo is never remounted
@@ -243,7 +245,7 @@ No small labels above headings, no " · " separators, no "→" in buttons, and n
 |---|---|---|
 | `Button` (`.btn-primary / pearl / quiet / glass`) | A pearl sheen sweeps across on hover/focus; presses to 0.97 | `globals.css` |
 | `.link-draw` links | The underline draws in from the left and leaves to the right | `globals.css` |
-| Header | Transparent, then solid; hides on scroll down and returns on scroll up; a pearl reading-progress line; the menu icon turns into an X; the language button rolls its letters | `sections/header.tsx`, `hooks/use-scroll-direction.ts` |
+| Header | Transparent, then solid; slides away on scroll down and back on scroll up (at once when keyboard focus enters it); its book button hands over to a floating pill only once the header has mostly left, so the two never overlap; a pearl reading-progress line; the menu icon turns into an X; the language button rolls its letters | `sections/header.tsx`, `hooks/use-scroll-direction.ts` |
 | Booking bar | Rolling numbers (SlidingNumber), the nights chip pops in, fields nudge on an error (WAAPI), the demo result slides down, a pearl halo around the focused field, the search button shows loading while handing over to the booking engine (and recovers on Back, on returning to the tab, or after 8s) | `booking/booking-form.tsx` |
 | Rooms | Clip-reveal photo change when pointing at a room name, a tide line marks the selected room, a "view room" cursor label, the dialog grows out of the photo (shared layout) | `sections/rooms.tsx`, `motion-primitives/cursor-label.tsx` |
 | Packages | Rows brighten, a pearl line draws along the edge, the featured package has a running sparkle | `sections/offers.tsx`, `border-beam.tsx` |

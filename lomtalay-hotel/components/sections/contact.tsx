@@ -49,7 +49,7 @@ export function Contact({ locale }: { locale: Locale }) {
                 data-track={`${c.key}|contact`}
                 className="group flex min-w-0 items-center gap-4"
               >
-                <span className="relative grid size-12 shrink-0 place-items-center rounded-full bg-paper text-tide ring-1 ring-rule transition-[transform,background-color,color] duration-500 ease-out-soft group-hover:-rotate-6 group-hover:scale-105 group-hover:bg-ink group-hover:text-paper">
+                <span className="relative grid size-12 shrink-0 place-items-center rounded-full bg-paper text-tide ring-1 ring-rule transition-[translate,scale,rotate,background-color,color] duration-500 ease-out-soft group-hover:-rotate-6 group-hover:scale-105 group-hover:bg-ink group-hover:text-paper">
                   <c.icon size={22} />
                   {c.dot && <span aria-hidden="true" className="absolute right-0.5 top-0.5 size-3 rounded-full ring-2 ring-canvas" style={{ background: c.dot }} />}
                 </span>
